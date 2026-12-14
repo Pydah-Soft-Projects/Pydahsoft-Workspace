@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangleIcon,
+  EyeIcon,
   LayersIcon,
   MoreHorizontalIcon,
   PencilIcon,
@@ -89,10 +90,24 @@ function getModuleDisplayStatus(module) {
   return module?.developmentStatus || module?.status || 'Started'
 }
 
+function getMemberStatusEntry(doc, userId) {
+  if (!doc || !Array.isArray(doc.memberStatuses) || !userId) return null
+  const targetId = String(userId)
+  return (
+    doc.memberStatuses.find((entry) => {
+      if (!entry) return false
+      const entryUserId =
+        typeof entry.user === 'object' ? entry.user?._id : entry.user
+      return String(entryUserId || '') === targetId
+    }) || null
+  )
+}
+
 function ModuleCard({
   module,
   canManage,
   canDelete,
+  onView,
   onEdit,
   onAssign,
   onDelete,
@@ -102,14 +117,17 @@ function ModuleCard({
   const displayStatus = getModuleDisplayStatus(module)
 
   return (
-    <div className="group relative flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4 transition-all hover:border-[#00c5b5]/60">
+    <div
+      onClick={() => onView(module)}
+      className="group relative flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4 transition-all hover:border-[#00c5b5]/60 cursor-pointer"
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <ProjectCode code={module.moduleId} />
             <SimpleTextStatus status={displayStatus} />
           </div>
-          <h4 className="mt-2 line-clamp-1 text-sm font-bold text-foreground">
+          <h4 className="mt-2 line-clamp-1 text-sm font-bold text-foreground group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
             {module.name}
           </h4>
         </div>
@@ -119,12 +137,16 @@ function ModuleCard({
             <DropdownMenuTrigger
               render={<Button variant="ghost" size="icon-sm" />}
               aria-label="Module actions"
+              onClick={(e) => e.stopPropagation()}
             >
               <MoreHorizontalIcon />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-48" onClick={(e) => e.stopPropagation()}>
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Module</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => onView(module)}>
+                  <EyeIcon /> View statuses
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => onEdit(module)}>
                   <PencilIcon /> Edit module
                 </DropdownMenuItem>
@@ -623,6 +645,7 @@ export default function ModuleManagement({ currentUser }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [viewingModule, setViewingModule] = useState(null)
   const [editingModule, setEditingModule] = useState(null)
   const [defaultProjectId, setDefaultProjectId] = useState('')
   const [assigningModule, setAssigningModule] = useState(null)
@@ -919,6 +942,7 @@ export default function ModuleManagement({ currentUser }) {
                           module={module}
                           canManage={canManage}
                           canDelete={isSuperAdmin}
+                          onView={setViewingModule}
                           onEdit={setEditingModule}
                           onAssign={setAssigningModule}
                           onDelete={setDeletingModule}
@@ -954,6 +978,7 @@ export default function ModuleManagement({ currentUser }) {
                       module={module}
                       canManage={canManage}
                       canDelete={isSuperAdmin}
+                      onView={setViewingModule}
                       onEdit={setEditingModule}
                       onAssign={setAssigningModule}
                       onDelete={setDeletingModule}
@@ -1001,6 +1026,131 @@ export default function ModuleManagement({ currentUser }) {
         onClose={() => setDeletingModule(null)}
         onDeleted={() => loadData({ silent: true })}
       />
+
+      <Dialog
+        open={Boolean(viewingModule)}
+        onOpenChange={(open) => {
+          if (!open) setViewingModule(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-xl">
+          {viewingModule ? (() => {
+            const seen = new Set()
+            const people = []
+            const addPerson = (person) => {
+              if (!person || typeof person !== 'object') return
+              const id = String(person._id || '')
+              if (!id || seen.has(id)) return
+              seen.add(id)
+              people.push(person)
+            }
+            getEffectiveDevelopers(viewingModule).forEach(addPerson)
+            if (Array.isArray(viewingModule.memberStatuses)) {
+              viewingModule.memberStatuses.forEach((entry) => addPerson(entry?.user))
+            }
+            return (
+              <>
+                <DialogHeader>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ProjectCode code={viewingModule.moduleId} />
+                    <SimpleTextStatus status={getModuleDisplayStatus(viewingModule)} />
+                  </div>
+                  <DialogTitle className="text-lg font-bold text-foreground">
+                    {viewingModule.name}
+                  </DialogTitle>
+                  {viewingModule.description ? (
+                    <DialogDescription className="text-xs leading-relaxed">
+                      {viewingModule.description}
+                    </DialogDescription>
+                  ) : null}
+                </DialogHeader>
+
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/25 p-3 text-xs">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        Team
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {viewingModule.assignedTeam?.name || 'Unassigned'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        Target Date
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {viewingModule.expectedCompletionDate
+                          ? formatDate(viewingModule.expectedCompletionDate)
+                          : '—'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-border overflow-hidden">
+                    <div className="px-4 py-2.5 border-b border-border/60 bg-muted/30">
+                      <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Employee Module Statuses
+                      </h4>
+                    </div>
+                    {people.length === 0 ? (
+                      <div className="px-4 py-5 text-center text-xs text-muted-foreground">
+                        No people assigned to this module yet.
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="bg-muted/20 border-b border-border/50">
+                              <th className="text-left px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Person
+                              </th>
+                              <th className="text-left px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Role
+                              </th>
+                              <th className="text-left px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Status Put
+                              </th>
+                              <th className="text-right px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Updated
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {people.map((person) => {
+                              const entry = getMemberStatusEntry(viewingModule, person._id)
+                              return (
+                                <tr key={person._id} className="border-b border-border/40 last:border-0">
+                                  <td className="px-4 py-2.5 font-semibold text-foreground">
+                                    {person.name}
+                                  </td>
+                                  <td className="px-3 py-2.5 text-muted-foreground uppercase text-[10px] font-semibold">
+                                    {person.role || person.designation || 'Member'}
+                                  </td>
+                                  <td className="px-3 py-2.5">
+                                    {entry ? (
+                                      <SimpleTextStatus status={entry.status} />
+                                    ) : (
+                                      <span className="text-muted-foreground">—</span>
+                                    )}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-right text-muted-foreground">
+                                    {entry?.updatedAt ? formatDate(entry.updatedAt) : '—'}
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )
+          })() : null}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

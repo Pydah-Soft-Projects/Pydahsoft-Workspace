@@ -502,7 +502,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab }) {
   return (
     <div className="space-y-4 animate-fadeIn pb-4">
       {/* KPI cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
         {/* Card 1: My Tasks (Full-width hero card on mobile) */}
         <div
           onClick={() => setActiveTab('work-updates')}
@@ -558,37 +558,6 @@ export default function EmployeeDashboardView({ user, data, setActiveTab }) {
               {metrics.assignedProjectsCount ?? 0}
             </span>
             <span className="text-[9px] sm:text-xs font-bold text-blue-500 mt-0.5 sm:mt-1 block">Active</span>
-          </div>
-        </div>
-
-        {/* Card 4: Performance */}
-        <div
-          onClick={() => setActiveTab('analytics')}
-          className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 transition-all cursor-pointer flex flex-col justify-between group relative"
-        >
-          <div className="w-3.5 h-3.5 sm:w-6 sm:h-6 rounded bg-amber-50 text-amber-500 border border-amber-100 flex items-center justify-center absolute top-1.5 right-1.5 sm:top-3 sm:right-3 shrink-0">
-            <Icon name="trending-up" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
-          </div>
-          <div>
-            <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Performance</span>
-            <span className="text-base sm:text-2xl font-black text-[#071c46] block mt-0.5 sm:mt-2 leading-none">
-              {metrics.performanceScore ?? 0}
-            </span>
-            <span className="text-[9px] sm:text-xs font-bold text-amber-500 mt-0.5 sm:mt-1 block">/ 100</span>
-          </div>
-        </div>
-
-        {/* Card 5: Status */}
-        <div className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 transition-all cursor-pointer flex flex-col justify-between group relative">
-          <div className="w-3.5 h-3.5 sm:w-6 sm:h-6 rounded bg-teal-50 text-teal-500 border border-teal-100 flex items-center justify-center absolute top-1.5 right-1.5 sm:top-3 sm:right-3 shrink-0">
-            <Icon name="bolt" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
-          </div>
-          <div>
-            <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Status</span>
-            <span className="text-base sm:text-2xl font-black text-[#071c46] block mt-0.5 sm:mt-2 leading-none">
-              Active
-            </span>
-            <span className="text-[9px] sm:text-xs font-bold text-[#00c5b5] mt-0.5 sm:mt-1 block">On track</span>
           </div>
         </div>
       </div>

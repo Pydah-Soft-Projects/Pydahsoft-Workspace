@@ -5,6 +5,7 @@ import {
   Building2Icon,
   ClockIcon,
   CopyIcon,
+  EyeIcon,
   FolderKanbanIcon,
   LayersIcon,
   LayoutGridIcon,
@@ -322,6 +323,19 @@ function ProjectCard({
   )
 }
 
+function getMemberStatusEntry(doc, userId) {
+  if (!doc || !Array.isArray(doc.memberStatuses) || !userId) return null
+  const targetId = String(userId)
+  return (
+    doc.memberStatuses.find((entry) => {
+      if (!entry) return false
+      const entryUserId =
+        typeof entry.user === 'object' ? entry.user?._id : entry.user
+      return String(entryUserId || '') === targetId
+    }) || null
+  )
+}
+
 // ─── Project Detail View (inline, full-width) ─────────────────────────────────
 function ProjectDetailView({
   project,
@@ -332,13 +346,14 @@ function ProjectDetailView({
   onEdit,
   onDelete,
 }) {
+  const [selectedModule, setSelectedModule] = useState(null)
   const displayStatus = getDisplayStatus(project)
   const projectModules = modules.filter((m) => {
     const id = typeof m.project === 'object' ? m.project?._id : m.project
     return String(id || '') === String(project._id || '')
   })
 
-  // Collect all assigned people from the project, its team, and its modules
+  // Collect all assigned people from the project, its team, its modules, and memberStatuses
   const devList = useMemo(() => {
     const seen = new Set()
     const list = []
@@ -350,9 +365,35 @@ function ProjectDetailView({
       list.push(person)
     }
     getEffectiveDevelopers(project).forEach(addPerson)
-    projectModules.forEach((m) => getEffectiveDevelopers(m).forEach(addPerson))
+    if (Array.isArray(project.memberStatuses)) {
+      project.memberStatuses.forEach((entry) => addPerson(entry?.user))
+    }
+    projectModules.forEach((m) => {
+      getEffectiveDevelopers(m).forEach(addPerson)
+      if (Array.isArray(m.memberStatuses)) {
+        m.memberStatuses.forEach((entry) => addPerson(entry?.user))
+      }
+    })
     return list
   }, [project, projectModules])
+
+  const selectedModulePeople = useMemo(() => {
+    if (!selectedModule) return []
+    const seen = new Set()
+    const list = []
+    const addPerson = (person) => {
+      if (!person || typeof person !== 'object') return
+      const id = String(person._id || '')
+      if (!id || seen.has(id)) return
+      seen.add(id)
+      list.push(person)
+    }
+    getEffectiveDevelopers(selectedModule).forEach(addPerson)
+    if (Array.isArray(selectedModule.memberStatuses)) {
+      selectedModule.memberStatuses.forEach((entry) => addPerson(entry?.user))
+    }
+    return list
+  }, [selectedModule])
 
   return (
     <div className="space-y-5">
@@ -434,19 +475,25 @@ function ProjectDetailView({
                     <tr className="bg-muted/40">
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Person</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Role</th>
-                      <th className="text-center px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Modules</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Project Status</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Modules</th>
                     </tr>
                   </thead>
                   <tbody>
                     {devList.map((person) => {
                       const personId = String(person._id || '')
+                      const projStatusEntry = getMemberStatusEntry(project, personId)
                       const personModules = projectModules.filter((m) => {
                         const mDevs = getEffectiveDevelopers(m)
-                        return mDevs.some((d) => String(d._id || '') === personId)
+                        const hasMemberStatus = Boolean(getMemberStatusEntry(m, personId))
+                        return (
+                          hasMemberStatus ||
+                          mDevs.some((d) => String(d._id || '') === personId)
+                        )
                       })
 
                       return (
-                        <tr key={person._id} className="hover:bg-muted/30 border-b border-border/50">
+                        <tr key={person._id} className="hover:bg-muted/30 border-b border-border/50 align-top">
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2">
                               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted border border-border text-[10px] font-bold text-foreground">
@@ -464,8 +511,40 @@ function ProjectDetailView({
                               <span className="text-muted-foreground">Member</span>
                             )}
                           </td>
-                          <td className="px-3 py-2.5 text-center font-semibold text-foreground">
-                            {personModules.length === 0 ? '—' : personModules.length}
+                          <td className="px-3 py-2.5">
+                            {projStatusEntry ? (
+                              <SimpleTextStatus status={projStatusEntry.status} />
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {personModules.length === 0 ? (
+                              <span className="text-muted-foreground">—</span>
+                            ) : (
+                              <div className="flex flex-wrap gap-1.5">
+                                {personModules.map((mod) => {
+                                  const modEntry = getMemberStatusEntry(mod, personId)
+                                  return (
+                                    <button
+                                      key={mod._id}
+                                      type="button"
+                                      onClick={() => setSelectedModule(mod)}
+                                      className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/30 px-2 py-0.5 text-[11px] hover:border-[#00c5b5]/60 hover:bg-muted/60 transition-colors cursor-pointer"
+                                    >
+                                      <span className="font-semibold text-foreground truncate max-w-[140px]">
+                                        {mod.name}
+                                      </span>
+                                      {modEntry ? (
+                                        <span className="text-[10px] font-bold text-[#009e91] dark:text-[#19d6c6]">
+                                          • {modEntry.status}
+                                        </span>
+                                      ) : null}
+                                    </button>
+                                  )
+                                })}
+                              </div>
+                            )}
                           </td>
                         </tr>
                       )
@@ -495,11 +574,17 @@ function ProjectDetailView({
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Code</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Module name</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Team</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                      <th className="text-right px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">View</th>
                     </tr>
                   </thead>
                   <tbody>
                     {projectModules.map((module) => (
-                      <tr key={module._id} className="hover:bg-muted/30 border-b border-border/50">
+                      <tr
+                        key={module._id}
+                        onClick={() => setSelectedModule(module)}
+                        className="hover:bg-muted/30 border-b border-border/50 cursor-pointer transition-colors"
+                      >
                         <td className="px-4 py-2.5">
                           <ProjectCode code={module.moduleId} />
                         </td>
@@ -509,7 +594,23 @@ function ProjectDetailView({
                         <td className="px-3 py-2.5 text-muted-foreground truncate max-w-[140px]">
                           {module.assignedTeam?.name || formatDeveloperNames(module, 1) || '—'}
                         </td>
-
+                        <td className="px-3 py-2.5">
+                          <SimpleTextStatus status={module.developmentStatus || module.status || 'Started'} />
+                        </td>
+                        <td className="px-4 py-2.5 text-right">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
+                            className="gap-1 text-xs font-semibold text-[#009e91] dark:text-[#19d6c6]"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setSelectedModule(module)
+                            }}
+                          >
+                            <EyeIcon className="size-3.5" /> View
+                          </Button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -585,6 +686,119 @@ function ProjectDetailView({
           </div>
         </div>
       </div>
+
+      {/* Module Detail Modal */}
+      <Dialog
+        open={Boolean(selectedModule)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedModule(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-xl">
+          {selectedModule ? (
+            <>
+              <DialogHeader>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ProjectCode code={selectedModule.moduleId} />
+                  <SimpleTextStatus
+                    status={selectedModule.developmentStatus || selectedModule.status || 'Started'}
+                  />
+                </div>
+                <DialogTitle className="text-lg font-bold text-foreground">
+                  {selectedModule.name}
+                </DialogTitle>
+                {selectedModule.description ? (
+                  <DialogDescription className="text-xs leading-relaxed">
+                    {selectedModule.description}
+                  </DialogDescription>
+                ) : null}
+              </DialogHeader>
+
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/25 p-3 text-xs">
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                      Team
+                    </span>
+                    <span className="font-semibold text-foreground">
+                      {selectedModule.assignedTeam?.name || 'Unassigned'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                      Target Date
+                    </span>
+                    <span className="font-semibold text-foreground">
+                      {selectedModule.expectedCompletionDate
+                        ? formatDate(selectedModule.expectedCompletionDate)
+                        : '—'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-border overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-border/60 bg-muted/30">
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Employee Module Statuses
+                    </h4>
+                  </div>
+                  {selectedModulePeople.length === 0 ? (
+                    <div className="px-4 py-5 text-center text-xs text-muted-foreground">
+                      No people assigned to this module yet.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="bg-muted/20 border-b border-border/50">
+                            <th className="text-left px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Person
+                            </th>
+                            <th className="text-left px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Role
+                            </th>
+                            <th className="text-left px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Status Put
+                            </th>
+                            <th className="text-right px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                              Updated
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {selectedModulePeople.map((person) => {
+                            const entry = getMemberStatusEntry(selectedModule, person._id)
+                            return (
+                              <tr key={person._id} className="border-b border-border/40 last:border-0">
+                                <td className="px-4 py-2.5 font-semibold text-foreground">
+                                  {person.name}
+                                </td>
+                                <td className="px-3 py-2.5 text-muted-foreground uppercase text-[10px] font-semibold">
+                                  {person.role || person.designation || 'Member'}
+                                </td>
+                                <td className="px-3 py-2.5">
+                                  {entry ? (
+                                    <SimpleTextStatus status={entry.status} />
+                                  ) : (
+                                    <span className="text-muted-foreground">—</span>
+                                  )}
+                                </td>
+                                <td className="px-4 py-2.5 text-right text-muted-foreground">
+                                  {entry?.updatedAt ? formatDate(entry.updatedAt) : '—'}
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
