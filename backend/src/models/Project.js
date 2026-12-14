@@ -25,6 +25,17 @@ const projectSchema = new mongoose.Schema(
       ref: 'Team',
       default: null
     },
+    assignedDeveloper: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null
+    },
+    assignedDevelopers: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      }
+    ],
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -46,6 +57,11 @@ const projectSchema = new mongoose.Schema(
       type: String,
       enum: ['Not Started', 'In Progress', 'On Hold', 'Completed', 'Cancelled'],
       default: 'Not Started'
+    },
+    developmentStatus: {
+      type: String,
+      trim: true,
+      default: 'Started'
     },
     progress: {
       type: Number,

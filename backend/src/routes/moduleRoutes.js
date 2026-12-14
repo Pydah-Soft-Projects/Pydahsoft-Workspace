@@ -9,7 +9,7 @@ const {
   deleteModule
 } = require('../controllers/moduleController');
 const { protect } = require('../middleware/authMiddleware');
-const { authorize, authorizePermission } = require('../middleware/roleMiddleware');
+const { authorizePermission } = require('../middleware/roleMiddleware');
 
 router.use(protect);
 
@@ -18,6 +18,6 @@ router.get('/:id', getModuleById);
 router.post('/', authorizePermission('canCreateModules'), createModule);
 router.put('/:id/assign-team', authorizePermission('canAssignModulesToTeams'), assignTeamToModule);
 router.put('/:id', authorizePermission('canCreateModules'), updateModule);
-router.delete('/:id', authorize('superadmin'), deleteModule);
+router.delete('/:id', authorizePermission('canCreateModules'), deleteModule);
 
 module.exports = router;

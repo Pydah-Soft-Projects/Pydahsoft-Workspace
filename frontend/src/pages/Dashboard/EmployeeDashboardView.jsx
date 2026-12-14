@@ -534,7 +534,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
         {/* Card 1: My Tasks (Full-width hero card on mobile) */}
         <div
-          onClick={() => setActiveTab('time-tracker')}
+          onClick={() => setActiveTab('work-updates')}
           className="col-span-2 sm:col-span-1 dashboard-section-hover bg-teal-50/40 hover:bg-teal-50/70 p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-teal-100/80 transition-all cursor-pointer flex items-center justify-between group relative"
         >
           <div className="min-w-0">
@@ -746,7 +746,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
               <h2 className="text-[11px] sm:text-sm font-bold text-[#071c46]">My Recent Tasks</h2>
             </div>
             <button
-              onClick={() => setActiveTab('time-tracker')}
+              onClick={() => setActiveTab('work-updates')}
               className="text-[10px] sm:text-xs font-bold text-[#00c5b5] hover:underline"
             >
               View All
@@ -784,7 +784,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
                   return (
                     <tr
                       key={t._id || idx}
-                      onClick={() => setActiveTab('time-tracker')}
+                      onClick={() => setActiveTab('work-updates')}
                       className="hover:bg-gray-50/80 transition-colors group cursor-pointer"
                     >
                       <td className="py-1.5 sm:py-2.5 pr-2">
@@ -840,7 +840,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
                 <h2 className="text-[11px] sm:text-sm font-bold text-[#071c46]">Upcoming Tasks</h2>
               </div>
               <button
-                onClick={() => setActiveTab('time-tracker')}
+                onClick={() => setActiveTab('work-updates')}
                 className="text-[10px] sm:text-xs font-bold text-[#00c5b5] hover:underline"
               >
                 View All
@@ -860,7 +860,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
                 return (
                   <div
                     key={task._id || idx}
-                    onClick={() => setActiveTab('time-tracker')}
+                    onClick={() => setActiveTab('work-updates')}
                     className="flex items-center justify-between p-2 sm:p-2.5 bg-gray-50/70 hover:bg-gray-50 rounded-xl transition-all border border-gray-100/80 cursor-pointer group"
                   >
                     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -949,7 +949,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
             <div className="grid grid-cols-2 gap-2.5">
               {/* Action 1: Update Task */}
               <button
-                onClick={() => setActiveTab('time-tracker')}
+                onClick={() => setActiveTab('work-updates')}
                 className="p-3 bg-gray-50 hover:bg-teal-50/70 border border-gray-100 hover:border-teal-200 rounded-xl flex flex-col items-center text-center transition-all group"
               >
                 <div className="w-7 h-7 rounded-lg bg-teal-100 text-[#00c5b5] flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">

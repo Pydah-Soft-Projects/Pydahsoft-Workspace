@@ -32,8 +32,19 @@ const TOP_BORDER_ACCENTS = [
 ]
 
 export function SectionCards({ cards = [] }) {
+  const gridColsClass =
+    cards.length === 1
+      ? "grid-cols-1"
+      : cards.length === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : cards.length === 3
+          ? "grid-cols-1 sm:grid-cols-3"
+          : "grid-cols-1 @xl/main:grid-cols-2 @5xl/main:grid-cols-4"
+
   return (
-    <div className="grid grid-cols-1 gap-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-[#00c5b5]/[0.06] *:data-[slot=card]:to-card @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:from-[#00c5b5]/[0.04] dark:*:data-[slot=card]:to-card">
+    <div
+      className={`grid ${gridColsClass} gap-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-[#00c5b5]/[0.06] *:data-[slot=card]:to-card dark:*:data-[slot=card]:from-[#00c5b5]/[0.04] dark:*:data-[slot=card]:to-card`}
+    >
       {cards.map((item, idx) => {
         const isAlert = item.tone === "alert"
         const IconComp = item.icon || DEFAULT_CARD_ICONS[idx % DEFAULT_CARD_ICONS.length]

@@ -23,9 +23,7 @@ const TAB_TITLES = {
   employees: "Employees",
   projects: "Projects & Modules",
   teams: "Teams & Tasks",
-  "time-tracker": "Time Tracker",
   reviews: "Approvals Queue",
-  "daily-plans": "Daily Work Plans",
   "work-updates": "Work Updates",
   analytics: "Analytics & Reports",
   "audit-logs": "Audit Logs",
@@ -228,8 +226,6 @@ export function SiteHeader({
       return "open-create-team-modal"
     if (activeTab === "teams" && subTab === "tasks" && isLeadOrAdmin)
       return "open-create-task-modal"
-    if (activeTab === "daily-plans")
-      return "open-create-daily-plan-modal"
     return null
   }
 

@@ -135,45 +135,17 @@ export default function DashboardOverview({
 
     const totalProj = activeProjects.length || summary.totalProjects || 0;
     const completedProj = activeProjects.filter((p) => (p.progress || 0) >= 100).length;
-    const atRiskProj = summary.projectsAtRisk || 0;
 
-    const estHours = timeData.totalEstimatedHours || 0;
-    const actHours = timeData.totalActualHours || 0;
-    let safeEfficiency = 100;
-    if (actHours > 0 && estHours > 0) {
-      safeEfficiency =
-        actHours <= estHours
-          ? 100
-          : Math.max(0, Math.round((estHours / actHours) * 100));
-    }
-
-    const overviewCards = [
-      {
-        title: 'Active Projects',
-        value: totalProj,
-        badge: `${completedProj} Completed`,
-        footerTitle: 'View projects & modules',
-        onClick: () => setActiveTab('projects'),
-      },
-      {
-        title: 'Teams & Staff',
-        value: `${summary.totalTeams || 0} Teams`,
-        badge: `${summary.totalEmployees || 0} Staff`,
-        footerTitle: 'Manage teams',
-        onClick: () => setActiveTab('teams'),
-      },
-      {
-        title: 'Time Efficiency',
-        value: `${safeEfficiency}%`,
-        badge: `${actHours}h / ${estHours}h`,
-        footerTitle: actHours <= estHours ? 'Within allocated hours' : 'Exceeding estimate',
-        onClick: () => setActiveTab('analytics'),
-      },
-    ];
+    const openProjectDetail = (projectId) => {
+      if (!projectId) return;
+      sessionStorage.setItem('pydahsoft_open_project_id', projectId);
+      setActiveTab('projects');
+      window.dispatchEvent(new CustomEvent('open-project-detail', { detail: projectId }));
+    };
 
     return (
       <div className="flex flex-col gap-4">
-        {/* Header */}
+        {/* Header + Compact Count Strip */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -183,23 +155,42 @@ export default function DashboardOverview({
               {user.name}
             </h2>
           </div>
+
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              size="sm"
+            {/* Compact top count pills */}
+            <button
+              type="button"
               onClick={() => setActiveTab('projects')}
-              className="h-8 bg-[#00c5b5] text-[#061638] hover:bg-[#009e91] hover:text-white font-bold gap-1.5 text-xs"
+              className="inline-flex h-8 items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-[#00c5b5]/60 cursor-pointer"
             >
-              <FolderKanbanIcon className="size-3.5" />
-              Projects
-            </Button>
+              <FolderKanbanIcon className="size-3.5 text-[#009e91] dark:text-[#19d6c6]" />
+              <span className="text-muted-foreground">Projects</span>
+              <span className="font-extrabold tabular-nums">{totalProj}</span>
+              <span className="rounded bg-[#00c5b5]/12 px-1.5 py-0.5 text-[10px] font-bold text-[#009e91] dark:text-[#19d6c6]">
+                {completedProj} done
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab('teams')}
+              className="inline-flex h-8 items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:border-[#00c5b5]/60 cursor-pointer"
+            >
+              <span className="text-muted-foreground">Teams</span>
+              <span className="font-extrabold tabular-nums">{summary.totalTeams || 0}</span>
+              <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
+                {summary.totalEmployees || 0} staff
+              </span>
+            </button>
+
             <Button
               size="sm"
               variant="outline"
-              onClick={() => setActiveTab('time-tracker')}
+              onClick={() => setActiveTab('work-updates')}
               className="h-8 gap-1.5 text-xs font-semibold"
             >
               <ClockIcon className="size-3.5" />
-              Time Tracker
+              Work Updates
             </Button>
             <Button
               size="sm"
@@ -213,15 +204,9 @@ export default function DashboardOverview({
           </div>
         </div>
 
-        <SectionCards cards={overviewCards} />
-
-        <ChartAreaInteractive
-          activeProjects={activeProjects}
-          timeUtilization={timeData}
-        />
-
-        {/* Projects table */}
-        <Card>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
+          {/* Projects table (primary wide area, no progress slider) */}
+          <Card className="lg:col-span-7 xl:col-span-8">
           <CardHeader>
             <CardTitle className="text-sm font-semibold">Active Projects</CardTitle>
             <CardAction>
@@ -247,38 +232,33 @@ export default function DashboardOverview({
                   <TableRow>
                     <TableHead className="w-24 pl-4">Code</TableHead>
                     <TableHead>Project</TableHead>
-                    <TableHead className="hidden sm:table-cell">Status</TableHead>
-                    <TableHead className="w-44 pr-4 text-right">Progress</TableHead>
+                    <TableHead className="pr-4 text-right">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {activeProjects.map((proj) => {
-                    const prog = Math.min(100, Math.max(0, Number(proj.progress) || 0));
+                    const statusLabel = proj.developmentStatus || proj.status || 'Started';
                     return (
-                      <TableRow key={proj._id}>
+                      <TableRow
+                        key={proj._id}
+                        onClick={() => openProjectDetail(proj._id)}
+                        className="cursor-pointer transition-colors hover:bg-muted/50"
+                      >
                         <TableCell className="pl-4">
                           <Badge variant="outline" className="font-mono text-[11px]">
                             {proj.projectId || 'PRJ'}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-medium text-sm">{proj.name}</TableCell>
-                        <TableCell className="hidden sm:table-cell">
-                          <Badge variant="secondary" className="text-[11px]">
-                            {proj.status || (prog >= 100 ? 'Completed' : 'In Progress')}
-                          </Badge>
+                        <TableCell className="font-semibold text-sm text-foreground">
+                          {proj.name}
                         </TableCell>
                         <TableCell className="pr-4 text-right">
-                          <div className="flex items-center justify-end gap-2">
-                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-                              <div
-                                className="h-full rounded-full bg-[#00c5b5] transition-all duration-500"
-                                style={{ width: `${prog}%` }}
-                              />
-                            </div>
-                            <span className="w-8 text-xs font-semibold tabular-nums text-muted-foreground">
-                              {prog}%
-                            </span>
-                          </div>
+                          <span className="inline-flex items-center gap-2">
+                            <Badge variant="secondary" className="text-[11px]">
+                              {statusLabel}
+                            </Badge>
+                            <ArrowRightIcon className="size-3.5 text-muted-foreground" />
+                          </span>
                         </TableCell>
                       </TableRow>
                     );
@@ -287,7 +267,15 @@ export default function DashboardOverview({
               </Table>
             )}
           </CardContent>
-        </Card>
+          </Card>
+
+          <div className="lg:col-span-5 xl:col-span-4">
+            <ChartAreaInteractive
+              activeProjects={activeProjects}
+              timeUtilization={timeData}
+            />
+          </div>
+        </div>
       </div>
     );
   }
@@ -316,7 +304,7 @@ export default function DashboardOverview({
         value: stats.inProgressCount || 0,
         badge: 'Active',
         footerTitle: 'Daily work execution',
-        onClick: () => setActiveTab('daily-plans'),
+        onClick: () => setActiveTab('work-updates'),
       },
       {
         title: 'Approved Tasks',

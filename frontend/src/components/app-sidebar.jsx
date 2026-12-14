@@ -19,9 +19,7 @@ import {
   UsersIcon,
   FolderKanbanIcon,
   NetworkIcon,
-  ClockIcon,
   CheckCircle2Icon,
-  CalendarCheck2Icon,
   ClipboardListIcon,
   ChartAreaIcon,
   ScrollTextIcon,
@@ -36,8 +34,6 @@ const ALL_SIDEBAR_ITEMS = [
 
   { id: "projects", label: "Projects & Modules", permKey: "canViewProjects", group: "Execution", icon: <FolderKanbanIcon className="size-4" /> },
   { id: "teams", label: "Teams & Tasks", permKey: "canViewTeams", group: "Execution", icon: <NetworkIcon className="size-4" /> },
-  { id: "daily-plans", label: "Daily Plans", permKey: "canViewDailyPlans", group: "Execution", icon: <CalendarCheck2Icon className="size-4" /> },
-  { id: "time-tracker", label: "Time Tracker", permKey: "canViewTimeTracker", group: "Execution", icon: <ClockIcon className="size-4" /> },
   { id: "reviews", label: "Approvals", permKey: "canViewReviews", group: "Execution", icon: <CheckCircle2Icon className="size-4" /> },
   { id: "work-updates", label: "Work Updates", permKey: "canViewWorkUpdates", group: "Execution", icon: <ClipboardListIcon className="size-4" /> },
 
@@ -70,9 +66,7 @@ export function getRoleMenuItems(user) {
         "employees",
         "projects",
         "teams",
-        "time-tracker",
         "reviews",
-        "daily-plans",
         "work-updates",
         "analytics",
       ].includes(item.id)
@@ -81,9 +75,8 @@ export function getRoleMenuItems(user) {
       "overview",
       "meetings",
       "chat",
+      "projects",
       "teams",
-      "time-tracker",
-      "daily-plans",
       "work-updates",
       "analytics",
     ].includes(item.id)

@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertTriangleIcon,
-  CheckCircle2Icon,
-  ClockIcon,
   LayersIcon,
   MoreHorizontalIcon,
+  PencilIcon,
   PlusIcon,
   SearchIcon,
-  SparklesIcon,
   Trash2Icon,
   UserRoundIcon,
   UsersIcon,
@@ -36,8 +34,8 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -54,20 +52,23 @@ import {
 import { Textarea } from '@/components/ui/textarea'
 import {
   DeadlineMeta,
+  DeveloperMultiSelect,
   EmptyState,
-  ProgressBar,
   ProjectCode,
-  StatCard,
-  StatusBadge,
+  SimpleTextStatus,
 } from '@/components/Projects/project-ui'
-
-const STATUS_OPTIONS = ['ALL', 'Not Started', 'In Progress', 'On Hold', 'Completed']
+import {
+  formatDeveloperNames,
+  getEffectiveDevelopers,
+  getExplicitDevelopers,
+} from '@/lib/project-utils'
 
 const EMPTY_MODULE_FORM = {
   name: '',
   description: '',
   project: '',
   assignedTeam: 'none',
+  assignedDevelopers: [],
   estimatedHours: 10,
   expectedCompletionDate: '',
 }
@@ -83,28 +84,29 @@ function getProjectId(module) {
   return typeof module.project === 'object' ? module.project?._id : module.project
 }
 
-function formatHours(value) {
-  const hours = Number(value)
-  if (!Number.isFinite(hours) || hours <= 0) return '0h'
-  return `${Number(hours.toFixed(2))}h`
+function getModuleDisplayStatus(module) {
+  return module?.developmentStatus || module?.status || 'Started'
 }
 
-function ModuleCard({ module, canManage, canDelete, onAssign, onDelete }) {
+function ModuleCard({
+  module,
+  canManage,
+  canDelete,
+  onEdit,
+  onAssign,
+  onDelete,
+}) {
   const team = module.assignedTeam
-  const lead = team?.teamLead
-  const memberCount = team?.members?.length || 0
-  const efficiency =
-    module.actualHours > 0 && module.estimatedHours > 0
-      ? Math.round((module.estimatedHours / module.actualHours) * 100)
-      : null
+  const devSummary = formatDeveloperNames(module, 2)
+  const displayStatus = getModuleDisplayStatus(module)
 
   return (
     <div className="group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 transition-all hover:border-[#00c5b5]/50">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <ProjectCode code={module.moduleId} />
-            <StatusBadge status={module.status} />
+            <SimpleTextStatus status={displayStatus} />
           </div>
           <h4 className="mt-1.5 line-clamp-1 text-sm font-bold text-foreground">
             {module.name}
@@ -119,11 +121,14 @@ function ModuleCard({ module, canManage, canDelete, onAssign, onDelete }) {
             >
               <MoreHorizontalIcon />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuContent align="end" className="w-48">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Module</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => onEdit(module)}>
+                  <PencilIcon /> Edit module
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => onAssign(module)}>
-                  <UsersIcon /> Assign team
+                  <UsersIcon /> Assign developers / team
                 </DropdownMenuItem>
               </DropdownMenuGroup>
               {canDelete ? (
@@ -139,76 +144,75 @@ function ModuleCard({ module, canManage, canDelete, onAssign, onDelete }) {
         ) : null}
       </div>
 
-      <p className="line-clamp-2 min-h-8 text-[11px] leading-relaxed text-muted-foreground">
-        {module.description || 'No module description added.'}
-      </p>
+      {module.description ? (
+        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          {module.description}
+        </p>
+      ) : null}
 
-      <div className="space-y-1.5 rounded-lg border border-border/70 bg-muted/40 px-2.5 py-2 text-[11px]">
+      <div className="space-y-1.5 rounded-xl border border-border/70 bg-muted/40 p-2.5 text-xs">
         <div className="flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-            <UsersIcon className="size-3.5" /> Team
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
+            <UserRoundIcon className="size-3.5 text-[#009e91] dark:text-[#19d6c6]" />
+            Assigned Dev
           </span>
-          <strong className="truncate font-bold text-foreground">
-            {team?.name || 'Unassigned'}
+          <strong className="truncate text-right font-semibold text-foreground">
+            {devSummary}
           </strong>
         </div>
-        {lead ? (
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-              <UserRoundIcon className="size-3.5" /> Lead
+
+        {team?.name ? (
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
+              <UsersIcon className="size-3" /> Team
             </span>
-            <span className="truncate font-semibold text-[#009e91] dark:text-[#19d6c6]">
-              {lead.name}
-            </span>
-          </div>
-        ) : null}
-        {memberCount > 0 ? (
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-muted-foreground">Members</span>
-            <span className="font-semibold text-foreground">{memberCount}</span>
+            <span className="truncate font-medium text-foreground">{team.name}</span>
           </div>
         ) : null}
       </div>
 
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between text-[10px] font-bold">
-          <span className="uppercase tracking-wider text-muted-foreground">Progress</span>
-          <span className="text-[#009e91] dark:text-[#19d6c6]">{module.progress || 0}%</span>
+      {module.expectedCompletionDate ? (
+        <div className="mt-auto flex items-center justify-end border-t border-border/60 pt-2">
+          <DeadlineMeta
+            deadline={module.expectedCompletionDate}
+            status={module.status}
+          />
         </div>
-        <ProgressBar value={module.progress} />
-      </div>
-
-      <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-2.5 text-[10px]">
-        <div className="flex items-center gap-2.5 text-muted-foreground">
-          <span>
-            Est <strong className="font-bold text-foreground">{formatHours(module.estimatedHours)}</strong>
-          </span>
-          <span>
-            Logged <strong className="font-bold text-foreground">{formatHours(module.actualHours)}</strong>
-          </span>
-        </div>
-        {efficiency !== null ? (
-          <Badge
-            variant="outline"
-            className={
-              efficiency >= 100
-                ? 'h-5 rounded-full border-[#9be9e2] bg-[#e8fbf8] px-1.5 text-[10px] font-bold text-[#00796f] dark:border-[#00c5b5]/30 dark:bg-[#00c5b5]/15 dark:text-[#19d6c6]'
-                : 'h-5 rounded-full border-amber-200 bg-amber-50 px-1.5 text-[10px] font-bold text-amber-700 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-300'
-            }
-          >
-            {efficiency}% eff.
-          </Badge>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   )
 }
 
-function CreateModuleForm({ projects, teams, defaultProjectId, onCancel, onCreated }) {
-  const [formData, setFormData] = useState(() => ({
-    ...EMPTY_MODULE_FORM,
-    project: defaultProjectId || projects[0]?._id || '',
-  }))
+function ModuleForm({
+  initialModule,
+  projects,
+  teams,
+  employees,
+  defaultProjectId,
+  onCancel,
+  onSaved,
+}) {
+  const isEdit = Boolean(initialModule)
+  const [formData, setFormData] = useState(() =>
+    initialModule
+      ? {
+          name: initialModule.name || '',
+          description: initialModule.description || '',
+          project: getProjectId(initialModule) || '',
+          assignedTeam: initialModule.assignedTeam?._id || 'none',
+          assignedDevelopers: getExplicitDevelopers(initialModule).map((d) =>
+            String(d._id)
+          ),
+          estimatedHours: initialModule.estimatedHours ?? 10,
+          expectedCompletionDate: initialModule.expectedCompletionDate
+            ? new Date(initialModule.expectedCompletionDate).toISOString().slice(0, 10)
+            : '',
+        }
+      : {
+          ...EMPTY_MODULE_FORM,
+          project: defaultProjectId || projects[0]?._id || '',
+        }
+  )
   const [submitting, setSubmitting] = useState(false)
 
   const update = (patch) => setFormData((prev) => ({ ...prev, ...patch }))
@@ -226,21 +230,35 @@ function CreateModuleForm({ projects, teams, defaultProjectId, onCancel, onCreat
 
     setSubmitting(true)
     try {
-      await fetchApi('/modules', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          description: formData.description.trim(),
-          project: formData.project,
-          assignedTeam: formData.assignedTeam === 'none' ? '' : formData.assignedTeam,
-          estimatedHours: Number(formData.estimatedHours) || 0,
-          expectedCompletionDate: formData.expectedCompletionDate || undefined,
-        }),
-      })
-      toast.success('Module created', { description: formData.name.trim() })
-      onCreated()
+      const payload = {
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        project: formData.project,
+        assignedTeam: formData.assignedTeam === 'none' ? '' : formData.assignedTeam,
+        assignedDevelopers: formData.assignedDevelopers,
+        assignedDeveloper: formData.assignedDevelopers[0] || '',
+        estimatedHours: Number(formData.estimatedHours) || 0,
+        expectedCompletionDate: formData.expectedCompletionDate || undefined,
+      }
+
+      if (isEdit) {
+        await fetchApi(`/modules/${initialModule._id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Module updated', { description: payload.name })
+      } else {
+        await fetchApi('/modules', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Module created', { description: payload.name })
+      }
+      onSaved()
     } catch (err) {
-      toast.error('Could not create module', { description: err.message })
+      toast.error(isEdit ? 'Could not update module' : 'Could not create module', {
+        description: err.message,
+      })
     } finally {
       setSubmitting(false)
     }
@@ -290,8 +308,22 @@ function CreateModuleForm({ projects, teams, defaultProjectId, onCancel, onCreat
           id="module-description"
           value={formData.description}
           onChange={(event) => update({ description: event.target.value })}
-          placeholder="What does this module cover?"
-          rows={3}
+          placeholder="What does this module cover? (optional)"
+          rows={2}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <Label>Assigned developer(s)</Label>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {formData.assignedDevelopers.length} selected
+          </span>
+        </div>
+        <DeveloperMultiSelect
+          employees={employees}
+          selectedIds={formData.assignedDevelopers}
+          onChange={(nextIds) => update({ assignedDevelopers: nextIds })}
         />
       </div>
 
@@ -323,18 +355,6 @@ function CreateModuleForm({ projects, teams, defaultProjectId, onCancel, onCreat
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="module-hours">Estimated hours</Label>
-          <Input
-            id="module-hours"
-            type="number"
-            min={0}
-            step="0.5"
-            value={formData.estimatedHours}
-            onChange={(event) => update({ estimatedHours: event.target.value })}
-          />
-        </div>
-
-        <div className="space-y-1.5 sm:col-span-2">
           <Label htmlFor="module-due">Expected completion</Label>
           <Input
             id="module-due"
@@ -354,32 +374,53 @@ function CreateModuleForm({ projects, teams, defaultProjectId, onCancel, onCreat
           disabled={submitting}
           className="bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#009e91] hover:text-white"
         >
-          {submitting ? 'Creating…' : 'Create module'}
+          {submitting
+            ? isEdit
+              ? 'Saving…'
+              : 'Creating…'
+            : isEdit
+              ? 'Save changes'
+              : 'Create module'}
         </Button>
       </DialogFooter>
     </form>
   )
 }
 
-function CreateModuleDialog({ open, onOpenChange, projects, teams, defaultProjectId, onCreated }) {
+function ModuleFormDialog({
+  open,
+  module,
+  onOpenChange,
+  projects,
+  teams,
+  employees,
+  defaultProjectId,
+  onSaved,
+}) {
+  const isEdit = Boolean(module)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create project module</DialogTitle>
+          <DialogTitle>{isEdit ? 'Edit module' : 'Create project module'}</DialogTitle>
           <DialogDescription>
-            Break a project into functional modules.
+            {isEdit
+              ? 'Update module ownership or completion target. Status is updated from Work Updates.'
+              : 'Break a project into functional modules and assign developers.'}
           </DialogDescription>
         </DialogHeader>
         {open ? (
-          <CreateModuleForm
+          <ModuleForm
+            key={module?._id || `new-${defaultProjectId || 'any'}`}
+            initialModule={module}
             projects={projects}
             teams={teams}
+            employees={employees}
             defaultProjectId={defaultProjectId}
             onCancel={() => onOpenChange(false)}
-            onCreated={() => {
+            onSaved={() => {
               onOpenChange(false)
-              onCreated()
+              onSaved()
             }}
           />
         ) : null}
@@ -388,9 +429,12 @@ function CreateModuleDialog({ open, onOpenChange, projects, teams, defaultProjec
   )
 }
 
-function AssignTeamForm({ module, teams, onCancel, onAssigned }) {
+function AssignTeamForm({ module, teams, employees, onCancel, onAssigned }) {
   const [selectedTeamId, setSelectedTeamId] = useState(
     () => module.assignedTeam?._id || 'none'
+  )
+  const [selectedDeveloperIds, setSelectedDeveloperIds] = useState(() =>
+    getExplicitDevelopers(module).map((d) => String(d._id))
   )
   const [submitting, setSubmitting] = useState(false)
 
@@ -402,12 +446,14 @@ function AssignTeamForm({ module, teams, onCancel, onAssigned }) {
         method: 'PUT',
         body: JSON.stringify({
           teamId: selectedTeamId === 'none' ? null : selectedTeamId,
+          assignedDevelopers: selectedDeveloperIds,
+          assignedDeveloper: selectedDeveloperIds[0] || null,
         }),
       })
-      toast.success('Team assignment updated', { description: module.name })
+      toast.success('Assignment updated', { description: module.name })
       onAssigned()
     } catch (err) {
-      toast.error('Could not assign team', { description: err.message })
+      toast.error('Could not update assignment', { description: err.message })
     } finally {
       setSubmitting(false)
     }
@@ -416,7 +462,21 @@ function AssignTeamForm({ module, teams, onCancel, onAssigned }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-1.5">
-        <Label>Team</Label>
+        <div className="flex items-center justify-between">
+          <Label>Assigned developer(s)</Label>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {selectedDeveloperIds.length} selected
+          </span>
+        </div>
+        <DeveloperMultiSelect
+          employees={employees}
+          selectedIds={selectedDeveloperIds}
+          onChange={setSelectedDeveloperIds}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>Assigned team</Label>
         <Select
           value={selectedTeamId}
           onValueChange={(value) => setSelectedTeamId(value || 'none')}
@@ -457,23 +517,24 @@ function AssignTeamForm({ module, teams, onCancel, onAssigned }) {
   )
 }
 
-function AssignTeamDialog({ module, teams, onClose, onAssigned }) {
+function AssignTeamDialog({ module, teams, employees, onClose, onAssigned }) {
   return (
     <Dialog open={Boolean(module)} onOpenChange={(next) => (!next ? onClose() : null)}>
       <DialogContent className="max-w-md">
         {module ? (
           <>
             <DialogHeader>
-              <DialogTitle>Assign module to team</DialogTitle>
+              <DialogTitle>Assign module ownership</DialogTitle>
               <DialogDescription>
-                Choose the team responsible for <strong className="text-foreground">{module.name}</strong>.
-                The team lead can then break it into tasks.
+                Choose the developer or team responsible for{' '}
+                <strong className="text-foreground">{module.name}</strong>.
               </DialogDescription>
             </DialogHeader>
             <AssignTeamForm
               key={module._id}
               module={module}
               teams={teams}
+              employees={employees}
               onCancel={onClose}
               onAssigned={() => {
                 onClose()
@@ -518,11 +579,6 @@ function DeleteModuleDialog({ module, onClose, onDeleted }) {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[11px] font-medium text-rose-700 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-300">
-              <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />
-              Only a super admin can delete. This cannot be undone.
-            </div>
-
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
@@ -544,15 +600,17 @@ function DeleteModuleDialog({ module, onClose, onDeleted }) {
 }
 
 async function fetchModuleWorkspace() {
-  const [moduleRes, projectRes, teamRes] = await Promise.all([
+  const [moduleRes, projectRes, teamRes, empRes] = await Promise.all([
     fetchApi('/modules'),
     fetchApi('/projects').catch(() => ({ data: [] })),
     fetchApi('/teams').catch(() => ({ data: [] })),
+    fetchApi('/employees?purpose=assign').catch(() => ({ data: [] })),
   ])
   return {
     modules: moduleRes.data || [],
     projects: projectRes.data || [],
     teams: teamRes.data || [],
+    employees: empRes.data || [],
   }
 }
 
@@ -560,15 +618,16 @@ export default function ModuleManagement({ currentUser }) {
   const [modules, setModules] = useState([])
   const [projects, setProjects] = useState([])
   const [teams, setTeams] = useState([])
+  const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showModal, setShowModal] = useState(false)
+  const [editingModule, setEditingModule] = useState(null)
   const [defaultProjectId, setDefaultProjectId] = useState('')
   const [assigningModule, setAssigningModule] = useState(null)
   const [deletingModule, setDeletingModule] = useState(null)
   const [search, setSearch] = useState('')
   const [projectFilter, setProjectFilter] = useState('ALL')
-  const [statusFilter, setStatusFilter] = useState('ALL')
 
   const loadData = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true)
@@ -578,6 +637,7 @@ export default function ModuleManagement({ currentUser }) {
       setModules(data.modules)
       setProjects(data.projects)
       setTeams(data.teams)
+      setEmployees(data.employees)
     } catch (err) {
       setError(err.message || 'Failed to load modules')
     } finally {
@@ -594,6 +654,7 @@ export default function ModuleManagement({ currentUser }) {
         setModules(data.modules)
         setProjects(data.projects)
         setTeams(data.teams)
+        setEmployees(data.employees)
       })
       .catch((err) => {
         if (!cancelled) setError(err.message || 'Failed to load modules')
@@ -616,17 +677,9 @@ export default function ModuleManagement({ currentUser }) {
   const canManage = canManageModules(currentUser)
   const isSuperAdmin = currentUser?.role === 'superadmin'
 
-  const stats = useMemo(() => {
-    const inProgress = modules.filter((module) => module.status === 'In Progress').length
-    const completed = modules.filter((module) => module.status === 'Completed').length
-    const unassigned = modules.filter((module) => !module.assignedTeam).length
-    return { inProgress, completed, unassigned }
-  }, [modules])
-
   const filteredModules = useMemo(() => {
     const needle = search.trim().toLowerCase()
     return modules.filter((module) => {
-      if (statusFilter !== 'ALL' && module.status !== statusFilter) return false
       if (projectFilter !== 'ALL' && String(getProjectId(module)) !== String(projectFilter)) {
         return false
       }
@@ -636,12 +689,14 @@ export default function ModuleManagement({ currentUser }) {
         module.moduleId,
         module.description,
         module.assignedTeam?.name,
+        ...getEffectiveDevelopers(module).map((d) => d.name),
+        module.developmentStatus,
         module.project?.name,
       ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle))
     })
-  }, [modules, search, statusFilter, projectFilter])
+  }, [modules, search, projectFilter])
 
   const groups = useMemo(() => {
     const visibleProjects =
@@ -665,7 +720,7 @@ export default function ModuleManagement({ currentUser }) {
     return { projectGroups, standalone }
   }, [projects, filteredModules, projectFilter])
 
-  const hasFilters = Boolean(search.trim()) || statusFilter !== 'ALL' || projectFilter !== 'ALL'
+  const hasFilters = Boolean(search.trim()) || projectFilter !== 'ALL'
   const showEmpty =
     !loading &&
     groups.projectGroups.every((group) => group.modules.length === 0) &&
@@ -673,7 +728,6 @@ export default function ModuleManagement({ currentUser }) {
 
   const resetFilters = () => {
     setSearch('')
-    setStatusFilter('ALL')
     setProjectFilter('ALL')
   }
 
@@ -683,87 +737,16 @@ export default function ModuleManagement({ currentUser }) {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Page hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071c46] via-[#0b2452] to-[#061638] px-5 py-5 text-white sm:px-6 sm:py-6">
-        <div className="pointer-events-none absolute -top-16 -right-10 size-52 rounded-full bg-[#00c5b5]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 size-44 rounded-full bg-[#19d6c6]/10 blur-3xl" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#19d6c6]">
-              <LayersIcon className="size-3.5" /> Functional breakdown
-            </p>
-            <h2 className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
-              Project modules
-            </h2>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
-                <LayersIcon className="size-3.5 text-[#19d6c6]" />
-                {modules.length} {modules.length === 1 ? 'module' : 'modules'}
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
-                <UsersIcon className="size-3.5 text-[#19d6c6]" />
-                {stats.unassigned} unassigned
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
-                <SparklesIcon className="size-3.5 text-[#19d6c6]" />
-                {projects.length} projects
-              </span>
-            </div>
-          </div>
-
-          {canManage ? (
-            <Button
-              onClick={() => openCreateModule()}
-              className="hidden shrink-0 gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#19d6c6] hover:text-[#061638] md:inline-flex"
-            >
-              <PlusIcon className="size-4" /> New module
-            </Button>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        <StatCard
-          icon={LayersIcon}
-          label="Total modules"
-          value={modules.length}
-          hint="Across all projects"
-          tone="teal"
-        />
-        <StatCard
-          icon={ClockIcon}
-          label="In progress"
-          value={stats.inProgress}
-          hint="Active functional work"
-          tone="sky"
-        />
-        <StatCard
-          icon={CheckCircle2Icon}
-          label="Completed"
-          value={stats.completed}
-          hint="100% approved roll-up"
-          tone="navy"
-        />
-        <StatCard
-          icon={UsersIcon}
-          label="Unassigned"
-          value={stats.unassigned}
-          hint="No team ownership yet"
-          tone={stats.unassigned > 0 ? 'amber' : 'rose'}
-        />
-      </div>
-
-      {/* Toolbar */}
+    <div className="space-y-4">
+      {/* Clean single-row toolbar */}
       <Card className="border-0 py-0 ring-1 ring-border/80">
         <CardContent className="flex flex-col gap-2.5 px-3 py-3 xl:flex-row xl:items-center">
           <div className="relative min-w-0 flex-1">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search modules, IDs or teams…"
+              placeholder="Search modules, IDs, developer or status…"
               className="pl-8"
               aria-label="Search modules"
             />
@@ -774,7 +757,7 @@ export default function ModuleManagement({ currentUser }) {
               value={projectFilter}
               onValueChange={(value) => setProjectFilter(value || 'ALL')}
             >
-              <SelectTrigger className="min-w-[150px] flex-1 sm:flex-none sm:w-[190px]">
+              <SelectTrigger className="min-w-[160px] flex-1 sm:flex-none sm:w-[200px]">
                 <SelectValue>
                   {(value) =>
                     value === 'ALL'
@@ -793,27 +776,12 @@ export default function ModuleManagement({ currentUser }) {
               </SelectContent>
             </Select>
 
-            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value || 'ALL')}>
-              <SelectTrigger className="min-w-[130px] flex-1 sm:flex-none sm:w-[145px]">
-                <SelectValue>
-                  {(value) => (value === 'ALL' ? 'All statuses' : value)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_OPTIONS.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    {status === 'ALL' ? 'All statuses' : status}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
             {canManage ? (
               <Button
                 onClick={() => openCreateModule()}
-                className="h-8 gap-1.5 bg-[#00c5b5] text-xs font-bold text-[#061638] hover:bg-[#009e91] hover:text-white md:hidden"
+                className="gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#19d6c6] hover:text-[#061638]"
               >
-                <PlusIcon className="size-3.5" /> New module
+                <PlusIcon className="size-4" /> New module
               </Button>
             ) : null}
           </div>
@@ -837,10 +805,10 @@ export default function ModuleManagement({ currentUser }) {
           title={hasFilters ? 'No modules match these filters' : 'No modules yet'}
           description={
             hasFilters
-              ? 'Try a different project, status or search term.'
+              ? 'Try a different project or search term.'
               : canManage
-                ? 'Create a module under a project to start breaking work into tasks.'
-                : 'Modules assigned to your team will appear here.'
+                ? 'Create a module under a project to break work into trackable pieces.'
+                : 'Modules assigned to you or your team will appear here.'
           }
           action={
             hasFilters ? (
@@ -861,8 +829,8 @@ export default function ModuleManagement({ currentUser }) {
       ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between px-0.5">
-            <p className="text-[11px] font-semibold text-muted-foreground">
-              Showing <span className="text-foreground">{filteredModules.length}</span> of{' '}
+            <p className="text-xs font-medium text-muted-foreground">
+              Showing <span className="font-semibold text-foreground">{filteredModules.length}</span> of{' '}
               {modules.length} {modules.length === 1 ? 'module' : 'modules'}
               {projectFilter !== 'ALL' ? ' in this project' : ''}
             </p>
@@ -870,7 +838,7 @@ export default function ModuleManagement({ currentUser }) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[11px] font-bold text-[#009e91] hover:underline dark:text-[#19d6c6]"
+                className="text-xs font-semibold text-[#009e91] hover:underline dark:text-[#19d6c6]"
               >
                 Reset filters
               </button>
@@ -880,27 +848,20 @@ export default function ModuleManagement({ currentUser }) {
           {groups.projectGroups.map(({ key, project, modules: projectModules }) => {
             if (projectFilter === 'ALL' && projectModules.length === 0) return null
 
-            const projectEstimate = projectModules.reduce(
-              (sum, module) => sum + (module.estimatedHours || 0),
-              0
-            )
-            const projectActual = projectModules.reduce(
-              (sum, module) => sum + (module.actualHours || 0),
-              0
-            )
-
             return (
               <Card
                 key={key}
                 className="border-0 gap-0 overflow-hidden py-0 ring-1 ring-border/80"
               >
-                <div className="h-1 w-full bg-gradient-to-r from-[#00c5b5] via-[#19d6c6] to-[#071c46]" />
+                <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
                 <CardHeader className="border-b border-border/60 bg-muted/25 px-4 py-3">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <ProjectCode code={project.projectId} />
-                        <StatusBadge status={project.status} />
+                        <SimpleTextStatus
+                          status={project.developmentStatus || project.status}
+                        />
                         <Badge
                           variant="outline"
                           className="h-5 rounded-full px-2 text-[10px] font-bold text-muted-foreground"
@@ -909,43 +870,24 @@ export default function ModuleManagement({ currentUser }) {
                           {projectModules.length === 1 ? 'module' : 'modules'}
                         </Badge>
                       </div>
-                      <CardTitle className="mt-1.5 truncate text-sm font-bold">
+                      <CardTitle className="mt-1.5 truncate text-base font-bold">
                         {project.name}
                       </CardTitle>
-                      <CardDescription className="line-clamp-1 text-[11px]">
-                        {project.description || 'Project module functional group'}
-                      </CardDescription>
+                      {project.description ? (
+                        <CardDescription className="line-clamp-1 text-xs">
+                          {project.description}
+                        </CardDescription>
+                      ) : null}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3">
-                      <div className="min-w-[120px]">
-                        <div className="mb-1 flex items-center justify-between text-[10px] font-bold">
-                          <span className="uppercase tracking-wider text-muted-foreground">
-                            Project progress
-                          </span>
-                          <span className="text-[#009e91] dark:text-[#19d6c6]">
-                            {project.progress || 0}%
-                          </span>
-                        </div>
-                        <ProgressBar value={project.progress} className="w-full sm:w-32" />
-                      </div>
-
-                      <div className="hidden flex-col gap-0.5 text-right text-[10px] text-muted-foreground sm:flex">
-                        <span>
-                          Est <strong className="text-foreground">{formatHours(projectEstimate)}</strong>
-                        </span>
-                        <span>
-                          Logged <strong className="text-foreground">{formatHours(projectActual)}</strong>
-                        </span>
-                      </div>
-
                       <DeadlineMeta deadline={project.deadline} status={project.status} />
 
                       {canManage ? (
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-7 gap-1 border-[#00c5b5]/50 bg-[#00c5b5]/10 text-[11px] font-bold text-[#00796f] hover:bg-[#00c5b5]/20 dark:text-[#19d6c6]"
+                          className="h-8 gap-1 border-[#00c5b5]/50 bg-[#00c5b5]/10 text-xs font-bold text-[#00796f] hover:bg-[#00c5b5]/20 dark:text-[#19d6c6]"
                           onClick={() => openCreateModule(project._id)}
                         >
                           <PlusIcon className="size-3.5" /> Add module
@@ -957,8 +899,8 @@ export default function ModuleManagement({ currentUser }) {
 
                 <CardContent className="px-4 py-3.5">
                   {projectModules.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-center text-[11px] font-medium text-muted-foreground">
-                      No modules have been added to {project.name} yet.
+                    <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-center text-xs font-medium text-muted-foreground">
+                      No modules added to {project.name} yet.
                       {canManage ? (
                         <button
                           type="button"
@@ -970,13 +912,14 @@ export default function ModuleManagement({ currentUser }) {
                       ) : null}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                       {projectModules.map((module) => (
                         <ModuleCard
                           key={module._id}
                           module={module}
                           canManage={canManage}
                           canDelete={isSuperAdmin}
+                          onEdit={setEditingModule}
                           onAssign={setAssigningModule}
                           onDelete={setDeletingModule}
                         />
@@ -997,20 +940,21 @@ export default function ModuleManagement({ currentUser }) {
                   </span>
                   <div>
                     <CardTitle className="text-sm font-bold">Unlinked modules</CardTitle>
-                    <CardDescription className="text-[11px]">
+                    <CardDescription className="text-xs">
                       These modules are not attached to a visible project.
                     </CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent className="px-4 py-3.5">
-                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {groups.standalone.map((module) => (
                     <ModuleCard
                       key={module._id}
                       module={module}
                       canManage={canManage}
                       canDelete={isSuperAdmin}
+                      onEdit={setEditingModule}
                       onAssign={setAssigningModule}
                       onDelete={setDeletingModule}
                     />
@@ -1019,29 +963,35 @@ export default function ModuleManagement({ currentUser }) {
               </CardContent>
             </Card>
           ) : null}
-
-          {groups.projectGroups.length === 0 && groups.standalone.length === 0 ? (
-            <EmptyState
-              icon={LayersIcon}
-              title="No projects available"
-              description="Create a project first, then add modules under it."
-            />
-          ) : null}
         </div>
       )}
 
-      <CreateModuleDialog
+      <ModuleFormDialog
         open={showModal}
+        module={null}
         onOpenChange={setShowModal}
         projects={projects}
         teams={teams}
+        employees={employees}
         defaultProjectId={defaultProjectId}
-        onCreated={() => loadData({ silent: true })}
+        onSaved={() => loadData({ silent: true })}
+      />
+
+      <ModuleFormDialog
+        open={Boolean(editingModule)}
+        module={editingModule}
+        onOpenChange={(next) => (!next ? setEditingModule(null) : null)}
+        projects={projects}
+        teams={teams}
+        employees={employees}
+        defaultProjectId=""
+        onSaved={() => loadData({ silent: true })}
       />
 
       <AssignTeamDialog
         module={assigningModule}
         teams={teams}
+        employees={employees}
         onClose={() => setAssigningModule(null)}
         onAssigned={() => loadData({ silent: true })}
       />

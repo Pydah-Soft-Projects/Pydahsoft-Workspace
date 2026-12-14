@@ -102,7 +102,7 @@ export function ChartAreaInteractive({
         {viewMode === "progress" ? (
           <ChartContainer
             config={progressChartConfig}
-            className="aspect-auto h-[240px] w-full"
+            className="aspect-auto h-[200px] w-full"
           >
             <AreaChart data={projectSeries} margin={{ left: 4, right: 12, top: 8 }}>
               <defs>

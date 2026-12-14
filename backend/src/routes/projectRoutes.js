@@ -8,7 +8,7 @@ const {
   deleteProject
 } = require('../controllers/projectController');
 const { protect } = require('../middleware/authMiddleware');
-const { authorize, authorizePermission } = require('../middleware/roleMiddleware');
+const { authorizePermission } = require('../middleware/roleMiddleware');
 
 router.use(protect);
 
@@ -16,6 +16,6 @@ router.get('/', getProjects);
 router.get('/:id', getProjectById);
 router.post('/', authorizePermission('canCreateProjects'), createProject);
 router.put('/:id', authorizePermission('canCreateProjects'), updateProject);
-router.delete('/:id', authorize('superadmin'), deleteProject);
+router.delete('/:id', authorizePermission('canCreateProjects'), deleteProject);
 
 module.exports = router;

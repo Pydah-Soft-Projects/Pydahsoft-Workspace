@@ -19,9 +19,8 @@ import {
   MessageSquareIcon,
   FolderPlusIcon,
   ClipboardPlusIcon,
-  CalendarPlusIcon,
+  ClipboardListIcon,
   VideoIcon,
-  ClockIcon,
 } from "lucide-react"
 
 export function NavMain({
@@ -72,10 +71,10 @@ export function NavMain({
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuItem
-                      onClick={() => triggerQuickAction("daily-plans", "open-create-daily-plan-modal")}
+                      onClick={() => triggerQuickAction("work-updates")}
                     >
-                      <CalendarPlusIcon className="size-4 text-[#00c5b5]" />
-                      <span>Daily Work Plan</span>
+                      <ClipboardListIcon className="size-4 text-[#00c5b5]" />
+                      <span>Work Updates</span>
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => triggerQuickAction("teams")}
@@ -93,12 +92,12 @@ export function NavMain({
                 </DropdownMenu>
               ) : (
                 <SidebarMenuButton
-                  tooltip="Time Tracker"
-                  onClick={() => onSelectTab("time-tracker")}
+                  tooltip="Work Updates"
+                  onClick={() => onSelectTab("work-updates")}
                   className="min-w-8 bg-[#00c5b5] text-[#061638] font-bold shadow-sm shadow-[#00c5b5]/25 duration-200 ease-linear hover:bg-[#19d6c6] hover:text-[#061638]"
                 >
-                  <ClockIcon className="size-4 stroke-[2.2]" />
-                  <span>Track Time</span>
+                  <ClipboardListIcon className="size-4 stroke-[2.2]" />
+                  <span>Work Updates</span>
                 </SidebarMenuButton>
               )}
 

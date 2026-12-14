@@ -1,5 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { toast } from 'sonner';
 import { fetchApi } from '../../config/api';
+import {
+  DevStatusDropdown,
+  ProjectCode,
+  SimpleTextStatus,
+} from '@/components/Projects/project-ui';
 
 // Helper to format YYYY-MM-DD string to DD/MM/YYYY format
 const formatDateDDMMYYYY = (dateStr) => {
@@ -69,6 +75,9 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
   });
 
   const [availableProjects, setAvailableProjects] = useState([]);
+  const [availableModules, setAvailableModules] = useState([]);
+  const [selectedModuleId, setSelectedModuleId] = useState('');
+  const [savingStatusKey, setSavingStatusKey] = useState(null);
   const [availableEmployees, setAvailableEmployees] = useState([]);
 
   // 8. Verification Modal States (For TL / Manager)
@@ -82,7 +91,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
   const isEmployeeRole = currentUser?.role === 'employee' || !['superadmin', 'superior', 'manager', 'teamlead'].includes(currentUser?.role);
   const isManagerRole = ['superadmin', 'superior', 'manager'].includes(currentUser?.role);
 
-  // Fetch available projects & employees on mount
+  // Fetch available projects, modules & employees on mount
   useEffect(() => {
     fetchApi('/projects')
       .then((res) => {
@@ -90,6 +99,13 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
         setAvailableProjects(list);
       })
       .catch((err) => console.error('Error loading projects:', err));
+
+    fetchApi('/modules')
+      .then((res) => {
+        const list = res.data || (Array.isArray(res) ? res : []);
+        setAvailableModules(list);
+      })
+      .catch((err) => console.error('Error loading modules:', err));
 
     if (['superadmin', 'superior', 'manager', 'teamlead'].includes(currentUser?.role)) {
       fetchApi('/employees')
@@ -152,6 +168,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
   // Sync Input Boxes when project selection changes or data reloads
   useEffect(() => {
     if (!selectedProjectId) {
+      setSelectedModuleId('');
       setEmployeePoints([{ point: '', hoursSpent: 1, status: 'Completed' }]);
       setEmployeeSummary('');
       return;
@@ -168,6 +185,8 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
       );
 
       if (myBlock && myBlock.updates && myBlock.updates.length > 0) {
+        const taggedModuleId = myBlock.module?._id || myBlock.module || '';
+        setSelectedModuleId(taggedModuleId ? String(taggedModuleId) : '');
         setEmployeePoints(
           myBlock.updates.map((u) => ({
             point: u.point || '',
@@ -181,6 +200,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
     }
 
     // Default empty point if no existing updates found for this project
+    setSelectedModuleId('');
     setEmployeePoints([{ point: '', hoursSpent: 1, status: 'Completed' }]);
     setEmployeeSummary('');
   }, [selectedProjectId, groupedData, currentUser]);
@@ -192,8 +212,10 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
       setSelectedProjectId(presetProjId);
     } else if (myWorkUpdatesForDate.length > 0) {
       setSelectedProjectId(myWorkUpdatesForDate[0].project._id);
-    } else if (availableProjects.length > 0) {
-      setSelectedProjectId(availableProjects[0]._id);
+    } else if (assignedProjects.length > 0) {
+      setSelectedProjectId(assignedProjects[0]._id);
+    } else {
+      setSelectedProjectId('');
     }
     setIsWriteModalOpen(true);
   };
@@ -237,6 +259,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
     setError('');
 
     const foundProj = availableProjects.find((p) => p._id.toString() === selectedProjectId.toString());
+    const foundMod = availableModules.find((m) => m._id.toString() === selectedModuleId?.toString());
 
     try {
       const payload = {
@@ -245,6 +268,8 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
           {
             project: selectedProjectId,
             projectName: foundProj ? foundProj.name : 'Project Work',
+            module: selectedModuleId || null,
+            moduleName: foundMod ? foundMod.name : '',
             updates: validPoints.map((pt) => ({
               point: pt.point.trim(),
               hoursSpent: parseFloat(pt.hoursSpent) || 0,
@@ -293,9 +318,12 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
         const validPoints = employeePoints.filter((pt) => pt.point && pt.point.trim());
         if (validPoints.length > 0) {
           const foundProj = availableProjects.find((p) => p._id.toString() === selectedProjectId.toString());
+          const foundMod = availableModules.find((m) => m._id.toString() === selectedModuleId?.toString());
           currentProjectUpdate = {
             project: selectedProjectId,
             projectName: foundProj ? foundProj.name : 'Project Work',
+            module: selectedModuleId || null,
+            moduleName: foundMod ? foundMod.name : '',
             updates: validPoints.map((pt) => ({
               point: pt.point.trim(),
               hoursSpent: parseFloat(pt.hoursSpent) || 0,
@@ -319,6 +347,8 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
           allProjectUpdates.push({
             project: item.project._id,
             projectName: item.project.name,
+            module: item.myBlock.module?._id || item.myBlock.module || null,
+            moduleName: item.myBlock.moduleName || '',
             updates: item.myBlock.updates.map((u) => ({
               point: u.point,
               hoursSpent: u.hoursSpent || 0,
@@ -393,6 +423,141 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
 
     return pGroup.employees.find((e) => e.employee?._id?.toString() === currentUser?._id?.toString()) || null;
   }, [groupedData, selectedProjectId, currentUser]);
+
+  // Assigned project IDs for current user (enforces status update authorization)
+  const assignedProjectIdSet = useMemo(() => {
+    const ids = new Set((groupedData.stats?.assignedProjectIds || []).map(String));
+    const userIdStr = currentUser?._id ? String(currentUser._id) : '';
+    if (userIdStr) {
+      availableProjects.forEach((p) => {
+        if (p.assignedDeveloper && String(p.assignedDeveloper._id || p.assignedDeveloper) === userIdStr) {
+          ids.add(String(p._id));
+        }
+        if (
+          Array.isArray(p.assignedDevelopers) &&
+          p.assignedDevelopers.some((d) => String(d._id || d) === userIdStr)
+        ) {
+          ids.add(String(p._id));
+        }
+      });
+    }
+    return ids;
+  }, [groupedData, availableProjects, currentUser]);
+
+  const assignedProjects = useMemo(
+    () => availableProjects.filter((p) => assignedProjectIdSet.has(String(p._id))),
+    [availableProjects, assignedProjectIdSet]
+  );
+
+  const modulesByProject = useMemo(() => {
+    const map = new Map();
+    const userIdStr = currentUser?._id ? String(currentUser._id) : '';
+    availableModules.forEach((mod) => {
+      const pId = String(mod.project?._id || mod.project || '');
+      if (!pId || !assignedProjectIdSet.has(pId)) return;
+
+      const hasExplicitDevs =
+        Boolean(mod.assignedDeveloper) ||
+        (Array.isArray(mod.assignedDevelopers) && mod.assignedDevelopers.length > 0);
+      const hasExplicitTeam = Boolean(mod.assignedTeam);
+
+      let isAssignedToUser = false;
+      if (userIdStr) {
+        if (
+          mod.assignedDeveloper &&
+          String(mod.assignedDeveloper._id || mod.assignedDeveloper) === userIdStr
+        ) {
+          isAssignedToUser = true;
+        }
+        if (
+          Array.isArray(mod.assignedDevelopers) &&
+          mod.assignedDevelopers.some((d) => String(d._id || d) === userIdStr)
+        ) {
+          isAssignedToUser = true;
+        }
+        if (
+          mod.assignedTeam?.teamLead &&
+          String(mod.assignedTeam.teamLead._id || mod.assignedTeam.teamLead) === userIdStr
+        ) {
+          isAssignedToUser = true;
+        }
+        if (
+          Array.isArray(mod.assignedTeam?.members) &&
+          mod.assignedTeam.members.some((m) => String(m._id || m) === userIdStr)
+        ) {
+          isAssignedToUser = true;
+        }
+      }
+
+      // Show only modules actually assigned to this user (or unassigned module inside user's assigned project)
+      if (!isAssignedToUser && (hasExplicitDevs || hasExplicitTeam)) return;
+
+      if (!map.has(pId)) map.set(pId, []);
+      map.get(pId).push(mod);
+    });
+    return map;
+  }, [availableModules, assignedProjectIdSet, currentUser]);
+
+  const selectedProjectModules = useMemo(() => {
+    if (!selectedProjectId) return [];
+    return modulesByProject.get(String(selectedProjectId)) || [];
+  }, [modulesByProject, selectedProjectId]);
+
+  const isSelectedProjectAssigned = Boolean(
+    selectedProjectId && assignedProjectIdSet.has(String(selectedProjectId))
+  );
+
+  const handleUpdateProjectStatus = async (projectId, nextStatus) => {
+    setSavingStatusKey(`proj:${projectId}`);
+    setError('');
+    try {
+      const res = await fetchApi(`/work-updates/projects/${projectId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ developmentStatus: nextStatus })
+      });
+      const updated = res.data;
+      setAvailableProjects((prev) =>
+        prev.map((p) => (String(p._id) === String(projectId) ? { ...p, ...updated } : p))
+      );
+      setGroupedData((prev) => ({
+        ...prev,
+        projects: (prev.projects || []).map((g) =>
+          g.project && String(g.project._id) === String(projectId)
+            ? { ...g, project: { ...g.project, developmentStatus: updated.developmentStatus } }
+            : g
+        )
+      }));
+      toast.success(`Project status updated to "${nextStatus}"`);
+      setModalSuccessMsg(`Project status updated to "${nextStatus}"`);
+    } catch (err) {
+      toast.error('Cannot update project status', { description: err.message });
+      setError(err.message || 'Only assigned project members can update status');
+    } finally {
+      setSavingStatusKey(null);
+    }
+  };
+
+  const handleUpdateModuleStatus = async (moduleId, nextStatus) => {
+    setSavingStatusKey(`mod:${moduleId}`);
+    setError('');
+    try {
+      const res = await fetchApi(`/work-updates/modules/${moduleId}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ developmentStatus: nextStatus })
+      });
+      const updated = res.data;
+      setAvailableModules((prev) =>
+        prev.map((m) => (String(m._id) === String(moduleId) ? updated : m))
+      );
+      toast.success(`Module status updated to "${nextStatus}"`);
+      setModalSuccessMsg(`Module "${updated.name}" status updated to "${nextStatus}"`);
+    } catch (err) {
+      toast.error('Cannot update module status', { description: err.message });
+      setError(err.message || 'Only assigned project members can update module status');
+    } finally {
+      setSavingStatusKey(null);
+    }
+  };
 
   // Render TL Verification Action Button
   const renderVerifyButton = (itemStatus, onClickHandler) => {
@@ -713,132 +878,216 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
       {/* MY WORK UPDATES DISPLAY CARDS */}
       {activeTab === 'my-updates' && (
         <div className="space-y-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#071c46] uppercase tracking-wider">
-                My Saved & Submitted Work Updates ({formattedDateStr})
-              </h3>
-              <button
-                type="button"
-                onClick={() => handleOpenWriteModal()}
-                className="text-xs font-extrabold text-[#009e91] hover:underline cursor-pointer flex items-center gap-1"
-              >
-                + Write Update
-              </button>
+          {/* ASSIGNED PROJECTS & MODULES STATUS SECTION (ONLY SOURCE OF STATUS UPDATES) */}
+          <div className="bg-card text-card-foreground rounded-2xl p-4 sm:p-5 border border-border shadow-2xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-black text-foreground uppercase tracking-wider">
+                  Assigned Projects & Modules Status
+                </h3>
+                <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                  Only developers assigned to a project can update its status here in Work Updates.
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-[#00c5b5]/12 text-[#009e91] dark:text-[#19d6c6] border border-[#00c5b5]/30 text-[11px] font-bold">
+                {assignedProjects.length} Assigned Project{assignedProjects.length === 1 ? '' : 's'}
+              </span>
             </div>
 
-            {myWorkUpdatesForDate.length === 0 ? (
-              <div className="p-8 border border-slate-200 rounded-2xl text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#009e91] flex items-center justify-center mx-auto">
-                  <svg className="w-6 h-6 text-[#009e91]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                </div>
-                <h4 className="text-sm font-black text-[#071c46]">No Work Updates Saved For Today</h4>
-                <p className="text-xs text-slate-500 font-medium max-w-sm mx-auto">
-                  Click the "Write Work Update" button above to open the popup modal and log your project update points.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleOpenWriteModal()}
-                  className="px-4 py-2 bg-[#009e91] text-white rounded-xl text-xs font-black cursor-pointer shadow-2xs"
-                >
-                  Write Work Update Now →
-                </button>
+            {assignedProjects.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-5 text-xs text-muted-foreground font-medium text-center">
+                You are not assigned to any project yet. Ask your lead or admin to assign you to a project or module to update its status.
               </div>
             ) : (
-              <div className="p-0 sm:p-5 bg-transparent sm:bg-slate-50/90 rounded-2xl border-0 sm:border-2 sm:border-teal-500/30 space-y-4 shadow-none sm:shadow-2xs">
-                {/* SINGLE CARD CONTAINER GROUPING ALL PROJECTS FOR THE DATE */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  {myWorkUpdatesForDate.map((item) => {
-                    const projInfo = item.project;
-                    const myBlock = item.myBlock;
-                    const isDraft = myBlock.submissionStatus === 'Draft';
-
-                    return (
-                      <div
-                        key={projInfo._id}
-                        className="p-3.5 bg-white rounded-xl border border-slate-200/90 space-y-3 shadow-2xs hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between"
-                        onClick={() => handleOpenWriteModal(projInfo._id)}
-                      >
-                        <div className="space-y-2.5">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-8 h-8 rounded-xl bg-[#009e91] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
-                                {projInfo.name.charAt(0).toUpperCase()}
-                              </div>
-                              <h4 className="text-xs font-black text-[#071c46] truncate">
-                                {projInfo.name}
-                              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                {assignedProjects.map((proj) => {
+                  const projMods = modulesByProject.get(String(proj._id)) || [];
+                  const projStatus = proj.developmentStatus || proj.status || 'Started';
+                  return (
+                    <div
+                      key={proj._id}
+                      className="group overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:border-[#00c5b5]/60 flex flex-col justify-between"
+                    >
+                      <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
+                      <div className="p-4 space-y-3.5 flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <ProjectCode code={proj.projectId} />
+                              <SimpleTextStatus status={projStatus} />
                             </div>
-
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              <span className={`px-2.5 py-0.5 text-[10px] font-black rounded-md ${isDraft
-                                ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                                : myBlock.submissionStatus === 'Verified'
-                                  ? 'bg-teal-100 text-teal-900 border border-teal-300'
-                                  : 'bg-sky-100 text-sky-900 border border-sky-300'
-                                }`}>
-                                {isDraft ? (
-                                  <span className="inline-flex items-center gap-1">
-                                    <svg className="w-3 h-3 text-amber-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                                    </svg>
-                                    <span>Draft (Private)</span>
-                                  </span>
-                                ) : (
-                                  myBlock.submissionStatus
-                                )}
-                              </span>
-
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleDeleteProjectUpdate(myBlock.updateRecordId, myBlock.projectUpdateId, projInfo.name);
-                                }}
-                                className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
-                                title={`Remove ${projInfo.name} update`}
-                              >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                              </button>
-                            </div>
+                            <h4 className="mt-1.5 text-sm font-bold text-foreground truncate">
+                              {proj.name}
+                            </h4>
                           </div>
-
-                          <div className="space-y-1 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 text-xs">
-                            {myBlock.updates.map((u, idx) => (
-                              <div key={idx} className="flex items-center justify-between text-slate-800 text-[11px] py-0.5">
-                                <span className="truncate flex-1 font-semibold">• {u.point}</span>
-                                <span className="text-[9.5px] font-bold text-slate-500 shrink-0 ml-1.5 bg-white border border-slate-200 px-1.5 py-0.5 rounded">
-                                  {u.status}
-                                </span>
-                              </div>
-                            ))}
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenWriteModal(proj._id)}
+                            className="px-2.5 py-1 bg-[#00c5b5]/12 hover:bg-[#00c5b5]/20 text-[#009e91] dark:text-[#19d6c6] border border-[#00c5b5]/35 rounded-lg text-[11px] font-bold cursor-pointer shrink-0 transition-colors"
+                          >
+                            + Update
+                          </button>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
 
-                {/* SINGLE CARD FOOTER */}
-                <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 text-[11px]">
-                  <span className="text-slate-500 font-bold">
-                    Ref: {myWorkUpdatesForDate[0]?.myBlock?.updateId || 'WUP'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenWriteModal()}
-                    className="text-[#009e91] font-black hover:underline cursor-pointer flex items-center gap-1"
-                  >
-                    Edit in Popup →
-                  </button>
-                </div>
+                        <div className="space-y-1.5 rounded-xl border border-border/70 bg-muted/35 p-2.5">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                            Project Status
+                          </span>
+                          <DevStatusDropdown
+                            compact
+                            value={projStatus}
+                            disabled={savingStatusKey === `proj:${proj._id}`}
+                            onSave={(nextStatus) => handleUpdateProjectStatus(proj._id, nextStatus)}
+                          />
+                        </div>
+
+                        {projMods.length > 0 ? (
+                          <div className="space-y-2 border-t border-border/70 pt-3">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                              Assigned Modules ({projMods.length})
+                            </span>
+                            <div className="space-y-2">
+                              {projMods.map((mod) => {
+                                const modStatus = mod.developmentStatus || mod.status || 'Started';
+                                return (
+                                  <div
+                                    key={mod._id}
+                                    className="rounded-xl border border-border/70 bg-muted/25 p-2.5 space-y-1.5"
+                                  >
+                                    <div className="flex items-center justify-between gap-2">
+                                      <span className="flex items-center gap-1.5 min-w-0">
+                                        <ProjectCode code={mod.moduleId} />
+                                        <span className="truncate text-xs font-bold text-foreground">
+                                          {mod.name}
+                                        </span>
+                                      </span>
+                                      <SimpleTextStatus status={modStatus} className="shrink-0" />
+                                    </div>
+                                    <DevStatusDropdown
+                                      compact
+                                      value={modStatus}
+                                      disabled={savingStatusKey === `mod:${mod._id}`}
+                                      onSave={(nextStatus) => handleUpdateModuleStatus(mod._id, nextStatus)}
+                                    />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
+
+          {myWorkUpdatesForDate.length > 0 && (
+            <div className="bg-card text-card-foreground rounded-2xl p-4 sm:p-5 border border-border shadow-2xs space-y-3.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs font-black text-foreground uppercase tracking-wider">
+                  My Saved & Submitted Work Updates ({formattedDateStr})
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => handleOpenWriteModal()}
+                  className="text-xs font-extrabold text-[#009e91] dark:text-[#19d6c6] hover:underline cursor-pointer flex items-center gap-1"
+                >
+                  + Write Update
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                {myWorkUpdatesForDate.map((item) => {
+                  const projInfo = item.project;
+                  const myBlock = item.myBlock;
+                  const isDraft = myBlock.submissionStatus === 'Draft';
+
+                  return (
+                    <div
+                      key={projInfo._id}
+                      className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xs hover:border-[#00c5b5]/60 transition-all cursor-pointer flex flex-col justify-between"
+                      onClick={() => handleOpenWriteModal(projInfo._id)}
+                    >
+                      <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
+                      <div className="p-3.5 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-8 h-8 rounded-xl bg-[#009e91] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                              {projInfo.name.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="min-w-0">
+                              <h4 className="text-xs font-bold text-foreground truncate">
+                                {projInfo.name}
+                              </h4>
+                              <div className="flex items-center gap-2 mt-0.5">
+                                <SimpleTextStatus status={projInfo.developmentStatus || projInfo.status} />
+                                {myBlock.moduleName ? (
+                                  <span className="text-[10px] font-bold text-[#009e91] dark:text-[#19d6c6] truncate">
+                                    • {myBlock.moduleName}
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className={`px-2.5 py-0.5 text-[10px] font-black rounded-md ${isDraft
+                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              : myBlock.submissionStatus === 'Verified'
+                                ? 'bg-teal-100 text-teal-900 border border-teal-300'
+                                : 'bg-sky-100 text-sky-900 border border-sky-300'
+                              }`}>
+                              {isDraft ? 'Draft (Private)' : myBlock.submissionStatus}
+                            </span>
+
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteProjectUpdate(myBlock.updateRecordId, myBlock.projectUpdateId, projInfo.name);
+                              }}
+                              className="p-1 text-muted-foreground hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              title={`Remove ${projInfo.name} update`}
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="space-y-1 bg-muted/35 p-2.5 rounded-xl border border-border/70 text-xs">
+                          {myBlock.updates.map((u, idx) => (
+                            <div key={idx} className="flex items-center justify-between text-foreground text-[11px] py-0.5">
+                              <span className="truncate flex-1 font-medium">• {u.point}</span>
+                              <span className="text-[9.5px] font-bold text-muted-foreground shrink-0 ml-1.5 bg-background border border-border px-1.5 py-0.5 rounded">
+                                {u.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-border/70 text-[11px]">
+                <span className="text-muted-foreground font-bold">
+                  Ref: {myWorkUpdatesForDate[0]?.myBlock?.updateId || 'WUP'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleOpenWriteModal()}
+                  className="text-[#009e91] dark:text-[#19d6c6] font-extrabold hover:underline cursor-pointer flex items-center gap-1"
+                >
+                  Edit in Popup →
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1133,14 +1382,84 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                 onChange={(e) => setSelectedProjectId(e.target.value)}
                 className="w-full px-3.5 py-2.5 sm:px-4 sm:py-3 bg-slate-50 hover:bg-slate-100/80 border-2 border-slate-200 rounded-2xl text-xs sm:text-sm font-extrabold text-[#071c46] focus:outline-none focus:ring-2 focus:ring-[#009e91] cursor-pointer transition-all truncate"
               >
-                <option value="">-- Click to Select a Project --</option>
-                {availableProjects.map((proj) => (
+                <option value="">
+                  {assignedProjects.length === 0
+                    ? '-- No Assigned Projects Found --'
+                    : '-- Click to Select an Assigned Project --'}
+                </option>
+                {assignedProjects.map((proj) => (
                   <option key={proj._id} value={proj._id}>
-                    {proj.name} ({proj.projectId || 'PRJ'}) — {proj.status || 'Active'}
+                    {proj.name} ({proj.projectId || 'PRJ'}) — {proj.developmentStatus || proj.status || 'Started'}
                   </option>
                 ))}
               </select>
             </div>
+
+            {/* PROJECT & MODULE STATUS CONTROLS (ONLY FOR ASSIGNED MEMBERS OF PROJECT) */}
+            {selectedProjectId && currentSelectedProject ? (
+              <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/90 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-black text-[#071c46] uppercase tracking-wider">
+                    Project Development Status
+                  </span>
+                  <SimpleTextStatus
+                    status={currentSelectedProject.developmentStatus || currentSelectedProject.status || 'Started'}
+                  />
+                </div>
+
+                {isSelectedProjectAssigned ? (
+                  <DevStatusDropdown
+                    value={currentSelectedProject.developmentStatus || currentSelectedProject.status || 'Started'}
+                    disabled={savingStatusKey === `proj:${selectedProjectId}`}
+                    onSave={(nextStatus) => handleUpdateProjectStatus(selectedProjectId, nextStatus)}
+                  />
+                ) : (
+                  <p className="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                    Read-only: only developers or team members assigned to this project can update its status.
+                  </p>
+                )}
+
+                {selectedProjectModules.length > 0 ? (
+                  <div className="space-y-2 pt-2 border-t border-slate-200/80">
+                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-wider">
+                      Assigned Module (Optional)
+                    </label>
+                    <select
+                      value={selectedModuleId}
+                      onChange={(e) => setSelectedModuleId(e.target.value)}
+                      className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-[#071c46] focus:outline-none focus:ring-2 focus:ring-[#009e91]"
+                    >
+                      <option value="">All / General Project Work</option>
+                      {selectedProjectModules.map((mod) => (
+                        <option key={mod._id} value={mod._id}>
+                          {mod.name} ({mod.moduleId || 'MOD'}) — {mod.developmentStatus || mod.status || 'Started'}
+                        </option>
+                      ))}
+                    </select>
+
+                    {selectedModuleId && isSelectedProjectAssigned ? (() => {
+                      const activeMod = selectedProjectModules.find(
+                        (m) => String(m._id) === String(selectedModuleId)
+                      );
+                      if (!activeMod) return null;
+                      return (
+                        <div className="space-y-1.5 pt-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                            Update "{activeMod.name}" Module Status
+                          </span>
+                          <DevStatusDropdown
+                            compact
+                            value={activeMod.developmentStatus || activeMod.status || 'Started'}
+                            disabled={savingStatusKey === `mod:${activeMod._id}`}
+                            onSave={(nextStatus) => handleUpdateModuleStatus(activeMod._id, nextStatus)}
+                          />
+                        </div>
+                      );
+                    })() : null}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
 
             {/* STEP 3: DYNAMIC INPUT BOXES SECTION (WHEN PROJECT IS SELECTED) */}
             {selectedProjectId ? (

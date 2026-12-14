@@ -10,6 +10,16 @@ const workUpdateItemSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  module: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Module',
+    default: null
+  },
+  moduleName: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   updates: [
     {
       point: {

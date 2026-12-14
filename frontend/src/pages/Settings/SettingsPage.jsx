@@ -13,9 +13,8 @@ const PAGE_PRIVILEGES_LIST = [
   { key: 'canViewEmployees', label: 'Employee Directory', icon: 'employees', path: '/dashboard/employees' },
   { key: 'canViewProjects', label: 'Projects & Modules', icon: 'projects', path: '/dashboard/projects' },
   { key: 'canViewTeams', label: 'Teams & Tasks', icon: 'teams', path: '/dashboard/teams' },
-  { key: 'canViewTimeTracker', label: 'Time Tracker', icon: 'time-tracker', path: '/dashboard/time-tracker' },
   { key: 'canViewReviews', label: 'Task Approvals Queue', icon: 'reviews', path: '/dashboard/reviews' },
-  { key: 'canViewDailyPlans', label: 'Daily Work Plans', icon: 'daily-plans', path: '/dashboard/daily-plans' },
+  { key: 'canViewWorkUpdates', label: 'Work Updates', icon: 'work-updates', path: '/dashboard/work-updates' },
   { key: 'canViewAnalytics', label: 'Performance & Reports', icon: 'analytics', path: '/dashboard/analytics' },
   { key: 'canViewAuditLogs', label: 'System Audit Logs', icon: 'audit-logs', path: '/dashboard/audit-logs' },
   { key: 'canViewSettings', label: 'System Settings', icon: 'settings', path: '/dashboard/settings' }

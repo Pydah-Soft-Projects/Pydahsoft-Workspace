@@ -5,10 +5,39 @@ const Task = require('../models/Task');
 const { recalculateProjectProgress } = require('../services/progressService');
 const { logAudit } = require('../services/auditService');
 const { generateNextId } = require('../utils/idGenerator');
+const {
+  normalizeDeveloperIds,
+  getUserAssignedProjectIds
+} = require('../utils/projectAccess');
+
+const populateProjectQuery = (query) =>
+  query
+    .populate({
+      path: 'assignedTeam',
+      select: 'name teamLead members',
+      populate: [
+        { path: 'teamLead', select: 'name username employeeId' },
+        { path: 'members', select: 'name username employeeId' }
+      ]
+    })
+    .populate('assignedDeveloper', 'name username employeeId designation')
+    .populate('assignedDevelopers', 'name username employeeId designation')
+    .populate('createdBy', 'name username');
 
 const createProject = async (req, res) => {
   try {
-    const { name, description, client, assignedTeam, startDate, deadline, priority, projectId } = req.body;
+    const {
+      name,
+      description,
+      client,
+      assignedTeam,
+      assignedDeveloper,
+      assignedDevelopers,
+      startDate,
+      deadline,
+      priority,
+      projectId
+    } = req.body;
 
     if (!name) {
       return res.status(400).json({
@@ -29,12 +58,19 @@ const createProject = async (req, res) => {
 
     const generatedProjectId = projectId || (await generateNextId(Project, 'projectId', 'PRJ', 3, '-'));
 
+    const cleanTeam = assignedTeam || null;
+    const cleanDevs = normalizeDeveloperIds(assignedDevelopers, assignedDeveloper);
+    const primaryDev = cleanDevs[0] || null;
+
     const project = await Project.create({
       projectId: generatedProjectId,
-      name,
+      name: name.trim(),
       description: description || '',
       client: client || 'Internal',
-      assignedTeam: assignedTeam || null,
+      assignedTeam: cleanTeam,
+      assignedDeveloper: primaryDev,
+      assignedDevelopers: cleanDevs,
+      developmentStatus: 'Started',
       createdBy: req.user._id,
       startDate: startDate || new Date(),
       deadline: deadline || null,
@@ -43,13 +79,11 @@ const createProject = async (req, res) => {
       progress: 0
     });
 
-    if (assignedTeam) {
-      await Team.findByIdAndUpdate(assignedTeam, { $addToSet: { projects: project._id } });
+    if (cleanTeam) {
+      await Team.findByIdAndUpdate(cleanTeam, { $addToSet: { projects: project._id } });
     }
 
-    const populatedProject = await Project.findById(project._id)
-      .populate('assignedTeam', 'name teamLead members')
-      .populate('createdBy', 'name username');
+    const populatedProject = await populateProjectQuery(Project.findById(project._id));
 
     await logAudit({
       entityType: 'Project',
@@ -79,17 +113,12 @@ const getProjects = async (req, res) => {
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
 
-    // If Team Lead, show projects assigned to their teams
-    if (req.user.role === 'teamlead') {
-      const userTeams = await Team.find({ $or: [{ teamLead: req.user._id }, { members: req.user._id }] });
-      const teamIds = userTeams.map(t => t._id);
-      filter.assignedTeam = { $in: teamIds };
+    if (!['superadmin', 'superior', 'manager'].includes(req.user.role)) {
+      const assignedProjectIds = await getUserAssignedProjectIds(req.user._id);
+      filter._id = { $in: assignedProjectIds };
     }
 
-    const projects = await Project.find(filter)
-      .populate('assignedTeam', 'name teamLead members')
-      .populate('createdBy', 'name username')
-      .sort({ createdAt: -1 });
+    const projects = await populateProjectQuery(Project.find(filter).sort({ createdAt: -1 }));
 
     res.status(200).json({
       success: true,
@@ -118,6 +147,8 @@ const getProjectById = async (req, res) => {
           { path: 'members', select: 'name username email employeeId' }
         ]
       })
+      .populate('assignedDeveloper', 'name username employeeId designation')
+      .populate('assignedDevelopers', 'name username employeeId designation')
       .populate('createdBy', 'name username');
 
     if (!project) {
@@ -127,7 +158,10 @@ const getProjectById = async (req, res) => {
       });
     }
 
-    const modules = await Module.find({ project: id }).populate('assignedEmployees', 'name username');
+    const modules = await Module.find({ project: id })
+      .populate('assignedTeam', 'name')
+      .populate('assignedDeveloper', 'name username')
+      .populate('assignedDevelopers', 'name username');
     const tasks = await Task.find({ project: id }).populate('assignedTo', 'name username');
 
     res.status(200).json({
@@ -152,8 +186,20 @@ const updateProject = async (req, res) => {
     const { id } = req.params;
     const updateData = { ...req.body };
 
-    // Explicitly reject direct setting of project progress by frontend
     delete updateData.progress;
+    delete updateData.developmentStatus;
+    if (updateData.assignedTeam === '') updateData.assignedTeam = null;
+    if (
+      updateData.assignedDevelopers !== undefined ||
+      updateData.assignedDeveloper !== undefined
+    ) {
+      const normalized = normalizeDeveloperIds(
+        updateData.assignedDevelopers,
+        updateData.assignedDeveloper === '' ? null : updateData.assignedDeveloper
+      );
+      updateData.assignedDevelopers = normalized;
+      updateData.assignedDeveloper = normalized[0] || null;
+    }
 
     const oldProject = await Project.findById(id);
     if (!oldProject) {
@@ -163,15 +209,17 @@ const updateProject = async (req, res) => {
       });
     }
 
-    const project = await Project.findByIdAndUpdate(id, updateData, { new: true })
-      .populate('assignedTeam', 'name teamLead members')
-      .populate('createdBy', 'name username');
+    const project = await populateProjectQuery(
+      Project.findByIdAndUpdate(id, updateData, { new: true })
+    );
 
-    if (updateData.assignedTeam && updateData.assignedTeam !== String(oldProject.assignedTeam)) {
+    if (updateData.assignedTeam !== undefined && String(updateData.assignedTeam || '') !== String(oldProject.assignedTeam || '')) {
       if (oldProject.assignedTeam) {
         await Team.findByIdAndUpdate(oldProject.assignedTeam, { $pull: { projects: id } });
       }
-      await Team.findByIdAndUpdate(updateData.assignedTeam, { $addToSet: { projects: id } });
+      if (updateData.assignedTeam) {
+        await Team.findByIdAndUpdate(updateData.assignedTeam, { $addToSet: { projects: id } });
+      }
     }
 
     await logAudit({

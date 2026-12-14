@@ -15,9 +15,7 @@ import TeamChatPage from './pages/Chat/TeamChatPage';
 import EmployeeManagement from './pages/Employees/EmployeeManagement';
 import ProjectsAndModules from './pages/Projects/ProjectsAndModules';
 import TeamsAndTasks from './pages/Teams/TeamsAndTasks';
-import TimeTracker from './pages/TimeTracking/TimeTracker';
 import TaskReviewQueue from './pages/Reviews/TaskReviewQueue';
-import DailyWorkPlans from './pages/DailyPlans/DailyWorkPlans';
 import WorkUpdatesPage from './pages/WorkUpdates/WorkUpdatesPage';
 import PerformanceAndReports from './pages/Analytics/PerformanceAndReports';
 import AuditLogsView from './pages/AuditLogs/AuditLogsView';
@@ -37,7 +35,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
 
   const validTabs = [
     'overview', 'meetings', 'chat', 'employees', 'projects',
-    'teams', 'time-tracker', 'reviews', 'daily-plans', 'work-updates',
+    'teams', 'reviews', 'work-updates',
     'analytics', 'audit-logs', 'settings'
   ];
 
@@ -125,9 +123,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
       employees: 'PydahSoft | Employees',
       projects: 'PydahSoft | Projects & Modules',
       teams: 'PydahSoft | Teams & Tasks',
-      'time-tracker': 'PydahSoft | Time Tracker',
       reviews: 'PydahSoft | Approvals',
-      'daily-plans': 'PydahSoft | Daily Plans',
       'work-updates': 'PydahSoft | Work Updates',
       analytics: 'PydahSoft | Analytics & Reports',
       'audit-logs': 'PydahSoft | Audit Logs',
@@ -205,19 +201,9 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <TeamsAndTasks currentUser={user} activeSubTab={subTab} />
                 </div>
               )}
-              {visitedTabs.has('time-tracker') && (
-                <div style={{ display: activeTab === 'time-tracker' ? 'block' : 'none' }}>
-                  <TimeTracker currentUser={user} />
-                </div>
-              )}
               {visitedTabs.has('reviews') && (
                 <div style={{ display: activeTab === 'reviews' ? 'block' : 'none' }}>
                   <TaskReviewQueue currentUser={user} />
-                </div>
-              )}
-              {visitedTabs.has('daily-plans') && (
-                <div style={{ display: activeTab === 'daily-plans' ? 'block' : 'none' }}>
-                  <DailyWorkPlans currentUser={user} />
                 </div>
               )}
               {visitedTabs.has('work-updates') && (
@@ -616,8 +602,6 @@ function App() {
         <Route path="/projects" element={user ? <Navigate to="/dashboard/projects" replace /> : <Navigate to="/login" replace />} />
         <Route path="/teams" element={user ? <Navigate to="/dashboard/teams" replace /> : <Navigate to="/login" replace />} />
         <Route path="/employees" element={user ? <Navigate to="/dashboard/employees" replace /> : <Navigate to="/login" replace />} />
-        <Route path="/time-tracker" element={user ? <Navigate to="/dashboard/time-tracker" replace /> : <Navigate to="/login" replace />} />
-        <Route path="/daily-plans" element={user ? <Navigate to="/dashboard/daily-plans" replace /> : <Navigate to="/login" replace />} />
         <Route path="/meetings" element={user ? <Navigate to="/dashboard/meetings" replace /> : <Navigate to="/login" replace />} />
         <Route path="/chat" element={user ? <Navigate to="/dashboard/chat" replace /> : <Navigate to="/login" replace />} />
         <Route path="/users" element={user ? <Navigate to="/dashboard/employees" replace /> : <Navigate to="/login" replace />} />

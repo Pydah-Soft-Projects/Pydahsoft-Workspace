@@ -3,7 +3,6 @@ import {
   AlertTriangleIcon,
   ArrowUpRightIcon,
   Building2Icon,
-  CheckCircle2Icon,
   ClockIcon,
   CopyIcon,
   FolderKanbanIcon,
@@ -11,11 +10,11 @@ import {
   LayoutGridIcon,
   ListIcon,
   MoreHorizontalIcon,
+  PencilIcon,
   PlusIcon,
   SearchIcon,
-  SparklesIcon,
   Trash2Icon,
-  TrendingUpIcon,
+  UserRoundIcon,
   UsersIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -44,8 +43,8 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -62,31 +61,33 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import {
   DeadlineMeta,
+  DeveloperMultiSelect,
   EmptyState,
   MetaLabel,
   MetaRow,
   MetaValue,
   PriorityBadge,
-  ProgressBar,
   ProjectCode,
-  StatCard,
-  StatusBadge,
+  SimpleTextStatus,
 } from '@/components/Projects/project-ui'
-import { formatDate, isOverdue } from '@/lib/project-utils'
+import {
+  formatDate,
+  formatDeveloperNames,
+  getEffectiveDevelopers,
+  getExplicitDevelopers,
+  isOverdue,
+} from '@/lib/project-utils'
 
-const STATUS_OPTIONS = ['ALL', 'Not Started', 'In Progress', 'On Hold', 'Completed', 'Cancelled']
 const PRIORITY_OPTIONS = ['ALL', 'Critical', 'High', 'Medium', 'Low']
 
 const SORT_OPTIONS = [
   { value: 'recent', label: 'Newest first' },
-  { value: 'progress', label: 'Progress' },
   { value: 'deadline', label: 'Deadline' },
   { value: 'name', label: 'Name (A–Z)' },
 ]
@@ -96,6 +97,7 @@ const EMPTY_FORM = {
   description: '',
   client: 'Internal',
   assignedTeam: 'none',
+  assignedDevelopers: [],
   priority: 'Medium',
   startDate: '',
   deadline: '',
@@ -115,14 +117,41 @@ function getProjectModules(modules, projectId) {
   })
 }
 
-function ProjectCard({ project, moduleCount, canDelete, onOpen, onCopy, onDelete }) {
+function getDisplayStatus(project) {
+  return project?.developmentStatus || project?.status || 'Started'
+}
+
+function ProjectCard({
+  project,
+  moduleCount,
+  canEdit,
+  canDelete,
+  onOpen,
+  onEdit,
+  onCopy,
+  onDelete,
+}) {
+  const displayStatus = getDisplayStatus(project)
+
   return (
-    <Card className="group relative overflow-hidden border-0 gap-0 py-0 ring-1 ring-border/80 transition-all hover:-translate-y-0.5 hover:ring-[#00c5b5]/40">
-      <div className="h-1 w-full bg-gradient-to-r from-[#00c5b5] via-[#19d6c6] to-[#071c46]" />
-      <CardHeader className="border-b border-border/60 px-4 pt-3 pb-3">
-        <div className="flex items-center gap-2">
+    <Card
+      role="button"
+      tabIndex={0}
+      onClick={() => onOpen(project)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onOpen(project)
+        }
+      }}
+      className="group relative flex cursor-pointer flex-col justify-between overflow-hidden border-0 gap-0 py-0 ring-1 ring-border/80 transition-all hover:-translate-y-0.5 hover:shadow-md hover:ring-[#00c5b5]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00c5b5]"
+    >
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
+
+      <CardHeader className="border-b border-border/60 px-4 pt-3.5 pb-3">
+        <div className="flex flex-wrap items-center gap-2">
           <ProjectCode code={project.projectId} />
-          <StatusBadge status={project.status} />
+          <PriorityBadge priority={project.priority} />
           {isOverdue(project.deadline, project.status) ? (
             <Badge
               variant="outline"
@@ -133,14 +162,16 @@ function ProjectCard({ project, moduleCount, canDelete, onOpen, onCopy, onDelete
           ) : null}
         </div>
 
-        <CardTitle className="mt-2 line-clamp-1 text-[15px] font-bold text-foreground">
+        <CardTitle className="mt-2 line-clamp-1 text-base font-bold text-foreground transition-colors group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
           {project.name}
         </CardTitle>
-        <CardDescription className="line-clamp-2 min-h-8 text-xs leading-relaxed">
-          {project.description || 'No description added for this project yet.'}
-        </CardDescription>
+        {project.description ? (
+          <CardDescription className="mt-0.5 line-clamp-2 text-xs leading-relaxed">
+            {project.description}
+          </CardDescription>
+        ) : null}
 
-        <CardAction>
+        <CardAction onClick={(e) => e.stopPropagation()}>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<Button variant="ghost" size="icon-sm" />}
@@ -148,17 +179,21 @@ function ProjectCard({ project, moduleCount, canDelete, onOpen, onCopy, onDelete
             >
               <MoreHorizontalIcon />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
+            <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuGroup>
-                <DropdownMenuLabel>Project</DropdownMenuLabel>
+                <DropdownMenuLabel>Actions</DropdownMenuLabel>
                 <DropdownMenuItem onClick={() => onOpen(project)}>
                   <ArrowUpRightIcon /> View details
                 </DropdownMenuItem>
+                {canEdit ? (
+                  <DropdownMenuItem onClick={() => onEdit(project)}>
+                    <PencilIcon /> Edit project
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuItem onClick={() => onCopy(project.projectId)}>
+                  <CopyIcon /> Copy ID
+                </DropdownMenuItem>
               </DropdownMenuGroup>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => onCopy(project.projectId)}>
-                <CopyIcon /> Copy project ID
-              </DropdownMenuItem>
               {canDelete ? (
                 <>
                   <DropdownMenuSeparator />
@@ -166,7 +201,7 @@ function ProjectCard({ project, moduleCount, canDelete, onOpen, onCopy, onDelete
                     variant="destructive"
                     onClick={() => onDelete(project)}
                   >
-                    <Trash2Icon /> Delete project
+                    <Trash2Icon /> Delete
                   </DropdownMenuItem>
                 </>
               ) : null}
@@ -175,66 +210,55 @@ function ProjectCard({ project, moduleCount, canDelete, onOpen, onCopy, onDelete
         </CardAction>
       </CardHeader>
 
-      <CardContent className="space-y-3 px-4 py-3">
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-          <MetaRow>
-            <MetaLabel>
-              <UsersIcon className="size-3.5" /> Team
-            </MetaLabel>
-            <MetaValue>{project.assignedTeam?.name || 'Unassigned'}</MetaValue>
-          </MetaRow>
-          <MetaRow>
-            <MetaLabel>
-              <Building2Icon className="size-3.5" /> Client
-            </MetaLabel>
-            <MetaValue>{project.client || 'Internal'}</MetaValue>
-          </MetaRow>
+      <CardContent className="space-y-2.5 px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/35 px-3 py-2">
+          <span className="text-xs font-medium text-muted-foreground">Status</span>
+          <SimpleTextStatus status={displayStatus} />
         </div>
 
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Progress roll-up
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 truncate">
+            <Building2Icon className="size-3.5 shrink-0 text-[#009e91] dark:text-[#19d6c6]" />
+            <span className="truncate font-medium text-foreground">
+              {project.client || 'Internal'}
             </span>
-            <span className="text-xs font-extrabold text-[#009e91] dark:text-[#19d6c6]">
-              {project.progress || 0}%
-            </span>
-          </div>
-          <ProgressBar value={project.progress} />
-        </div>
-      </CardContent>
-
-      <CardFooter className="flex-wrap justify-between gap-2 border-t border-border/60 bg-muted/30 px-4 py-2.5">
-        <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-          <span className="inline-flex items-center gap-1 font-semibold">
-            <LayersIcon className="size-3.5" />
-            {moduleCount} {moduleCount === 1 ? 'module' : 'modules'}
           </span>
           <DeadlineMeta deadline={project.deadline} status={project.status} />
         </div>
-        <div className="flex items-center gap-2">
-          <PriorityBadge priority={project.priority} />
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-7 gap-1 text-[11px] font-bold"
-            onClick={() => onOpen(project)}
-          >
-            View <ArrowUpRightIcon className="size-3.5" />
-          </Button>
-        </div>
+      </CardContent>
+
+      <CardFooter className="justify-between gap-2 border-t border-border/60 bg-muted/25 px-4 py-2.5">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+          <LayersIcon className="size-3.5 text-[#009e91] dark:text-[#19d6c6]" />
+          {moduleCount} {moduleCount === 1 ? 'module' : 'modules'}
+        </span>
+        <Button
+          variant="outline"
+          size="sm"
+          className="h-7 gap-1 text-xs font-semibold"
+          onClick={(e) => {
+            e.stopPropagation()
+            onOpen(project)
+          }}
+        >
+          View <ArrowUpRightIcon className="size-3.5" />
+        </Button>
       </CardFooter>
     </Card>
   )
 }
 
-function ProjectDetailSheet({ project, modules, canDelete, onClose, onDelete }) {
+function ProjectDetailSheet({
+  project,
+  modules,
+  canEdit,
+  canDelete,
+  onClose,
+  onEdit,
+  onDelete,
+}) {
   const open = Boolean(project)
-  const moduleProgress = modules.length
-    ? Math.round(
-        modules.reduce((sum, module) => sum + (module.progress || 0), 0) / modules.length
-      )
-    : 0
+  const devList = project ? getEffectiveDevelopers(project) : []
 
   return (
     <Sheet open={open} onOpenChange={(next) => (!next ? onClose() : null)}>
@@ -246,38 +270,25 @@ function ProjectDetailSheet({ project, modules, canDelete, onClose, onDelete }) 
               <SheetHeader className="relative gap-2 p-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <ProjectCode code={project.projectId} />
-                  <StatusBadge status={project.status} />
                   <PriorityBadge priority={project.priority} />
                 </div>
                 <SheetTitle className="mt-1 text-xl font-bold text-white">
                   {project.name}
                 </SheetTitle>
+                {project.description ? (
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    {project.description}
+                  </p>
+                ) : null}
               </SheetHeader>
             </div>
 
             <div className="space-y-5 p-5">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-border bg-card p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Project progress
-                  </p>
-                  <p className="mt-0.5 text-2xl font-extrabold text-[#009e91] dark:text-[#19d6c6]">
-                    {project.progress || 0}%
-                  </p>
-                  <ProgressBar value={project.progress} className="mt-2" />
-                </div>
-                <div className="rounded-xl border border-border bg-card p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Module average
-                  </p>
-                  <p className="mt-0.5 text-2xl font-extrabold text-foreground">
-                    {moduleProgress}%
-                  </p>
-                  <ProgressBar value={moduleProgress} tone="navy" className="mt-2" />
-                </div>
-              </div>
-
-              <div className="space-y-2.5 rounded-xl border border-border bg-card p-4">
+              <div className="space-y-3 rounded-xl border border-border bg-card p-4">
+                <MetaRow>
+                  <MetaLabel>Status</MetaLabel>
+                  <SimpleTextStatus status={getDisplayStatus(project)} />
+                </MetaRow>
                 <MetaRow>
                   <MetaLabel>
                     <UsersIcon className="size-3.5" /> Assigned team
@@ -292,92 +303,118 @@ function ProjectDetailSheet({ project, modules, canDelete, onClose, onDelete }) 
                 </MetaRow>
                 <MetaRow>
                   <MetaLabel>
-                    <LayersIcon className="size-3.5" /> Modules
-                  </MetaLabel>
-                  <MetaValue>{modules.length}</MetaValue>
-                </MetaRow>
-                <MetaRow>
-                  <MetaLabel>
                     <ClockIcon className="size-3.5" /> Start date
                   </MetaLabel>
                   <MetaValue>{formatDate(project.startDate)}</MetaValue>
                 </MetaRow>
-                <MetaRow>
-                  <MetaLabel>
-                    <ClockIcon className="size-3.5" /> Deadline
-                  </MetaLabel>
-                  <MetaValue
-                    className={isOverdue(project.deadline, project.status) ? 'text-rose-600 dark:text-rose-400' : ''}
-                  >
-                    {formatDate(project.deadline)}
-                  </MetaValue>
-                </MetaRow>
-                <MetaRow>
-                  <MetaLabel>
-                    <SparklesIcon className="size-3.5" /> Created by
-                  </MetaLabel>
-                  <MetaValue>{project.createdBy?.name || '—'}</MetaValue>
-                </MetaRow>
+                {project.deadline ? (
+                  <MetaRow>
+                    <MetaLabel>
+                      <ClockIcon className="size-3.5" /> Deadline
+                    </MetaLabel>
+                    <MetaValue
+                      className={
+                        isOverdue(project.deadline, project.status)
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : ''
+                      }
+                    >
+                      {formatDate(project.deadline)}
+                    </MetaValue>
+                  </MetaRow>
+                ) : null}
+
+                <div className="space-y-2 border-t border-border/60 pt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+                      <UserRoundIcon className="size-3.5" /> Assigned persons ({devList.length})
+                    </span>
+                  </div>
+                  {devList.length === 0 ? (
+                    <p className="text-xs text-muted-foreground">No persons assigned yet.</p>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5">
+                      {devList.map((person) => (
+                        <span
+                          key={person._id}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs font-semibold text-foreground"
+                        >
+                          <span className="flex size-5 items-center justify-center rounded-full bg-[#071c46] text-[10px] font-bold text-white dark:bg-[#00c5b5] dark:text-[#061638]">
+                            {(person.name || 'U').charAt(0).toUpperCase()}
+                          </span>
+                          <span>{person.name}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <p className="border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+                  Status can be updated only from Work Updates by assigned project members.
+                </p>
               </div>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Modules
+                    Modules ({modules.length})
                   </h4>
-                  <span className="text-[11px] font-semibold text-muted-foreground">
-                    {modules.length} total
-                  </span>
                 </div>
 
                 {modules.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
-                    No modules have been added to this project yet.
+                    No modules added to this project yet.
                   </div>
                 ) : (
                   <div className="space-y-2">
                     {modules.map((module) => (
                       <div
                         key={module._id}
-                        className="space-y-2 rounded-xl border border-border bg-card p-3"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <ProjectCode code={module.moduleId} />
-                              <StatusBadge status={module.status} />
-                            </div>
-                            <p className="mt-1 truncate text-xs font-bold text-foreground">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <ProjectCode code={module.moduleId} />
+                            <p className="truncate text-xs font-bold text-foreground">
                               {module.name}
                             </p>
                           </div>
-                          <span className="shrink-0 text-xs font-extrabold text-[#009e91] dark:text-[#19d6c6]">
-                            {module.progress || 0}%
-                          </span>
+                          <p className="mt-1 truncate text-[11px] text-muted-foreground">
+                            {formatDeveloperNames(module, 2)}
+                          </p>
                         </div>
-                        <ProgressBar value={module.progress} />
-                        <div className="flex items-center justify-between text-[10px] text-muted-foreground">
-                          <span className="truncate">
-                            {module.assignedTeam?.name || 'No team assigned'}
-                          </span>
-                          <span>{module.estimatedHours || 0}h est.</span>
-                        </div>
+                        <SimpleTextStatus
+                          status={module.developmentStatus || module.status}
+                          className="shrink-0"
+                        />
                       </div>
                     ))}
                   </div>
                 )}
               </div>
 
-              {canDelete ? (
-                <div className="border-t border-border/70 pt-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-400/25 dark:text-rose-300 dark:hover:bg-rose-400/10"
-                    onClick={() => onDelete(project)}
-                  >
-                    <Trash2Icon className="size-3.5" /> Delete project
-                  </Button>
+              {(canEdit || canDelete) ? (
+                <div className="flex gap-2 border-t border-border/70 pt-4">
+                  {canEdit ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 gap-1.5"
+                      onClick={() => onEdit(project)}
+                    >
+                      <PencilIcon className="size-3.5" /> Edit project
+                    </Button>
+                  ) : null}
+                  {canDelete ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1 gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-400/25 dark:text-rose-300 dark:hover:bg-rose-400/10"
+                      onClick={() => onDelete(project)}
+                    >
+                      <Trash2Icon className="size-3.5" /> Delete
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -388,8 +425,30 @@ function ProjectDetailSheet({ project, modules, canDelete, onClose, onDelete }) 
   )
 }
 
-function CreateProjectForm({ teams, onCancel, onCreated }) {
-  const [formData, setFormData] = useState(EMPTY_FORM)
+function ProjectForm({ initialProject, teams, employees, onCancel, onSaved }) {
+  const isEdit = Boolean(initialProject)
+
+  const [formData, setFormData] = useState(() =>
+    initialProject
+      ? {
+          name: initialProject.name || '',
+          description: initialProject.description || '',
+          client: initialProject.client || 'Internal',
+          assignedTeam: initialProject.assignedTeam?._id || 'none',
+          assignedDevelopers: getExplicitDevelopers(initialProject).map((d) =>
+            String(d._id)
+          ),
+          priority: initialProject.priority || 'Medium',
+          startDate: initialProject.startDate
+            ? new Date(initialProject.startDate).toISOString().slice(0, 10)
+            : '',
+          deadline: initialProject.deadline
+            ? new Date(initialProject.deadline).toISOString().slice(0, 10)
+            : '',
+        }
+      : EMPTY_FORM
+  )
+
   const [submitting, setSubmitting] = useState(false)
 
   const update = (patch) => setFormData((prev) => ({ ...prev, ...patch }))
@@ -408,18 +467,31 @@ function CreateProjectForm({ teams, onCancel, onCreated }) {
         description: formData.description.trim(),
         client: formData.client.trim() || 'Internal',
         assignedTeam: formData.assignedTeam === 'none' ? '' : formData.assignedTeam,
+        assignedDevelopers: formData.assignedDevelopers,
+        assignedDeveloper: formData.assignedDevelopers[0] || '',
         priority: formData.priority,
         startDate: formData.startDate || undefined,
         deadline: formData.deadline || undefined,
       }
-      await fetchApi('/projects', {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      })
-      toast.success('Project created', { description: payload.name })
-      onCreated()
+
+      if (isEdit) {
+        await fetchApi(`/projects/${initialProject._id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Project updated', { description: payload.name })
+      } else {
+        await fetchApi('/projects', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Project created', { description: payload.name })
+      }
+      onSaved()
     } catch (err) {
-      toast.error('Could not create project', { description: err.message })
+      toast.error(isEdit ? 'Could not update project' : 'Could not create project', {
+        description: err.message,
+      })
     } finally {
       setSubmitting(false)
     }
@@ -449,22 +521,26 @@ function CreateProjectForm({ teams, onCancel, onCreated }) {
           id="project-description"
           value={formData.description}
           onChange={(event) => update({ description: event.target.value })}
-          placeholder="What is this project delivering?"
-          rows={3}
+          placeholder="Brief scope or summary (optional)"
+          rows={2}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <Label>Assigned developer(s)</Label>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {formData.assignedDevelopers.length} selected
+          </span>
+        </div>
+        <DeveloperMultiSelect
+          employees={employees}
+          selectedIds={formData.assignedDevelopers}
+          onChange={(nextIds) => update({ assignedDevelopers: nextIds })}
         />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="project-client">Client / department</Label>
-          <Input
-            id="project-client"
-            value={formData.client}
-            onChange={(event) => update({ client: event.target.value })}
-            placeholder="Internal"
-          />
-        </div>
-
         <div className="space-y-1.5">
           <Label>Assigned team</Label>
           <Select
@@ -505,16 +581,16 @@ function CreateProjectForm({ teams, onCancel, onCreated }) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="project-start">Start date</Label>
+          <Label htmlFor="project-client">Client / department</Label>
           <Input
-            id="project-start"
-            type="date"
-            value={formData.startDate}
-            onChange={(event) => update({ startDate: event.target.value })}
+            id="project-client"
+            value={formData.client}
+            onChange={(event) => update({ client: event.target.value })}
+            placeholder="Internal"
           />
         </div>
 
-        <div className="space-y-1.5 sm:col-span-2">
+        <div className="space-y-1.5">
           <Label htmlFor="project-deadline">Deadline</Label>
           <Input
             id="project-deadline"
@@ -534,30 +610,42 @@ function CreateProjectForm({ teams, onCancel, onCreated }) {
           disabled={submitting}
           className="bg-[#00c5b5] text-[#061638] font-bold hover:bg-[#009e91] hover:text-white"
         >
-          {submitting ? 'Creating…' : 'Create project'}
+          {submitting
+            ? isEdit
+              ? 'Saving…'
+              : 'Creating…'
+            : isEdit
+              ? 'Save changes'
+              : 'Create project'}
         </Button>
       </DialogFooter>
     </form>
   )
 }
 
-function CreateProjectDialog({ open, onOpenChange, teams, onCreated }) {
+function ProjectFormDialog({ open, project, onOpenChange, teams, employees, onSaved }) {
+  const isEdit = Boolean(project)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Create new project</DialogTitle>
+          <DialogTitle>{isEdit ? 'Edit project' : 'Create new project'}</DialogTitle>
           <DialogDescription>
-            Assign a team, then break it into modules and tasks.
+            {isEdit
+              ? 'Update assignment, priority, or deadline. Status updates happen in Work Updates.'
+              : 'Set up the project and assign developers or a team.'}
           </DialogDescription>
         </DialogHeader>
         {open ? (
-          <CreateProjectForm
+          <ProjectForm
+            key={project?._id || 'new'}
+            initialProject={project}
             teams={teams}
+            employees={employees}
             onCancel={() => onOpenChange(false)}
-            onCreated={() => {
+            onSaved={() => {
               onOpenChange(false)
-              onCreated()
+              onSaved()
             }}
           />
         ) : null}
@@ -597,11 +685,6 @@ function DeleteProjectDialog({ project, onClose, onDeleted }) {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[11px] font-medium text-rose-700 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-300">
-              <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />
-              Only a super admin can delete projects. This cannot be undone.
-            </div>
-
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
@@ -623,15 +706,17 @@ function DeleteProjectDialog({ project, onClose, onDeleted }) {
 }
 
 async function fetchProjectWorkspace() {
-  const [projectRes, teamRes, moduleRes] = await Promise.all([
+  const [projectRes, teamRes, moduleRes, empRes] = await Promise.all([
     fetchApi('/projects'),
     fetchApi('/teams').catch(() => ({ data: [] })),
     fetchApi('/modules').catch(() => ({ data: [] })),
+    fetchApi('/employees?purpose=assign').catch(() => ({ data: [] })),
   ])
   return {
     projects: projectRes.data || [],
     teams: teamRes.data || [],
     modules: moduleRes.data || [],
+    employees: empRes.data || [],
   }
 }
 
@@ -639,13 +724,14 @@ export default function ProjectManagement({ currentUser }) {
   const [projects, setProjects] = useState([])
   const [teams, setTeams] = useState([])
   const [modules, setModules] = useState([])
+  const [employees, setEmployees] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [showModal, setShowModal] = useState(false)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [editingProject, setEditingProject] = useState(null)
   const [detailProject, setDetailProject] = useState(null)
   const [deletingProject, setDeletingProject] = useState(null)
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState('ALL')
   const [priorityFilter, setPriorityFilter] = useState('ALL')
   const [sortBy, setSortBy] = useState('recent')
   const [viewMode, setViewMode] = useState('grid')
@@ -658,6 +744,7 @@ export default function ProjectManagement({ currentUser }) {
       setProjects(data.projects)
       setTeams(data.teams)
       setModules(data.modules)
+      setEmployees(data.employees)
     } catch (err) {
       setError(err.message || 'Failed to load projects')
     } finally {
@@ -674,6 +761,14 @@ export default function ProjectManagement({ currentUser }) {
         setProjects(data.projects)
         setTeams(data.teams)
         setModules(data.modules)
+        setEmployees(data.employees)
+
+        const pendingProjectId = sessionStorage.getItem('pydahsoft_open_project_id')
+        if (pendingProjectId) {
+          sessionStorage.removeItem('pydahsoft_open_project_id')
+          const match = data.projects.find((p) => String(p._id) === String(pendingProjectId))
+          if (match) setDetailProject(match)
+        }
       })
       .catch((err) => {
         if (!cancelled) setError(err.message || 'Failed to load projects')
@@ -682,56 +777,65 @@ export default function ProjectManagement({ currentUser }) {
         if (!cancelled) setLoading(false)
       })
 
-    const handleOpenModal = () => setShowModal(true)
+    const handleOpenModal = () => setShowCreateModal(true)
+    const handleOpenProjectDetail = (event) => {
+      const targetId = event?.detail
+      if (!targetId) return
+      sessionStorage.removeItem('pydahsoft_open_project_id')
+      setProjects((prev) => {
+        const match = prev.find((p) => String(p._id) === String(targetId))
+        if (match) setDetailProject(match)
+        return prev
+      })
+    }
     window.addEventListener('open-create-project-modal', handleOpenModal)
+    window.addEventListener('open-project-detail', handleOpenProjectDetail)
     return () => {
       cancelled = true
       window.removeEventListener('open-create-project-modal', handleOpenModal)
+      window.removeEventListener('open-project-detail', handleOpenProjectDetail)
     }
   }, [])
 
   const canManage = canCreateProject(currentUser)
   const isSuperAdmin = currentUser?.role === 'superadmin'
 
-  const stats = useMemo(() => {
-    const active = projects.filter((project) => project.status === 'In Progress').length
-    const completed = projects.filter((project) => project.status === 'Completed').length
-    const atRisk = projects.filter((project) => isOverdue(project.deadline, project.status)).length
-    const avgProgress = projects.length
-      ? Math.round(
-          projects.reduce((sum, project) => sum + (project.progress || 0), 0) / projects.length
-        )
-      : 0
-    return { active, completed, atRisk, avgProgress }
-  }, [projects])
-
   const filteredProjects = useMemo(() => {
     const needle = search.trim().toLowerCase()
     const list = projects.filter((project) => {
-      if (statusFilter !== 'ALL' && project.status !== statusFilter) return false
       if (priorityFilter !== 'ALL' && project.priority !== priorityFilter) return false
       if (!needle) return true
-      return [project.name, project.projectId, project.client, project.description, project.assignedTeam?.name]
+      return [
+        project.name,
+        project.projectId,
+        project.client,
+        project.description,
+        project.assignedTeam?.name,
+        ...getEffectiveDevelopers(project).map((d) => d.name),
+        project.developmentStatus,
+      ]
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(needle))
     })
 
     const sorted = [...list]
     if (sortBy === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name))
-    else if (sortBy === 'progress') sorted.sort((a, b) => (b.progress || 0) - (a.progress || 0))
     else if (sortBy === 'deadline') {
-      sorted.sort((a, b) => new Date(a.deadline || 8640000000000000) - new Date(b.deadline || 8640000000000000))
+      sorted.sort(
+        (a, b) =>
+          new Date(a.deadline || 8640000000000000) -
+          new Date(b.deadline || 8640000000000000)
+      )
     } else {
       sorted.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
     }
     return sorted
-  }, [projects, search, statusFilter, priorityFilter, sortBy])
+  }, [projects, search, priorityFilter, sortBy])
 
-  const hasFilters = Boolean(search.trim()) || statusFilter !== 'ALL' || priorityFilter !== 'ALL'
+  const hasFilters = Boolean(search.trim()) || priorityFilter !== 'ALL'
 
   const resetFilters = () => {
     setSearch('')
-    setStatusFilter('ALL')
     setPriorityFilter('ALL')
   }
 
@@ -745,113 +849,31 @@ export default function ProjectManagement({ currentUser }) {
     }
   }
 
-  const detailModules = detailProject
-    ? getProjectModules(modules, detailProject._id)
+  const liveDetailProject = detailProject
+    ? projects.find((p) => p._id === detailProject._id) || detailProject
+    : null
+
+  const detailModules = liveDetailProject
+    ? getProjectModules(modules, liveDetailProject._id)
     : []
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Page hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071c46] via-[#0b2452] to-[#061638] px-5 py-5 text-white sm:px-6 sm:py-6">
-        <div className="pointer-events-none absolute -top-16 -right-10 size-52 rounded-full bg-[#00c5b5]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 size-44 rounded-full bg-[#19d6c6]/10 blur-3xl" />
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#19d6c6]">
-              <SparklesIcon className="size-3.5" /> Project lifecycle
-            </p>
-            <h2 className="mt-1.5 text-xl font-extrabold tracking-tight sm:text-2xl">
-              Projects &amp; Modules
-            </h2>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
-                <FolderKanbanIcon className="size-3.5 text-[#19d6c6]" />
-                {projects.length} projects
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
-                <LayersIcon className="size-3.5 text-[#19d6c6]" />
-                {modules.length} modules
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-1">
-                <TrendingUpIcon className="size-3.5 text-[#19d6c6]" />
-                {stats.avgProgress}% avg progress
-              </span>
-            </div>
-          </div>
-
-          {canManage ? (
-            <Button
-              onClick={() => setShowModal(true)}
-              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#19d6c6] hover:text-[#061638] sm:w-auto"
-            >
-              <PlusIcon className="size-4" /> New project
-            </Button>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-        <StatCard
-          icon={FolderKanbanIcon}
-          label="Total projects"
-          value={projects.length}
-          hint={`${stats.avgProgress}% average progress`}
-          tone="teal"
-        />
-        <StatCard
-          icon={ClockIcon}
-          label="In progress"
-          value={stats.active}
-          hint="Currently being delivered"
-          tone="sky"
-        />
-        <StatCard
-          icon={CheckCircle2Icon}
-          label="Completed"
-          value={stats.completed}
-          hint="Fully rolled up"
-          tone="navy"
-        />
-        <StatCard
-          icon={AlertTriangleIcon}
-          label="At risk"
-          value={stats.atRisk}
-          hint="Past deadline, still open"
-          tone={stats.atRisk > 0 ? 'rose' : 'amber'}
-        />
-      </div>
-
-      {/* Toolbar */}
+    <div className="space-y-4">
+      {/* Clean, single-row toolbar */}
       <Card className="border-0 py-0 ring-1 ring-border/80">
         <CardContent className="flex flex-col gap-2.5 px-3 py-3 xl:flex-row xl:items-center">
           <div className="relative min-w-0 flex-1">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search by name, ID, client or team…"
+              placeholder="Search projects, IDs, developer or status…"
               className="pl-8"
               aria-label="Search projects"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value || 'ALL')}>
-              <SelectTrigger className="min-w-[130px] flex-1 sm:flex-none sm:w-[145px]">
-                <SelectValue>
-                  {(value) => (value === 'ALL' ? 'All statuses' : value)}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_OPTIONS.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    {status === 'ALL' ? 'All statuses' : status}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
             <Select
               value={priorityFilter}
               onValueChange={(value) => setPriorityFilter(value || 'ALL')}
@@ -873,7 +895,9 @@ export default function ProjectManagement({ currentUser }) {
             <Select value={sortBy} onValueChange={(value) => setSortBy(value || 'recent')}>
               <SelectTrigger className="min-w-[130px] flex-1 sm:flex-none sm:w-[140px]">
                 <SelectValue>
-                  {(value) => SORT_OPTIONS.find((option) => option.value === value)?.label || 'Sort'}
+                  {(value) =>
+                    SORT_OPTIONS.find((option) => option.value === value)?.label || 'Sort'
+                  }
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -905,6 +929,15 @@ export default function ProjectManagement({ currentUser }) {
                 <ListIcon />
               </Button>
             </div>
+
+            {canManage ? (
+              <Button
+                onClick={() => setShowCreateModal(true)}
+                className="gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#19d6c6] hover:text-[#061638]"
+              >
+                <PlusIcon className="size-4" /> New project
+              </Button>
+            ) : null}
           </div>
         </CardContent>
       </Card>
@@ -926,10 +959,10 @@ export default function ProjectManagement({ currentUser }) {
           title={hasFilters ? 'No projects match these filters' : 'No projects yet'}
           description={
             hasFilters
-              ? 'Try a different search term or clear the status and priority filters.'
+              ? 'Try a different search term or clear the priority filter.'
               : canManage
-                ? 'Create your first project, assign a team, then break it down into modules.'
-                : 'Projects assigned to your team will appear here.'
+                ? 'Create your first project to begin tracking modules and development stages.'
+                : 'Projects assigned to you or your team will appear here.'
           }
           action={
             hasFilters ? (
@@ -940,7 +973,7 @@ export default function ProjectManagement({ currentUser }) {
               <Button
                 size="sm"
                 className="gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#009e91] hover:text-white"
-                onClick={() => setShowModal(true)}
+                onClick={() => setShowCreateModal(true)}
               >
                 <PlusIcon className="size-3.5" /> Create project
               </Button>
@@ -948,17 +981,17 @@ export default function ProjectManagement({ currentUser }) {
           }
         />
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-3">
           <div className="flex items-center justify-between px-0.5">
-            <p className="text-[11px] font-semibold text-muted-foreground">
-              Showing <span className="text-foreground">{filteredProjects.length}</span> of{' '}
+            <p className="text-xs font-medium text-muted-foreground">
+              Showing <span className="font-semibold text-foreground">{filteredProjects.length}</span> of{' '}
               {projects.length} projects
             </p>
             {hasFilters ? (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="text-[11px] font-bold text-[#009e91] hover:underline dark:text-[#19d6c6]"
+                className="text-xs font-semibold text-[#009e91] hover:underline dark:text-[#19d6c6]"
               >
                 Reset filters
               </button>
@@ -966,14 +999,16 @@ export default function ProjectManagement({ currentUser }) {
           </div>
 
           {viewMode === 'grid' ? (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
               {filteredProjects.map((project) => (
                 <ProjectCard
                   key={project._id}
                   project={project}
                   moduleCount={getProjectModules(modules, project._id).length}
+                  canEdit={canManage}
                   canDelete={isSuperAdmin}
                   onOpen={setDetailProject}
+                  onEdit={setEditingProject}
                   onCopy={handleCopyId}
                   onDelete={setDeletingProject}
                 />
@@ -984,36 +1019,34 @@ export default function ProjectManagement({ currentUser }) {
               <CardContent className="divide-y divide-border/70 p-0">
                 {filteredProjects.map((project) => {
                   const moduleCount = getProjectModules(modules, project._id).length
+                  const displayStatus = getDisplayStatus(project)
                   return (
-                    <button
+                    <div
                       key={project._id}
-                      type="button"
-                      onClick={() => setDetailProject(project)}
-                      className="flex w-full flex-col gap-2 px-4 py-3 text-left transition-colors hover:bg-muted/50 sm:flex-row sm:items-center sm:gap-4"
+                      className="flex flex-col gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setDetailProject(project)}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                      >
                         <ProjectCode code={project.projectId} />
                         <div className="min-w-0">
                           <p className="truncate text-sm font-bold text-foreground">
                             {project.name}
                           </p>
-                          <p className="truncate text-[11px] text-muted-foreground">
-                            {project.assignedTeam?.name || 'Unassigned'} ·{' '}
-                            {moduleCount} modules · {project.client || 'Internal'}
+                          <p className="truncate text-xs text-muted-foreground">
+                            {formatDeveloperNames(project, 2)} · {moduleCount}{' '}
+                            {moduleCount === 1 ? 'module' : 'modules'}
                           </p>
                         </div>
+                      </button>
+
+                      <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
+                        <SimpleTextStatus status={displayStatus} />
+                        <PriorityBadge priority={project.priority} />
                       </div>
-                      <div className="flex items-center gap-3 sm:w-[230px]">
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-1 flex items-center justify-between text-[10px] font-bold text-muted-foreground">
-                            <span>{project.progress || 0}%</span>
-                            <DeadlineMeta deadline={project.deadline} status={project.status} />
-                          </div>
-                          <ProgressBar value={project.progress} />
-                        </div>
-                        <StatusBadge status={project.status} />
-                      </div>
-                    </button>
+                    </div>
                   )
                 })}
               </CardContent>
@@ -1023,10 +1056,15 @@ export default function ProjectManagement({ currentUser }) {
       )}
 
       <ProjectDetailSheet
-        project={detailProject}
+        project={liveDetailProject}
         modules={detailModules}
+        canEdit={canManage}
         canDelete={isSuperAdmin}
         onClose={() => setDetailProject(null)}
+        onEdit={(project) => {
+          setDetailProject(null)
+          setEditingProject(project)
+        }}
         onDelete={(project) => {
           setDetailProject(null)
           setDeletingProject(project)
@@ -1039,11 +1077,22 @@ export default function ProjectManagement({ currentUser }) {
         onDeleted={() => loadData({ silent: true })}
       />
 
-      <CreateProjectDialog
-        open={showModal}
-        onOpenChange={setShowModal}
+      <ProjectFormDialog
+        open={showCreateModal}
+        project={null}
+        onOpenChange={setShowCreateModal}
         teams={teams}
-        onCreated={() => loadData({ silent: true })}
+        employees={employees}
+        onSaved={() => loadData({ silent: true })}
+      />
+
+      <ProjectFormDialog
+        open={Boolean(editingProject)}
+        project={editingProject}
+        onOpenChange={(next) => (!next ? setEditingProject(null) : null)}
+        teams={teams}
+        employees={employees}
+        onSaved={() => loadData({ silent: true })}
       />
     </div>
   )
