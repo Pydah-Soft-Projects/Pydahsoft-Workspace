@@ -121,6 +121,30 @@ function getDisplayStatus(project) {
   return project?.developmentStatus || project?.status || 'Started'
 }
 
+async function fetchProjectWorkspace() {
+  const [projectRes, teamRes, moduleRes, empRes] = await Promise.all([
+    fetchApi('/projects'),
+    fetchApi('/teams').catch(() => ({ data: [] })),
+    fetchApi('/modules').catch(() => ({ data: [] })),
+    fetchApi('/employees?purpose=assign').catch(() => ({ data: [] })),
+  ])
+  return {
+    projects: projectRes.data || [],
+    teams: teamRes.data || [],
+    modules: moduleRes.data || [],
+    employees: empRes.data || [],
+  }
+}
+
+// ─── Mini progress bar ────────────────────────────────────────────────────────
+function MiniBar({ value = 0 }) {
+  const safe = Math.max(0, Math.min(100, Number(value) || 0))
+  return (
+    <span className="text-[11px] font-bold tabular-nums text-[#009e91] dark:text-[#19d6c6]">{safe}%</span>
+  )
+}
+
+// ─── Project Card (compact) ───────────────────────────────────────────────────
 function ProjectCard({
   project,
   moduleCount,
@@ -132,6 +156,22 @@ function ProjectCard({
   onDelete,
 }) {
   const displayStatus = getDisplayStatus(project)
+  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
+
+  // Determine lead: prefer assignedTeam.teamLead, fall back to first effective developer
+  const teamLead = project.assignedTeam?.teamLead
+  const leadPerson = teamLead && typeof teamLead === 'object' && teamLead._id
+    ? teamLead
+    : getEffectiveDevelopers(project)[0] || null
+
+  const ROLE_STYLES = {
+    superadmin: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-400/10 dark:text-purple-300 dark:border-purple-400/25',
+    superior: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-400/10 dark:text-indigo-300 dark:border-indigo-400/25',
+    manager: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-400/10 dark:text-blue-300 dark:border-blue-400/25',
+    teamlead: 'bg-[#e8fbf8] text-[#009e91] border-[#9be9e2] dark:bg-[#00c5b5]/10 dark:text-[#19d6c6] dark:border-[#00c5b5]/25',
+    employee: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-400/10 dark:text-slate-300 dark:border-slate-500/25',
+  }
+  const roleStyle = (role) => ROLE_STYLES[role?.toLowerCase()] || ROLE_STYLES.employee
 
   return (
     <Card
@@ -144,14 +184,15 @@ function ProjectCard({
           onOpen(project)
         }
       }}
-      className="group relative flex cursor-pointer flex-col justify-between overflow-hidden border-0 gap-0 py-0 ring-1 ring-border/80 transition-all hover:-translate-y-0.5 hover:shadow-md hover:ring-[#00c5b5]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00c5b5]"
+      className="group relative flex cursor-pointer flex-col overflow-hidden border-0 gap-0 py-0 ring-1 ring-border/80 transition-all hover:ring-[#00c5b5]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00c5b5]"
     >
-      <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
+      {/* Top gradient bar */}
+      <div className="h-[3px] w-full shrink-0 bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
 
-      <CardHeader className="border-b border-border/60 px-4 pt-3.5 pb-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <CardHeader className="px-4 pt-3 pb-2.5 gap-1.5">
+        {/* Badges row + dropdown */}
+        <div className="flex flex-wrap items-center gap-1.5">
           <ProjectCode code={project.projectId} />
-          <PriorityBadge priority={project.priority} />
           {isOverdue(project.deadline, project.status) ? (
             <Badge
               variant="outline"
@@ -160,268 +201,398 @@ function ProjectCard({
               <AlertTriangleIcon className="size-3" /> Overdue
             </Badge>
           ) : null}
+          <CardAction onClick={(e) => e.stopPropagation()} className="ml-auto">
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={<Button variant="ghost" size="icon-sm" />}
+                aria-label="Project actions"
+              >
+                <MoreHorizontalIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => onOpen(project)}>
+                    <ArrowUpRightIcon /> View details
+                  </DropdownMenuItem>
+                  {canEdit ? (
+                    <DropdownMenuItem onClick={() => onEdit(project)}>
+                      <PencilIcon /> Edit project
+                    </DropdownMenuItem>
+                  ) : null}
+                  <DropdownMenuItem onClick={() => onCopy(project.projectId)}>
+                    <CopyIcon /> Copy ID
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                {canDelete ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      variant="destructive"
+                      onClick={() => onDelete(project)}
+                    >
+                      <Trash2Icon /> Delete
+                    </DropdownMenuItem>
+                  </>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </CardAction>
         </div>
 
-        <CardTitle className="mt-2 line-clamp-1 text-base font-bold text-foreground transition-colors group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
+        {/* Project name */}
+        <CardTitle className="line-clamp-1 text-sm font-bold text-foreground transition-colors group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
           {project.name}
         </CardTitle>
-        {project.description ? (
-          <CardDescription className="mt-0.5 line-clamp-2 text-xs leading-relaxed">
-            {project.description}
-          </CardDescription>
-        ) : null}
 
-        <CardAction onClick={(e) => e.stopPropagation()}>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={<Button variant="ghost" size="icon-sm" />}
-              aria-label="Project actions"
-            >
-              <MoreHorizontalIcon />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                <DropdownMenuItem onClick={() => onOpen(project)}>
-                  <ArrowUpRightIcon /> View details
-                </DropdownMenuItem>
-                {canEdit ? (
-                  <DropdownMenuItem onClick={() => onEdit(project)}>
-                    <PencilIcon /> Edit project
-                  </DropdownMenuItem>
-                ) : null}
-                <DropdownMenuItem onClick={() => onCopy(project.projectId)}>
-                  <CopyIcon /> Copy ID
-                </DropdownMenuItem>
-              </DropdownMenuGroup>
-              {canDelete ? (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    variant="destructive"
-                    onClick={() => onDelete(project)}
-                  >
-                    <Trash2Icon /> Delete
-                  </DropdownMenuItem>
-                </>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </CardAction>
+        {/* One info row: client · deadline · modules */}
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Building2Icon className="size-3 text-[#009e91] dark:text-[#19d6c6]" />
+            {project.client || 'Internal'}
+          </span>
+          <span className="text-border">·</span>
+          <DeadlineMeta deadline={project.deadline} status={project.status} />
+          <span className="text-border">·</span>
+          <span className="flex items-center gap-1">
+            <LayersIcon className="size-3 text-[#009e91] dark:text-[#19d6c6]" />
+            {moduleCount} {moduleCount === 1 ? 'module' : 'modules'}
+          </span>
+        </p>
       </CardHeader>
 
-      <CardContent className="space-y-2.5 px-4 py-3.5">
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-muted/35 px-3 py-2">
-          <span className="text-xs font-medium text-muted-foreground">Status</span>
-          <SimpleTextStatus status={displayStatus} />
-        </div>
-
-        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5 truncate">
-            <Building2Icon className="size-3.5 shrink-0 text-[#009e91] dark:text-[#19d6c6]" />
-            <span className="truncate font-medium text-foreground">
-              {project.client || 'Internal'}
+      <CardContent className="px-4 pb-3 pt-0 space-y-2.5">
+        {/* Lead row */}
+        {leadPerson ? (
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-medium text-muted-foreground shrink-0">Lead</span>
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#071c46] text-[9px] font-bold text-white dark:bg-[#00c5b5]/20 dark:text-[#19d6c6]">
+              {(leadPerson.name || '?').charAt(0).toUpperCase()}
             </span>
-          </span>
-          <DeadlineMeta deadline={project.deadline} status={project.status} />
+            <span className="truncate text-xs font-semibold text-foreground">
+              {leadPerson.name}
+            </span>
+            {leadPerson.role ? (
+              <span
+                className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${roleStyle(leadPerson.role)}`}
+              >
+                {leadPerson.role}
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <div className="text-xs text-muted-foreground">No lead assigned</div>
+        )}
+
+        {/* Status + progress */}
+        <div className="flex items-center gap-2">
+          <SimpleTextStatus status={displayStatus} className="shrink-0" />
+          <div className="flex-1 min-w-0">
+            <MiniBar value={progress} />
+          </div>
         </div>
       </CardContent>
-
-      <CardFooter className="justify-between gap-2 border-t border-border/60 bg-muted/25 px-4 py-2.5">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-          <LayersIcon className="size-3.5 text-[#009e91] dark:text-[#19d6c6]" />
-          {moduleCount} {moduleCount === 1 ? 'module' : 'modules'}
-        </span>
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-7 gap-1 text-xs font-semibold"
-          onClick={(e) => {
-            e.stopPropagation()
-            onOpen(project)
-          }}
-        >
-          View <ArrowUpRightIcon className="size-3.5" />
-        </Button>
-      </CardFooter>
     </Card>
   )
 }
 
-function ProjectDetailSheet({
+// ─── Project Detail View (inline, full-width) ─────────────────────────────────
+function ProjectDetailView({
   project,
   modules,
+  employees,
   canEdit,
   canDelete,
   onClose,
   onEdit,
   onDelete,
 }) {
-  const open = Boolean(project)
-  const devList = project ? getEffectiveDevelopers(project) : []
+  const devList = getEffectiveDevelopers(project)
+  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
+  const displayStatus = getDisplayStatus(project)
+  const projectModules = modules.filter((m) => {
+    const id = typeof m.project === 'object' ? m.project?._id : m.project
+    return String(id || '') === String(project._id || '')
+  })
+
+  const ROLE_STYLES = {
+    superadmin: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-400/10 dark:text-purple-300 dark:border-purple-400/25',
+    superior: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-400/10 dark:text-indigo-300 dark:border-indigo-400/25',
+    manager: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-400/10 dark:text-blue-300 dark:border-blue-400/25',
+    teamlead: 'bg-[#e8fbf8] text-[#009e91] border-[#9be9e2] dark:bg-[#00c5b5]/10 dark:text-[#19d6c6] dark:border-[#00c5b5]/25',
+    employee: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-400/10 dark:text-slate-300 dark:border-slate-500/25',
+  }
+  const roleStyle = (role) => ROLE_STYLES[role?.toLowerCase()] || ROLE_STYLES.employee
 
   return (
-    <Sheet open={open} onOpenChange={(next) => (!next ? onClose() : null)}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        {project ? (
-          <>
-            <div className="relative overflow-hidden bg-gradient-to-br from-[#071c46] via-[#0b2452] to-[#061638] px-5 pt-6 pb-5 text-white">
-              <div className="pointer-events-none absolute -top-10 -right-8 size-32 rounded-full bg-[#00c5b5]/25 blur-2xl" />
-              <SheetHeader className="relative gap-2 p-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <ProjectCode code={project.projectId} />
-                  <PriorityBadge priority={project.priority} />
-                </div>
-                <SheetTitle className="mt-1 text-xl font-bold text-white">
-                  {project.name}
-                </SheetTitle>
-                {project.description ? (
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {project.description}
-                  </p>
-                ) : null}
-              </SheetHeader>
+    <div className="space-y-5">
+      {/* Header row */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onClose}
+          className="gap-1.5 shrink-0"
+        >
+          ← Back to list
+        </Button>
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <ProjectCode code={project.projectId} />
+          {isOverdue(project.deadline, project.status) ? (
+            <Badge
+              variant="outline"
+              className="h-5 gap-1 rounded-full border-rose-200 bg-rose-50 px-2 text-[10px] font-bold text-rose-600 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-300"
+            >
+              <AlertTriangleIcon className="size-3" /> Overdue
+            </Badge>
+          ) : null}
+          <h2 className="text-xl font-bold text-foreground truncate">{project.name}</h2>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {canEdit ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => onEdit(project)}
+            >
+              <PencilIcon className="size-3.5" /> Edit
+            </Button>
+          ) : null}
+          {canDelete ? (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-400/25 dark:text-rose-300 dark:hover:bg-rose-400/10"
+              onClick={() => onDelete(project)}
+            >
+              <Trash2Icon className="size-3.5" /> Delete
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Two-column grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+
+        {/* Left col */}
+        <div className="lg:col-span-2 space-y-5">
+
+          {/* Progress section */}
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <div className="flex items-end gap-3">
+              <span className="text-4xl font-black tabular-nums text-foreground leading-none">
+                {progress}%
+              </span>
             </div>
+            <div className="flex items-center gap-2">
+              <SimpleTextStatus status={displayStatus} />
+              <span className="text-xs text-muted-foreground">overall progress</span>
+            </div>
+          </div>
 
-            <div className="space-y-5 p-5">
-              <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-                <MetaRow>
-                  <MetaLabel>Status</MetaLabel>
-                  <SimpleTextStatus status={getDisplayStatus(project)} />
-                </MetaRow>
-                <MetaRow>
-                  <MetaLabel>
-                    <UsersIcon className="size-3.5" /> Assigned team
-                  </MetaLabel>
-                  <MetaValue>{project.assignedTeam?.name || 'Unassigned'}</MetaValue>
-                </MetaRow>
-                <MetaRow>
-                  <MetaLabel>
-                    <Building2Icon className="size-3.5" /> Client
-                  </MetaLabel>
-                  <MetaValue>{project.client || 'Internal'}</MetaValue>
-                </MetaRow>
-                <MetaRow>
-                  <MetaLabel>
-                    <ClockIcon className="size-3.5" /> Start date
-                  </MetaLabel>
-                  <MetaValue>{formatDate(project.startDate)}</MetaValue>
-                </MetaRow>
-                {project.deadline ? (
-                  <MetaRow>
-                    <MetaLabel>
-                      <ClockIcon className="size-3.5" /> Deadline
-                    </MetaLabel>
-                    <MetaValue
-                      className={
-                        isOverdue(project.deadline, project.status)
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : ''
-                      }
-                    >
-                      {formatDate(project.deadline)}
-                    </MetaValue>
-                  </MetaRow>
-                ) : null}
-
-                <div className="space-y-2 border-t border-border/60 pt-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
-                      <UserRoundIcon className="size-3.5" /> Assigned persons ({devList.length})
-                    </span>
-                  </div>
-                  {devList.length === 0 ? (
-                    <p className="text-xs text-muted-foreground">No persons assigned yet.</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-1.5">
-                      {devList.map((person) => (
-                        <span
-                          key={person._id}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/50 px-2.5 py-1 text-xs font-semibold text-foreground"
-                        >
-                          <span className="flex size-5 items-center justify-center rounded-full bg-[#071c46] text-[10px] font-bold text-white dark:bg-[#00c5b5] dark:text-[#061638]">
-                            {(person.name || 'U').charAt(0).toUpperCase()}
-                          </span>
-                          <span>{person.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <p className="border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
-                  Status can be updated only from Work Updates by assigned project members.
-                </p>
+          {/* People & Progress table */}
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="px-4 py-3 border-b border-border/60">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                People &amp; Progress
+              </h3>
+            </div>
+            {devList.length === 0 ? (
+              <div className="px-4 py-6 text-center text-xs text-muted-foreground">
+                No people assigned to this project.
               </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-muted/40">
+                      <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Person</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Role</th>
+                      <th className="text-center px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Modules</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {devList.map((person) => {
+                      const personId = String(person._id || '')
+                      const personModules = projectModules.filter((m) => {
+                        const mDevs = getEffectiveDevelopers(m)
+                        return mDevs.some((d) => String(d._id || '') === personId)
+                      })
+                      const avgProgress = personModules.length === 0
+                        ? null
+                        : Math.round(
+                            personModules.reduce((sum, m) => sum + (Number(m.progress) || 0), 0) /
+                            personModules.length
+                          )
+                      const personStatus = personModules.length === 0
+                        ? null
+                        : getDisplayStatus(personModules[personModules.length - 1])
 
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    Modules ({modules.length})
-                  </h4>
-                </div>
+                      return (
+                        <tr key={person._id} className="hover:bg-muted/30 border-b border-border/50">
+                          <td className="px-4 py-2.5">
+                            <div className="flex items-center gap-2">
+                              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#071c46] text-[10px] font-bold text-white dark:bg-[#00c5b5]/20 dark:text-[#19d6c6]">
+                                {(person.name || '?').charAt(0).toUpperCase()}
+                              </span>
+                              <span className="font-semibold text-foreground truncate">{person.name}</span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {person.role ? (
+                              <span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${roleStyle(person.role)}`}>
+                                {person.role}
+                              </span>
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5 text-center font-semibold text-foreground">
+                            {personModules.length === 0 ? '—' : personModules.length}
+                          </td>
+                          <td className="px-3 py-2.5 w-32">
+                            {avgProgress === null ? (
+                              <span className="text-muted-foreground">—</span>
+                            ) : (
+                              <MiniBar value={avgProgress} />
+                            )}
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {personStatus ? (
+                              <SimpleTextStatus status={personStatus} />
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
 
-                {modules.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-xs text-muted-foreground">
-                    No modules added to this project yet.
-                  </div>
-                ) : (
-                  <div className="space-y-2">
-                    {modules.map((module) => (
-                      <div
-                        key={module._id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
-                      >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <ProjectCode code={module.moduleId} />
-                            <p className="truncate text-xs font-bold text-foreground">
-                              {module.name}
-                            </p>
-                          </div>
-                          <p className="mt-1 truncate text-[11px] text-muted-foreground">
-                            {formatDeveloperNames(module, 2)}
-                          </p>
-                        </div>
-                        <SimpleTextStatus
-                          status={module.developmentStatus || module.status}
-                          className="shrink-0"
-                        />
-                      </div>
+          {/* Modules table */}
+          <div className="rounded-xl border border-border bg-card overflow-hidden">
+            <div className="px-4 py-3 border-b border-border/60">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                Modules ({projectModules.length})
+              </h3>
+            </div>
+            {projectModules.length === 0 ? (
+              <div className="px-4 py-6 text-center text-xs text-muted-foreground">
+                No modules added to this project yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead>
+                    <tr className="bg-muted/40">
+                      <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Code</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Module name</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Team</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {projectModules.map((module) => (
+                      <tr key={module._id} className="hover:bg-muted/30 border-b border-border/50">
+                        <td className="px-4 py-2.5">
+                          <ProjectCode code={module.moduleId} />
+                        </td>
+                        <td className="px-3 py-2.5 font-semibold text-foreground max-w-[200px]">
+                          <span className="truncate block">{module.name}</span>
+                        </td>
+                        <td className="px-3 py-2.5 text-muted-foreground truncate max-w-[140px]">
+                          {module.assignedTeam?.name || formatDeveloperNames(module, 1) || '—'}
+                        </td>
+                        <td className="px-3 py-2.5 w-32">
+                          <MiniBar value={module.progress || 0} />
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <SimpleTextStatus status={module.developmentStatus || module.status} />
+                        </td>
+                      </tr>
                     ))}
-                  </div>
-                )}
+                  </tbody>
+                </table>
               </div>
+            )}
+          </div>
+        </div>
 
-              {(canEdit || canDelete) ? (
-                <div className="flex gap-2 border-t border-border/70 pt-4">
-                  {canEdit ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 gap-1.5"
-                      onClick={() => onEdit(project)}
-                    >
-                      <PencilIcon className="size-3.5" /> Edit project
-                    </Button>
-                  ) : null}
-                  {canDelete ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:border-rose-400/25 dark:text-rose-300 dark:hover:bg-rose-400/10"
-                      onClick={() => onDelete(project)}
-                    >
-                      <Trash2Icon className="size-3.5" /> Delete
-                    </Button>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </>
-        ) : null}
-      </SheetContent>
-    </Sheet>
+        {/* Right col */}
+        <div className="lg:col-span-1 space-y-4">
+          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+            {project.description ? (
+              <p className="text-xs text-muted-foreground leading-relaxed border-b border-border/60 pb-3">
+                {project.description}
+              </p>
+            ) : null}
+
+            <MetaRow>
+              <MetaLabel>Status</MetaLabel>
+              <SimpleTextStatus status={displayStatus} />
+            </MetaRow>
+            <MetaRow>
+              <MetaLabel>
+                <UsersIcon className="size-3.5" /> Team
+              </MetaLabel>
+              <MetaValue>{project.assignedTeam?.name || 'Unassigned'}</MetaValue>
+            </MetaRow>
+            <MetaRow>
+              <MetaLabel>
+                <Building2Icon className="size-3.5" /> Client
+              </MetaLabel>
+              <MetaValue>{project.client || 'Internal'}</MetaValue>
+            </MetaRow>
+            <MetaRow>
+              <MetaLabel>
+                <ClockIcon className="size-3.5" /> Start date
+              </MetaLabel>
+              <MetaValue>{formatDate(project.startDate)}</MetaValue>
+            </MetaRow>
+            {project.deadline ? (
+              <MetaRow>
+                <MetaLabel>
+                  <ClockIcon className="size-3.5" /> Deadline
+                </MetaLabel>
+                <MetaValue
+                  className={
+                    isOverdue(project.deadline, project.status)
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : ''
+                  }
+                >
+                  {formatDate(project.deadline)}
+                </MetaValue>
+              </MetaRow>
+            ) : null}
+            {project.createdBy ? (
+              <MetaRow>
+                <MetaLabel>
+                  <UserRoundIcon className="size-3.5" /> Created by
+                </MetaLabel>
+                <MetaValue>
+                  {typeof project.createdBy === 'object'
+                    ? project.createdBy.name || '—'
+                    : project.createdBy}
+                </MetaValue>
+              </MetaRow>
+            ) : null}
+
+            <p className="border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+              Status can be updated only from Work Updates by assigned project members.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -705,21 +876,6 @@ function DeleteProjectDialog({ project, onClose, onDeleted }) {
   )
 }
 
-async function fetchProjectWorkspace() {
-  const [projectRes, teamRes, moduleRes, empRes] = await Promise.all([
-    fetchApi('/projects'),
-    fetchApi('/teams').catch(() => ({ data: [] })),
-    fetchApi('/modules').catch(() => ({ data: [] })),
-    fetchApi('/employees?purpose=assign').catch(() => ({ data: [] })),
-  ])
-  return {
-    projects: projectRes.data || [],
-    teams: teamRes.data || [],
-    modules: moduleRes.data || [],
-    employees: empRes.data || [],
-  }
-}
-
 export default function ProjectManagement({ currentUser }) {
   const [projects, setProjects] = useState([])
   const [teams, setTeams] = useState([])
@@ -853,13 +1009,9 @@ export default function ProjectManagement({ currentUser }) {
     ? projects.find((p) => p._id === detailProject._id) || detailProject
     : null
 
-  const detailModules = liveDetailProject
-    ? getProjectModules(modules, liveDetailProject._id)
-    : []
-
   return (
     <div className="space-y-4">
-      {/* Clean, single-row toolbar */}
+      {/* Toolbar — always visible */}
       <Card className="border-0 py-0 ring-1 ring-border/80">
         <CardContent className="flex flex-col gap-2.5 px-3 py-3 xl:flex-row xl:items-center">
           <div className="relative min-w-0 flex-1">
@@ -951,7 +1103,25 @@ export default function ProjectManagement({ currentUser }) {
         </div>
       ) : null}
 
-      {loading ? (
+      {/* Detail view replaces the list */}
+      {liveDetailProject ? (
+        <ProjectDetailView
+          project={liveDetailProject}
+          modules={modules}
+          employees={employees}
+          canEdit={canManage}
+          canDelete={isSuperAdmin}
+          onClose={() => setDetailProject(null)}
+          onEdit={(project) => {
+            setDetailProject(null)
+            setEditingProject(project)
+          }}
+          onDelete={(project) => {
+            setDetailProject(null)
+            setDeletingProject(project)
+          }}
+        />
+      ) : loading ? (
         <LoadingSpinner message="Loading projects…" />
       ) : filteredProjects.length === 0 ? (
         <EmptyState
@@ -1044,7 +1214,6 @@ export default function ProjectManagement({ currentUser }) {
 
                       <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
                         <SimpleTextStatus status={displayStatus} />
-                        <PriorityBadge priority={project.priority} />
                       </div>
                     </div>
                   )
@@ -1054,22 +1223,6 @@ export default function ProjectManagement({ currentUser }) {
           )}
         </div>
       )}
-
-      <ProjectDetailSheet
-        project={liveDetailProject}
-        modules={detailModules}
-        canEdit={canManage}
-        canDelete={isSuperAdmin}
-        onClose={() => setDetailProject(null)}
-        onEdit={(project) => {
-          setDetailProject(null)
-          setEditingProject(project)
-        }}
-        onDelete={(project) => {
-          setDetailProject(null)
-          setDeletingProject(project)
-        }}
-      />
 
       <DeleteProjectDialog
         project={deletingProject}
