@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { fetchApi } from '../../config/api';
 import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 
-const PrivilegeIcon = ({ icon, className = "w-4 h-4 text-[#20b875]" }) => {
+const PrivilegeIcon = ({ icon, className = "w-4 h-4 text-[#00c5b5]" }) => {
   switch (icon) {
     case 'overview':
       return (
@@ -236,7 +236,7 @@ export default function SettingsPage({ currentUser }) {
         <div className="flex justify-end">
           <button
             onClick={() => setShowRoleModal(true)}
-            className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#169e63]"
+            className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#009e91]"
           >
             + Add Custom Role
           </button>
@@ -259,7 +259,7 @@ export default function SettingsPage({ currentUser }) {
               <div key={role._id} className="settings-role-card bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                 <div className="settings-role-header flex justify-between items-center border-b pb-3 border-gray-100">
                   <div>
-                    <span className="text-sm font-bold text-[#09233d]">{role.label || role.name}</span>
+                    <span className="text-sm font-bold text-[#071c46]">{role.label || role.name}</span>
                     <small className="text-gray-400 block font-mono text-[10px]">key: {role.name}</small>
                   </div>
                   <div className="flex items-center gap-2">
@@ -313,7 +313,7 @@ export default function SettingsPage({ currentUser }) {
                         <button
                           type="button"
                           onClick={() => setBulkRolePermissions(role._id, 'write')}
-                          className="flex-1 sm:flex-none justify-center px-2 sm:px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-bold border border-emerald-200 flex items-center gap-1 whitespace-nowrap transition-all"
+                          className="flex-1 sm:flex-none justify-center px-2 sm:px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg text-[10px] font-bold border border-teal-200 flex items-center gap-1 whitespace-nowrap transition-all"
                         >
                           <svg className="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -341,7 +341,7 @@ export default function SettingsPage({ currentUser }) {
                         return (
                           <div key={page.key} className="settings-permission-row flex items-center justify-between p-2.5 bg-gray-50/70 rounded-xl hover:bg-gray-100/60 border border-gray-100">
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
                                 <PrivilegeIcon icon={page.icon} />
                               </div>
                               <div>
@@ -373,7 +373,7 @@ export default function SettingsPage({ currentUser }) {
                                 type="button"
                                 onClick={() => setRolePermissionLevel(role._id, page.key, 'write')}
                                 className={`px-2 py-1 rounded text-[10px] font-bold transition-all ${
-                                  currentLevel === 'write' ? 'bg-[#20b875] text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                  currentLevel === 'write' ? 'bg-[#00c5b5] text-white shadow-sm' : 'bg-teal-50 text-teal-700 hover:bg-teal-100'
                                 }`}
                               >
                                 Write
@@ -391,7 +391,7 @@ export default function SettingsPage({ currentUser }) {
                     <button
                       onClick={() => handleSaveRoleDefaults(role)}
                       disabled={savingRoleId === role._id}
-                      className="px-4 py-2 bg-[#20b875] hover:bg-[#169e63] text-white text-xs font-bold rounded-xl shadow-sm transition-all disabled:opacity-60"
+                      className="px-4 py-2 bg-[#00c5b5] hover:bg-[#009e91] text-white text-xs font-bold rounded-xl shadow-sm transition-all disabled:opacity-60"
                     >
                       {savingRoleId === role._id ? 'Saving Defaults...' : 'Save Role Defaults'}
                     </button>
@@ -408,7 +408,7 @@ export default function SettingsPage({ currentUser }) {
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-xl w-full shadow-2xl border border-gray-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b pb-3">
-              <h3 className="text-base font-bold text-[#09233d]">Add Custom System Role</h3>
+              <h3 className="text-base font-bold text-[#071c46]">Add Custom System Role</h3>
               <button onClick={() => setShowRoleModal(false)} className="text-xs font-bold text-gray-400 hover:text-gray-600" aria-label="Close">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
@@ -419,8 +419,8 @@ export default function SettingsPage({ currentUser }) {
             {/* Existing Roles Section */}
             <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#09233d] uppercase tracking-wider flex items-center gap-1.5">
-                  <svg className="w-4 h-4 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span className="text-xs font-bold text-[#071c46] uppercase tracking-wider flex items-center gap-1.5">
+                  <svg className="w-4 h-4 text-[#00c5b5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                   Existing Roles ({roles.length})
@@ -433,7 +433,7 @@ export default function SettingsPage({ currentUser }) {
                     <span className="font-bold text-gray-800">{r.label || r.name}</span>
                     <span className="text-[10px] text-gray-400 font-mono">({r.name})</span>
                     <span className={`px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded-full ${
-                      r.isSystem ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                      r.isSystem ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-teal-100 text-teal-700 border border-teal-200'
                     }`}>
                       {r.isSystem ? 'System' : 'Custom'}
                     </span>
@@ -455,7 +455,7 @@ export default function SettingsPage({ currentUser }) {
                     setNewRoleForm({ ...newRoleForm, label: lbl, name: nm });
                   }}
                   placeholder="e.g. Project Manager"
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -483,7 +483,7 @@ export default function SettingsPage({ currentUser }) {
                     <button
                       type="button"
                       onClick={() => setBulkNewRolePermissions('write')}
-                      className="px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded"
+                      className="px-2 py-0.5 bg-teal-50 text-teal-700 text-[10px] font-bold rounded"
                     >
                       All Write
                     </button>
@@ -523,7 +523,7 @@ export default function SettingsPage({ currentUser }) {
                               ...newRoleForm,
                               defaultPermissions: { ...newRoleForm.defaultPermissions, [page.key]: 'write' }
                             })}
-                            className={`px-1.5 py-0.5 text-[9px] font-bold rounded ${level === 'write' ? 'bg-[#20b875] text-white' : 'bg-emerald-50 text-emerald-700'}`}
+                            className={`px-1.5 py-0.5 text-[9px] font-bold rounded ${level === 'write' ? 'bg-[#00c5b5] text-white' : 'bg-teal-50 text-teal-700'}`}
                           >
                             Write
                           </button>
@@ -544,7 +544,7 @@ export default function SettingsPage({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Create Custom Role
                 </button>

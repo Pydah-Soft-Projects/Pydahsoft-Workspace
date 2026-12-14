@@ -4,7 +4,7 @@ import Icon from '../../components/Icon';
 import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 
 const KEY_BADGE_COLORS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'bg-sky-50 text-sky-700 border-sky-200',
   'bg-blue-50 text-blue-700 border-blue-200',
   'bg-purple-50 text-purple-700 border-purple-200',
   'bg-amber-50 text-amber-800 border-amber-200',
@@ -149,7 +149,7 @@ export default function ModuleManagement({ currentUser }) {
         <select
           value={selectedProjectId}
           onChange={(e) => setSelectedProjectId(e.target.value)}
-          className="border border-gray-200/90 rounded-lg sm:rounded-xl px-3 py-2 text-xs font-bold text-gray-700 bg-gray-50/80 hover:bg-gray-50 focus:border-[#20b875] focus:outline-none min-w-0 shrink-0 max-w-[150px] sm:max-w-none truncate transition-all cursor-pointer"
+          className="border border-gray-200/90 rounded-lg sm:rounded-xl px-3 py-2 text-xs font-bold text-gray-700 bg-gray-50/80 hover:bg-gray-50 focus:border-[#00c5b5] focus:outline-none min-w-0 shrink-0 max-w-[150px] sm:max-w-none truncate transition-all cursor-pointer"
         >
           <option value="ALL">All Projects ({projects.length})</option>
           {projects.map((p) => (
@@ -163,7 +163,7 @@ export default function ModuleManagement({ currentUser }) {
               setFormData(prev => ({ ...prev, project: projects[0]?._id || '' }));
               setShowModal(true);
             }}
-            className="flex-1 sm:flex-none px-5 sm:px-4 py-2 bg-[#20b875] text-white rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold shadow-xs hover:bg-[#169e63] transition-all whitespace-nowrap shrink-0 text-center"
+            className="flex-1 sm:flex-none px-5 sm:px-4 py-2 bg-[#00c5b5] text-white rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold shadow-xs hover:bg-[#009e91] transition-all whitespace-nowrap shrink-0 text-center"
           >
             + Create Module
           </button>
@@ -196,7 +196,7 @@ export default function ModuleManagement({ currentUser }) {
                         <span className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border uppercase ${projBadgeStyle}`}>
                           {proj.projectId || 'PRJ'}
                         </span>
-                        <h3 className="text-xs sm:text-sm font-black text-[#09233d]">{proj.name}</h3>
+                        <h3 className="text-xs sm:text-sm font-black text-[#071c46]">{proj.name}</h3>
                         <span className="text-[8px] sm:text-[10px] font-bold text-gray-500 bg-gray-200 px-1.5 sm:px-2 py-0.5 rounded-full uppercase">
                           {proj.status || 'Active'}
                         </span>
@@ -207,13 +207,13 @@ export default function ModuleManagement({ currentUser }) {
                     <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
                       <div className="text-right">
                         <span className="text-[9px] sm:text-[10px] font-bold uppercase text-gray-400 block">Project Progress</span>
-                        <strong className="text-xs sm:text-sm font-black text-[#20b875]">{proj.progress || 0}%</strong>
+                        <strong className="text-xs sm:text-sm font-black text-[#00c5b5]">{proj.progress || 0}%</strong>
                       </div>
 
                       {canManageModules && (
                         <button
                           onClick={() => openCreateForProject(proj._id)}
-                          className="px-2 sm:px-3 py-1 sm:py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#20b875] border border-emerald-200 text-[10px] sm:text-xs font-bold rounded-lg sm:rounded-xl"
+                          className="px-2 sm:px-3 py-1 sm:py-1.5 bg-teal-50 hover:bg-teal-100 text-[#00c5b5] border border-teal-200 text-[10px] sm:text-xs font-bold rounded-lg sm:rounded-xl"
                         >
                           + Add Module
                         </button>
@@ -231,16 +231,16 @@ export default function ModuleManagement({ currentUser }) {
                       {projMods.map((mod, mIdx) => {
                         const modBadgeStyle = getKeyBadgeColor(mod.moduleId, mIdx);
                         return (
-                          <div key={mod._id} className="p-2.5 sm:p-4 bg-white rounded-lg sm:rounded-xl border border-gray-200/70 shadow-sm hover:border-[#20b875]/40 transition-all space-y-2 sm:space-y-3">
+                          <div key={mod._id} className="p-2.5 sm:p-4 bg-white rounded-lg sm:rounded-xl border border-gray-200/70 shadow-sm hover:border-[#00c5b5]/40 transition-all space-y-2 sm:space-y-3">
                             <div className="flex justify-between items-start">
                               <div>
                                 <span className={`text-[8px] sm:text-[9px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border ${modBadgeStyle}`}>
                                   {mod.moduleId || 'MOD'}
                                 </span>
-                                <h4 className="text-[11px] sm:text-xs font-bold text-[#09233d] mt-0.5 sm:mt-1">{mod.name}</h4>
+                                <h4 className="text-[11px] sm:text-xs font-bold text-[#071c46] mt-0.5 sm:mt-1">{mod.name}</h4>
                               </div>
                               <span className={`px-1.5 sm:px-2 py-0.5 rounded text-[8px] sm:text-[9px] font-bold uppercase shrink-0 ${
-                                mod.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
+                                mod.status === 'Completed' ? 'bg-teal-100 text-teal-800' :
                                 mod.status === 'In Progress' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'
                               }`}>
                                 {mod.status}
@@ -251,7 +251,7 @@ export default function ModuleManagement({ currentUser }) {
                             <div className="p-2 sm:p-2.5 bg-gray-50 rounded-lg sm:rounded-xl text-[10px] sm:text-xs space-y-0.5 sm:space-y-1">
                               <div className="flex justify-between items-center">
                                 <span className="text-gray-500 font-medium">Assigned Team:</span>
-                                <strong className="text-[#09233d] font-bold">
+                                <strong className="text-[#071c46] font-bold">
                                   {mod.assignedTeam?.name || 'Unassigned'}
                                 </strong>
                               </div>
@@ -266,11 +266,11 @@ export default function ModuleManagement({ currentUser }) {
                             <div>
                               <div className="flex justify-between text-[10px] sm:text-[11px] font-bold text-gray-600 mb-0.5 sm:mb-1">
                                 <span>Module Progress</span>
-                                <span className="text-[#20b875]">{mod.progress || 0}%</span>
+                                <span className="text-[#00c5b5]">{mod.progress || 0}%</span>
                               </div>
                               <div className="w-full bg-gray-100 h-1.5 sm:h-2 rounded-full overflow-hidden">
                                 <div
-                                  className="bg-[#20b875] h-full transition-all duration-500 rounded-full"
+                                  className="bg-[#00c5b5] h-full transition-all duration-500 rounded-full"
                                   style={{ width: `${mod.progress || 0}%` }}
                                 />
                               </div>
@@ -315,7 +315,7 @@ export default function ModuleManagement({ currentUser }) {
       {showModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Create Project Module</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-4">Create Project Module</h3>
             <form onSubmit={handleCreateModule} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Select Project</label>
@@ -323,7 +323,7 @@ export default function ModuleManagement({ currentUser }) {
                   required
                   value={formData.project}
                   onChange={(e) => setFormData({ ...formData, project: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Select Project</option>
                   {projects.map((p) => (
@@ -340,7 +340,7 @@ export default function ModuleManagement({ currentUser }) {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Authentication Module"
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -349,7 +349,7 @@ export default function ModuleManagement({ currentUser }) {
                 <select
                   value={formData.assignedTeam}
                   onChange={(e) => setFormData({ ...formData, assignedTeam: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Unassigned</option>
                   {teams.map((t) => (
@@ -364,7 +364,7 @@ export default function ModuleManagement({ currentUser }) {
                   type="number"
                   value={formData.estimatedHours}
                   onChange={(e) => setFormData({ ...formData, estimatedHours: Number(e.target.value) })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -378,7 +378,7 @@ export default function ModuleManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Create Module
                 </button>
@@ -392,7 +392,7 @@ export default function ModuleManagement({ currentUser }) {
       {assigningModule && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 space-y-4">
-            <h3 className="text-base font-bold text-[#09233d]">Assign Module to Team</h3>
+            <h3 className="text-base font-bold text-[#071c46]">Assign Module to Team</h3>
             <p className="text-xs text-gray-500">Assign module <strong className="text-gray-800">{assigningModule.name}</strong> to a team for Team Lead breakdown</p>
 
             <form onSubmit={handleAssignTeamSubmit} className="space-y-3">
@@ -402,7 +402,7 @@ export default function ModuleManagement({ currentUser }) {
                   required
                   value={selectedTeamId}
                   onChange={(e) => setSelectedTeamId(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Unassigned</option>
                   {teams.map((t) => (
@@ -423,7 +423,7 @@ export default function ModuleManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Confirm Team Assignment
                 </button>

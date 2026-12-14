@@ -1,17 +1,53 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-campo-navy: #071c46;
+  --color-campo-deep: #061638;
+  --color-campo-secondary: #0b2452;
+  --color-campo-teal: #00c5b5;
+  --color-campo-teal-dark: #009e91;
+  --color-campo-teal-bright: #19d6c6;
+  --color-campo-ink: #14213d;
+  --color-campo-muted: #64748b;
+  --color-campo-surface: #f4f7fb;
+  --color-campo-light: #f7f9fc;
+}
+
 :root {
+  --campo-navy: #071c46;
+  --campo-deep: #061638;
+  --campo-secondary: #0b2452;
+  --campo-teal: #00c5b5;
+  --campo-teal-dark: #009e91;
+  --campo-teal-bright: #19d6c6;
+  --campo-ink: #14213d;
+  --campo-muted: #64748b;
+  --campo-surface: #f4f7fb;
+  --campo-light: #f7f9fc;
+  --accent: #00c5b5;
+  --accent-bg: rgba(0, 197, 181, 0.12);
+  --accent-border: rgba(0, 197, 181, 0.4);
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #09233d;
-  background: #f1f5f9;
+  color: #14213d;
+  background: #f4f7fb;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+::selection {
+  background-color: rgba(0, 197, 181, 0.2);
+  color: #071c46;
+}
+
+::-moz-selection {
+  background-color: rgba(0, 197, 181, 0.2);
+  color: #071c46;
+}
+
 body, html, #root, .dashboard-shell, .dashboard-main {
-  background-color: #f1f5f9 !important;
+  background-color: #f4f7fb !important;
 }
 
 *,
@@ -27,6 +63,7 @@ textarea {
 
 body {
   margin: 0;
+  color: #14213d;
 }
 
 .dashboard-section-hover {
@@ -34,7 +71,7 @@ body {
 }
 
 .dashboard-section-hover:hover {
-  background-color: #dff7e9;
+  background-color: #e6faf8;
 }
 
 #root {
@@ -46,10 +83,10 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Universal Custom Scrollbar Theme - Visible across all views and browsers */
+/* Universal Custom Scrollbar Theme - Campo Navy & Teal */
 * {
   scrollbar-width: thin !important;
-  scrollbar-color: #cbd5e1 #f1f5f9 !important;
+  scrollbar-color: #cbd5e1 #f4f7fb !important;
 }
 
 ::-webkit-scrollbar-button,
@@ -74,7 +111,7 @@ body {
 
 ::-webkit-scrollbar-track,
 *::-webkit-scrollbar-track {
-  background: #f1f5f9 !important;
+  background: #f4f7fb !important;
   border-radius: 6px !important;
 }
 
@@ -82,19 +119,19 @@ body {
 *::-webkit-scrollbar-thumb {
   background: #cbd5e1 !important;
   border-radius: 6px !important;
-  border: 1.5px solid #f1f5f9 !important;
+  border: 1.5px solid #f4f7fb !important;
   min-height: 36px !important;
   transition: background-color 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover,
 *::-webkit-scrollbar-thumb:hover {
-  background: #20b875 !important;
+  background: #00c5b5 !important;
 }
 
 ::-webkit-scrollbar-thumb:active,
 *::-webkit-scrollbar-thumb:active {
-  background: #169e63 !important;
+  background: #009e91 !important;
 }
 
 /* Sidebar Specific Scrollbar */
@@ -106,24 +143,24 @@ aside *::-webkit-scrollbar {
 
 aside::-webkit-scrollbar-track,
 aside *::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1) !important;
+  background: rgba(6, 22, 56, 0.25) !important;
 }
 
 aside::-webkit-scrollbar-thumb,
 aside *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25) !important;
+  background: rgba(255, 255, 255, 0.22) !important;
   border-radius: 6px !important;
 }
 
 aside::-webkit-scrollbar-thumb:hover,
 aside *::-webkit-scrollbar-thumb:hover {
-  background: #20b875 !important;
+  background: #00c5b5 !important;
 }
 
 aside,
 aside * {
   scrollbar-width: thin !important;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent !important;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent !important;
 }
 
 /* Chat and Page Containers - Smooth & Guaranteed Visible Scrollbars */
@@ -132,7 +169,7 @@ aside * {
 .dashboard-content,
 .dashboard-main {
   scrollbar-width: thin !important;
-  scrollbar-color: #cbd5e1 #f1f5f9 !important;
+  scrollbar-color: #cbd5e1 #f4f7fb !important;
 }
 
 .chat-page::-webkit-scrollbar,
@@ -145,16 +182,16 @@ aside * {
 /* Dark theme compatibility */
 @media (prefers-color-scheme: dark) {
   *::-webkit-scrollbar-track {
-    background: rgba(241, 245, 249, 0.1) !important;
+    background: rgba(244, 247, 251, 0.1) !important;
   }
-  
+
   *::-webkit-scrollbar-thumb {
     background: rgba(203, 213, 225, 0.35) !important;
     border: 1.5px solid transparent !important;
   }
-  
+
   *::-webkit-scrollbar-thumb:hover {
-    background: #20b875 !important;
+    background: #00c5b5 !important;
   }
 }
 
@@ -171,6 +208,3 @@ aside * {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
 }
-
-
-

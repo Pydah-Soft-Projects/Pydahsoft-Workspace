@@ -4,7 +4,7 @@ import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 import Icon from '../../components/Icon';
 
 const KEY_BADGE_COLORS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'bg-sky-50 text-sky-700 border-sky-200',
   'bg-blue-50 text-blue-700 border-blue-200',
   'bg-purple-50 text-purple-700 border-purple-200',
   'bg-amber-50 text-amber-800 border-amber-200',
@@ -126,7 +126,7 @@ export default function TeamManagement({ currentUser }) {
         <div className="hidden md:flex justify-end">
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#169e63]"
+            className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#009e91]"
           >
             + Create New Team
           </button>
@@ -154,7 +154,7 @@ export default function TeamManagement({ currentUser }) {
                     <span className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border ${teamBadgeStyle}`}>
                       {team.teamId || 'TEAM'}
                     </span>
-                    <h3 className="text-xs sm:text-sm font-bold text-[#09233d] mt-0.5 sm:mt-1">{team.name}</h3>
+                    <h3 className="text-xs sm:text-sm font-bold text-[#071c46] mt-0.5 sm:mt-1">{team.name}</h3>
                   </div>
                   <div className="flex items-center gap-1 sm:gap-2 shrink-0">
                     <span className="text-[8px] sm:text-[10px] font-bold text-gray-500 bg-gray-100 px-1.5 sm:px-2 py-0.5 rounded-full uppercase">
@@ -215,7 +215,7 @@ export default function TeamManagement({ currentUser }) {
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Create New Team</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-4">Create New Team</h3>
             <form onSubmit={handleCreateTeam} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Team Name</label>
@@ -225,7 +225,7 @@ export default function TeamManagement({ currentUser }) {
                   value={createForm.name}
                   onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
                   placeholder="e.g. Core Platform Team"
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -235,7 +235,7 @@ export default function TeamManagement({ currentUser }) {
                   required
                   value={createForm.teamLead}
                   onChange={(e) => setCreateForm({ ...createForm, teamLead: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Select Team Lead</option>
                   {allUsers.map((u) => (
@@ -277,7 +277,7 @@ export default function TeamManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Create Team
                 </button>
@@ -291,7 +291,7 @@ export default function TeamManagement({ currentUser }) {
       {editingTeam && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Edit Team: {editingTeam.name}</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-4">Edit Team: {editingTeam.name}</h3>
             <form onSubmit={handleUpdateTeam} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Team Name</label>
@@ -300,7 +300,7 @@ export default function TeamManagement({ currentUser }) {
                   required
                   value={editingTeam.name}
                   onChange={(e) => setEditingTeam({ ...editingTeam, name: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -310,7 +310,7 @@ export default function TeamManagement({ currentUser }) {
                   required
                   value={typeof editingTeam.teamLead === 'object' ? editingTeam.teamLead?._id : editingTeam.teamLead}
                   onChange={(e) => setEditingTeam({ ...editingTeam, teamLead: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Select Team Lead</option>
                   {allUsers.map((u) => (
@@ -357,7 +357,7 @@ export default function TeamManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Save Team Changes
                 </button>

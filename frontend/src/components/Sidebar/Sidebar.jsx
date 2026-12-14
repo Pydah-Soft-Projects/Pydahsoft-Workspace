@@ -140,16 +140,16 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, mobil
   };
 
   return (
-    <aside className={`dashboard-sidebar fixed inset-y-0 left-0 z-50 w-64 bg-[#072b1e] text-[#ffffff] flex flex-col h-[100dvh] md:h-screen p-4 border-r border-[#0e4733] shrink-0 shadow-xl transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+    <aside className={`dashboard-sidebar fixed inset-y-0 left-0 z-50 w-64 bg-[#061638] text-[#ffffff] flex flex-col h-[100dvh] md:h-screen p-4 border-r border-[#0b2452] shrink-0 shadow-xl transition-transform duration-300 ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
       } md:sticky md:top-0`}>
       {/* Scrollable Top Header & Navigation Container */}
       <div className="dashboard-sidebar__navigation flex-1 overflow-y-auto min-h-0 pr-1">
-        <div className="dashboard-sidebar__brand flex items-center justify-between mb-6 pb-4 border-b border-[#0e4733]">
+        <div className="dashboard-sidebar__brand flex items-center justify-between mb-6 pb-4 border-b border-[#0b2452]">
           <div className="flex items-center gap-2.5">
-            <span className="bg-[#20b875] text-[#ffffff] font-extrabold px-2.5 py-1 rounded-lg text-xs shadow-md shadow-[#20b875]/20">&lt;&gt;</span>
+            <span className="bg-[#00c5b5] text-[#061638] font-extrabold px-2.5 py-1 rounded-lg text-xs shadow-md shadow-[#00c5b5]/30">&lt;&gt;</span>
             <div>
               <span className="font-extrabold text-base block leading-tight tracking-wide text-white">PydahSoft</span>
-              <span className="text-[10px] text-[#4ade80] font-bold tracking-widest uppercase">
+              <span className="text-[10px] text-[#19d6c6] font-bold tracking-widest uppercase">
                 Management Platform
               </span>
             </div>
@@ -174,11 +174,11 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, mobil
                 key={item.id}
                 onClick={() => handleTabClick(item.id)}
                 className={`w-full text-left px-3.5 py-2.5 rounded-xl font-semibold text-xs transition-all flex items-center gap-3 ${isActive
-                    ? 'bg-[#20b875] text-[#ffffff] font-bold shadow-md shadow-[#20b875]/30'
-                    : 'text-[#e5e7eb] hover:bg-[#0d3b2b] hover:text-[#ffffff]'
+                    ? 'bg-[#00c5b5] text-[#061638] font-bold shadow-md shadow-[#00c5b5]/30'
+                    : 'text-slate-200 hover:bg-[#0b2452] hover:text-[#ffffff]'
                   }`}
               >
-                <Icon name={item.icon} className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#4ade80]'}`} />
+                <Icon name={item.icon} className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#061638]' : 'text-[#19d6c6]'}`} />
                 <span className="truncate">{item.label}</span>
               </button>
             );
@@ -187,17 +187,17 @@ export default function Sidebar({ activeTab, setActiveTab, user, onLogout, mobil
       </div>
 
       {/* Constantly Fixed / Pinned Bottom User Profile Card */}
-      <div className="dashboard-sidebar__profile pt-3 mt-2 border-t border-[#0e4733] shrink-0 sticky bottom-0 bg-[#072b1e]">
-        <div className="flex items-center justify-between p-2.5 bg-[#0b3828] rounded-xl border border-[#13523c] shadow-sm">
+      <div className="dashboard-sidebar__profile pt-3 mt-2 border-t border-[#0b2452] shrink-0 sticky bottom-0 bg-[#061638]">
+        <div className="flex items-center justify-between p-2.5 bg-[#071c46] rounded-xl border border-[#13326b] shadow-sm">
           <div className="flex items-center gap-2.5 overflow-hidden">
             {/* Avatar Circle */}
-            <div className="w-8 h-8 rounded-full bg-[#20b875] text-white font-black flex items-center justify-center text-xs shrink-0 shadow-xs">
+            <div className="w-8 h-8 rounded-full bg-[#00c5b5] text-[#061638] font-black flex items-center justify-center text-xs shrink-0 shadow-xs">
               {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
             </div>
             {/* User Details */}
             <div className="truncate">
               <p className="text-xs font-bold text-white truncate leading-tight">{user?.name || 'User'}</p>
-              <p className="text-[10px] text-[#4ade80] capitalize font-medium leading-tight mt-0.5">
+              <p className="text-[10px] text-[#19d6c6] capitalize font-medium leading-tight mt-0.5">
                 {user?.role || 'Employee'}
               </p>
             </div>

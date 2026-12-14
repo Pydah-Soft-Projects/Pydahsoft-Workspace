@@ -77,10 +77,10 @@ export default function TaskReviewQueue({ currentUser }) {
             <div key={task._id} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-[#20b875] bg-emerald-50 px-2 py-0.5 rounded">
+                  <span className="text-[10px] font-bold text-[#00c5b5] bg-teal-50 px-2 py-0.5 rounded">
                     {task.taskId || 'TSK'}
                   </span>
-                  <h3 className="text-sm font-bold text-[#09233d]">{task.title}</h3>
+                  <h3 className="text-sm font-bold text-[#071c46]">{task.title}</h3>
                 </div>
                 <p className="text-xs text-gray-500">
                   Assigned Employee: <strong className="text-gray-800 font-bold">{task.assignedTo?.name}</strong> | Project:{' '}
@@ -102,7 +102,7 @@ export default function TaskReviewQueue({ currentUser }) {
                 </button>
                 <button
                   onClick={() => handleApprove(task._id)}
-                  className="px-4 py-2 bg-[#20b875] text-white hover:bg-[#169e63] rounded-xl text-xs font-bold shadow-md transition-all"
+                  className="px-4 py-2 bg-[#00c5b5] text-white hover:bg-[#009e91] rounded-xl text-xs font-bold shadow-md transition-all"
                 >
                   <span className="inline-flex items-center gap-1"><Icon name="check" className="w-3.5 h-3.5" /> Approve & Roll-Up Progress</span>
                 </button>
@@ -116,7 +116,7 @@ export default function TaskReviewQueue({ currentUser }) {
       {rejectModalTask && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-2">Reject Task: {rejectModalTask.title}</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-2">Reject Task: {rejectModalTask.title}</h3>
             <p className="text-xs text-gray-500 mb-4">Specify mandatory rework reasons and feedback for the employee.</p>
 
             <form onSubmit={handleReject} className="space-y-3">

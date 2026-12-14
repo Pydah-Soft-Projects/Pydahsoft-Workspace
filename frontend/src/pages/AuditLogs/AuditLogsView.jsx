@@ -15,7 +15,7 @@ const formatDate = (timestamp) => {
 const getActionStyle = (action = '') => {
   const normalizedAction = action.toLowerCase();
   if (normalizedAction.includes('delete') || normalizedAction.includes('remove')) return 'bg-rose-50 text-rose-700';
-  if (normalizedAction.includes('approve') || normalizedAction.includes('create')) return 'bg-emerald-50 text-emerald-700';
+  if (normalizedAction.includes('approve') || normalizedAction.includes('create')) return 'bg-teal-50 text-teal-700';
   if (normalizedAction.includes('submit') || normalizedAction.includes('update')) return 'bg-blue-50 text-blue-700';
   return 'bg-gray-100 text-gray-700';
 };
@@ -94,11 +94,11 @@ export default function AuditLogsView() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 pt-2">
             <div className="bg-blue-50/70 p-2.5 sm:p-4 rounded-2xl border border-blue-100 shadow-2xs">
               <span className="text-[10px] sm:text-[11px] font-bold text-blue-700 block uppercase tracking-wider">Total events</span>
-              <p className="text-lg sm:text-2xl font-black text-[#09233d] mt-1 leading-none">{logs.length.toLocaleString()}</p>
+              <p className="text-lg sm:text-2xl font-black text-[#071c46] mt-1 leading-none">{logs.length.toLocaleString()}</p>
             </div>
-            <div className="bg-emerald-50/70 p-2.5 sm:p-4 rounded-2xl border border-emerald-100 shadow-2xs">
-              <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 block uppercase tracking-wider">Today</span>
-              <p className="text-lg sm:text-2xl font-black text-emerald-900 mt-1 leading-none">{todayCount}</p>
+            <div className="bg-teal-50/70 p-2.5 sm:p-4 rounded-2xl border border-teal-100 shadow-2xs">
+              <span className="text-[10px] sm:text-[11px] font-bold text-teal-700 block uppercase tracking-wider">Today</span>
+              <p className="text-lg sm:text-2xl font-black text-teal-900 mt-1 leading-none">{todayCount}</p>
             </div>
             <div className="bg-rose-50/70 p-2.5 sm:p-4 rounded-2xl border border-rose-100 shadow-2xs">
               <span className="text-[10px] sm:text-[11px] font-bold text-rose-700 block uppercase tracking-wider">Deletions</span>
@@ -116,13 +116,13 @@ export default function AuditLogsView() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search by user, action, or entity id"
-                className="w-full h-9 px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#09233d] focus:outline-none transition-all shadow-2xs"
+                className="w-full h-9 px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
               />
             </label>
             <select
               value={userFilter}
               onChange={(event) => setUserFilter(event.target.value)}
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#09233d] focus:outline-none transition-all shadow-2xs"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
             >
               <option value="">All users</option>
               {users.map((user) => (
@@ -134,7 +134,7 @@ export default function AuditLogsView() {
             <select
               value={actionFilter}
               onChange={(event) => setActionFilter(event.target.value)}
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#09233d] focus:outline-none transition-all shadow-2xs"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
             >
               <option value="">All actions</option>
               {actions.map((action) => (
@@ -146,7 +146,7 @@ export default function AuditLogsView() {
             <select
               value={entityFilter}
               onChange={(event) => setEntityFilter(event.target.value)}
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#09233d] focus:outline-none transition-all shadow-2xs"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
             >
               <option value="">All entities</option>
               {entities.map((entity) => (
@@ -171,7 +171,7 @@ export default function AuditLogsView() {
                 if (!event.target.value) event.target.type = 'text';
               }}
               placeholder="Select date"
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#09233d] focus:outline-none transition-all shadow-2xs cursor-pointer"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs cursor-pointer"
             />
             {(search || userFilter || actionFilter || entityFilter || dateFilter) && (
               <button
@@ -191,13 +191,13 @@ export default function AuditLogsView() {
                 <tbody className="divide-y divide-gray-100 text-xs">
                   {visibleLogs.map((log) => {
                     const formattedDate = formatDate(log.timestamp);
-                    return <tr key={log._id} className="hover:bg-[#f0faf5] transition-colors"><td className="px-4 py-3 text-gray-700 whitespace-nowrap"><span className="block">{formattedDate.date}</span><span className="text-[10px]">{formattedDate.time}</span></td><td className="px-4 py-3"><div className="flex items-center gap-2"><span className="w-7 h-7 rounded-full bg-[#20b875] text-white text-[10px] font-bold flex items-center justify-center">{(log.performedBy?.name || 'U').slice(0, 2).toUpperCase()}</span><span><strong className="text-[#09233d] font-bold block">{log.performedBy?.name || 'Unknown user'}</strong><span className="text-[10px] text-gray-500">@{log.performedBy?.username || 'unknown'}</span></span></div></td><td className="px-4 py-3"><span className={`px-2 py-1 rounded-md font-semibold text-[10px] ${getActionStyle(log.action)}`}>{log.action}</span></td><td className="px-4 py-3 font-medium text-gray-700">{log.entityType}</td><td className="px-4 py-3 font-mono text-[10px] text-gray-600" title={JSON.stringify(log.details || {})}>{log.entityId}</td></tr>;
+                    return <tr key={log._id} className="hover:bg-[#f0fdfa] transition-colors"><td className="px-4 py-3 text-gray-700 whitespace-nowrap"><span className="block">{formattedDate.date}</span><span className="text-[10px]">{formattedDate.time}</span></td><td className="px-4 py-3"><div className="flex items-center gap-2"><span className="w-7 h-7 rounded-full bg-[#00c5b5] text-white text-[10px] font-bold flex items-center justify-center">{(log.performedBy?.name || 'U').slice(0, 2).toUpperCase()}</span><span><strong className="text-[#071c46] font-bold block">{log.performedBy?.name || 'Unknown user'}</strong><span className="text-[10px] text-gray-500">@{log.performedBy?.username || 'unknown'}</span></span></div></td><td className="px-4 py-3"><span className={`px-2 py-1 rounded-md font-semibold text-[10px] ${getActionStyle(log.action)}`}>{log.action}</span></td><td className="px-4 py-3 font-medium text-gray-700">{log.entityType}</td><td className="px-4 py-3 font-mono text-[10px] text-gray-600" title={JSON.stringify(log.details || {})}>{log.entityId}</td></tr>;
                   })}
                 </tbody>
               </table>
               {visibleLogs.length === 0 && <div className="p-10 text-center text-xs text-gray-500">No audit events match the selected filters.</div>}
             </div>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 border-t border-gray-100 text-[11px] text-gray-600"><span>Showing {filteredLogs.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} to {Math.min(page * PAGE_SIZE, filteredLogs.length)} of {filteredLogs.length.toLocaleString()} events</span><div className="flex items-center gap-3"><button type="button" disabled={page === 1} onClick={() => setPage((currentPage) => currentPage - 1)} className="disabled:text-gray-300 hover:text-[#20b875]">Previous</button>{Array.from({ length: pageCount }, (_, index) => index + 1).slice(Math.max(0, page - 2), page + 1).map((pageNumber) => <button type="button" key={pageNumber} onClick={() => setPage(pageNumber)} className={`w-8 h-7 rounded-sm font-bold ${pageNumber === page ? 'bg-[#20b875] text-white' : 'hover:bg-emerald-50 text-gray-600'}`}>{pageNumber}</button>)}<button type="button" disabled={page === pageCount} onClick={() => setPage((currentPage) => currentPage + 1)} className="disabled:text-gray-300 hover:text-[#20b875]">Next</button></div></div>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 border-t border-gray-100 text-[11px] text-gray-600"><span>Showing {filteredLogs.length === 0 ? 0 : (page - 1) * PAGE_SIZE + 1} to {Math.min(page * PAGE_SIZE, filteredLogs.length)} of {filteredLogs.length.toLocaleString()} events</span><div className="flex items-center gap-3"><button type="button" disabled={page === 1} onClick={() => setPage((currentPage) => currentPage - 1)} className="disabled:text-gray-300 hover:text-[#00c5b5]">Previous</button>{Array.from({ length: pageCount }, (_, index) => index + 1).slice(Math.max(0, page - 2), page + 1).map((pageNumber) => <button type="button" key={pageNumber} onClick={() => setPage(pageNumber)} className={`w-8 h-7 rounded-sm font-bold ${pageNumber === page ? 'bg-[#00c5b5] text-white' : 'hover:bg-teal-50 text-gray-600'}`}>{pageNumber}</button>)}<button type="button" disabled={page === pageCount} onClick={() => setPage((currentPage) => currentPage + 1)} className="disabled:text-gray-300 hover:text-[#00c5b5]">Next</button></div></div>
           </div>
         </>
       )}

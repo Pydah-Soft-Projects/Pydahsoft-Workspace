@@ -72,13 +72,13 @@ export default function UserManagement() {
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <h2 className="text-2xl font-bold text-[#09233d]">User Creation & Management</h2>
+      <h2 className="text-2xl font-bold text-[#071c46]">User Creation & Management</h2>
 
       {/* User Creation Form */}
       <div className="bg-white p-6 rounded border border-gray-300 shadow-sm">
-        <h3 className="text-lg font-bold mb-4 text-[#09233d]">Create New User</h3>
+        <h3 className="text-lg font-bold mb-4 text-[#071c46]">Create New User</h3>
 
-        {message && <div className="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 text-sm font-semibold rounded">{message}</div>}
+        {message && <div className="mb-4 p-3 bg-teal-50 border border-teal-400 text-teal-800 text-sm font-semibold rounded">{message}</div>}
         {error && <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 text-sm font-semibold rounded">{error}</div>}
 
         <form onSubmit={handleCreateUser} className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -138,7 +138,7 @@ export default function UserManagement() {
           <div className="md:col-span-2 pt-2">
             <button
               type="submit"
-              className="bg-[#20b875] text-white font-bold px-5 py-2 rounded text-sm hover:bg-[#159e63]"
+              className="bg-[#00c5b5] text-white font-bold px-5 py-2 rounded text-sm hover:bg-[#009e91]"
             >
               Create User
             </button>
@@ -148,7 +148,7 @@ export default function UserManagement() {
 
       {/* Users List Table */}
       <div className="bg-white p-6 rounded border border-gray-300 shadow-sm">
-        <h3 className="text-lg font-bold mb-4 text-[#09233d]">Registered Users ({users.length})</h3>
+        <h3 className="text-lg font-bold mb-4 text-[#071c46]">Registered Users ({users.length})</h3>
         {users.length === 0 ? (
           <p className="text-sm text-gray-500">No users found. Create one above.</p>
         ) : (

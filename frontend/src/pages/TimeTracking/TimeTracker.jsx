@@ -4,7 +4,7 @@ import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 import Icon from '../../components/Icon';
 
 const KEY_BADGE_COLORS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'bg-sky-50 text-sky-700 border-sky-200',
   'bg-blue-50 text-blue-700 border-blue-200',
   'bg-purple-50 text-purple-700 border-purple-200',
   'bg-amber-50 text-amber-800 border-amber-200',
@@ -134,13 +134,13 @@ export default function TimeTracker({ currentUser }) {
                     <span className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border ${taskBadgeStyle}`}>
                       {task.taskId || 'TSK'}
                     </span>
-                    <h3 className="text-xs sm:text-sm font-bold text-[#09233d] mt-0.5 sm:mt-1">{task.title}</h3>
+                    <h3 className="text-xs sm:text-sm font-bold text-[#071c46] mt-0.5 sm:mt-1">{task.title}</h3>
                     {isManager && task.assignedTo && (
                       <p className="text-[9.5px] sm:text-[11px] text-gray-500 mt-0.5">Assigned Employee: <strong className="text-gray-700">{task.assignedTo.name}</strong></p>
                     )}
                   </div>
                   <span className={`text-[8px] sm:text-[10px] font-bold px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full uppercase shrink-0 ${
-                    isApproved ? 'bg-emerald-100 text-emerald-800' :
+                    isApproved ? 'bg-teal-100 text-teal-800' :
                     isSubmitted ? 'bg-amber-100 text-amber-800' :
                     isRunning ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'
                   }`}>
@@ -155,11 +155,11 @@ export default function TimeTracker({ currentUser }) {
                   </div>
                   <div>
                     <span className="text-gray-400 font-medium block text-[8px] sm:text-[10px]">Tracked Duration</span>
-                    <strong className="text-[#20b875] font-bold text-[10px] sm:text-xs">{formatTrackedTime(act)}</strong>
+                    <strong className="text-[#00c5b5] font-bold text-[10px] sm:text-xs">{formatTrackedTime(act)}</strong>
                   </div>
                   <div>
                     <span className="text-gray-400 font-medium block text-[8px] sm:text-[10px]">Efficiency</span>
-                    <strong className={`font-bold text-[10px] sm:text-xs ${efficiency >= 100 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                    <strong className={`font-bold text-[10px] sm:text-xs ${efficiency >= 100 ? 'text-teal-600' : 'text-amber-600'}`}>
                       {efficiency}%
                     </strong>
                   </div>
@@ -179,9 +179,9 @@ export default function TimeTracker({ currentUser }) {
                 {!isManager && (
                   <div className="flex justify-between items-center pt-1 sm:pt-2">
                     {isApproved ? (
-                      <div className="w-full flex justify-between items-center bg-emerald-50 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-emerald-800 font-bold text-[10px] sm:text-xs">
+                      <div className="w-full flex justify-between items-center bg-teal-50 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-teal-800 font-bold text-[10px] sm:text-xs">
                         <span className="inline-flex items-center gap-0.5 sm:gap-1"><Icon name="check" className="w-3 sm:w-3.5 h-3 sm:h-3.5" /> Task Approved & Completed</span>
-                        <span className="text-[9px] sm:text-[10px] bg-emerald-200 px-1.5 sm:px-2 py-0.5 rounded text-emerald-900 font-bold">Closed</span>
+                        <span className="text-[9px] sm:text-[10px] bg-teal-200 px-1.5 sm:px-2 py-0.5 rounded text-teal-900 font-bold">Closed</span>
                       </div>
                     ) : isSubmitted ? (
                       <div className="w-full text-center bg-amber-50 py-1.5 sm:py-2 rounded-lg sm:rounded-xl text-amber-800 font-bold text-[10px] sm:text-xs">
@@ -206,7 +206,7 @@ export default function TimeTracker({ currentUser }) {
                         </button>
                         <button
                           onClick={() => setSelectedTask(task)}
-                          className="flex-1 py-1.5 sm:py-2 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold shadow-md transition-all text-center"
+                          className="flex-1 py-1.5 sm:py-2 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold shadow-md transition-all text-center"
                         >
                           <span className="inline-flex items-center gap-0.5 sm:gap-1">Submit for Review <Icon name="arrowRight" className="w-3 sm:w-3.5 h-3 sm:h-3.5" /></span>
                         </button>
@@ -215,7 +215,7 @@ export default function TimeTracker({ currentUser }) {
                       /* Step 1: Not Started -> Show Start Time button */
                       <button
                         onClick={() => handleStartTimer(task._id)}
-                        className="w-full py-1.5 sm:py-2.5 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1 sm:gap-1.5"
+                        className="w-full py-1.5 sm:py-2.5 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1 sm:gap-1.5"
                       >
                         <span className="inline-flex items-center gap-1 sm:gap-1.5"><Icon name="arrowRight" className="w-3 sm:w-3.5 h-3 sm:h-3.5" /> Start Time</span>
                       </button>
@@ -232,7 +232,7 @@ export default function TimeTracker({ currentUser }) {
       {selectedTask && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-2">Submit Task: {selectedTask.title}</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-2">Submit Task: {selectedTask.title}</h3>
             <p className="text-xs text-gray-500 mb-4">Add completion remarks before sending to Team Lead for quality review.</p>
 
             <form onSubmit={handleSubmitReview} className="space-y-3">
@@ -244,7 +244,7 @@ export default function TimeTracker({ currentUser }) {
                   value={submitRemarks}
                   onChange={(e) => setSubmitRemarks(e.target.value)}
                   placeholder="e.g. Unit tests written, code reviewed, ready for verification."
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -258,7 +258,7 @@ export default function TimeTracker({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Confirm Submission
                 </button>

@@ -49,7 +49,7 @@ export default function TaskAssignment() {
   return (
     <div className="p-6 max-w-6xl mx-auto space-y-6">
       <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-[#09233d]">Task Assignments ("Tasks Giving to Users")</h2>
+        <h2 className="text-2xl font-bold text-[#071c46]">Task Assignments ("Tasks Giving to Users")</h2>
         <button
           onClick={fetchTasks}
           className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold px-3 py-1.5 rounded text-xs"
@@ -66,7 +66,7 @@ export default function TaskAssignment() {
             key={s}
             onClick={() => setFilterStatus(s)}
             className={`px-3 py-1 rounded text-xs font-bold ${
-              filterStatus === s ? 'bg-[#09233d] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              filterStatus === s ? 'bg-[#071c46] text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
             {s}
@@ -97,7 +97,7 @@ export default function TaskAssignment() {
                 {filteredTasks.map((t) => (
                   <tr key={t._id} className="border-b border-gray-200 hover:bg-gray-50">
                     <td className="p-3">
-                      <p className="font-bold text-[#09233d]">{t.title}</p>
+                      <p className="font-bold text-[#071c46]">{t.title}</p>
                       {t.description && <p className="text-xs text-gray-500 mt-0.5">{t.description}</p>}
                     </td>
                     <td className="p-3 text-gray-700 font-medium">{t.project}</td>

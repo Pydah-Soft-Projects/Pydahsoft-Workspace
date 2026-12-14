@@ -3,7 +3,7 @@ import { fetchApi } from '../../config/api';
 import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 
 const KEY_BADGE_COLORS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'bg-sky-50 text-sky-700 border-sky-200',
   'bg-blue-50 text-blue-700 border-blue-200',
   'bg-purple-50 text-purple-700 border-purple-200',
   'bg-amber-50 text-amber-800 border-amber-200',
@@ -92,7 +92,7 @@ export default function ProjectManagement({ currentUser }) {
         <div className="hidden md:flex justify-end">
           <button
             onClick={() => setShowModal(true)}
-            className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#169e63]"
+            className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#009e91]"
           >
             + Create New Project
           </button>
@@ -116,11 +116,11 @@ export default function ProjectManagement({ currentUser }) {
                     <span className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border ${keyBadgeStyle}`}>
                       {proj.projectId || 'PRJ'}
                     </span>
-                    <h3 className="text-xs sm:text-sm font-bold text-[#09233d] mt-0.5 sm:mt-1">{proj.name}</h3>
+                    <h3 className="text-xs sm:text-sm font-bold text-[#071c46] mt-0.5 sm:mt-1">{proj.name}</h3>
                     <p className="text-[10px] sm:text-xs text-gray-500 line-clamp-1">{proj.description}</p>
                   </div>
                   <span className={`px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full text-[8px] sm:text-[10px] font-bold uppercase shrink-0 ${
-                    proj.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
+                    proj.status === 'Completed' ? 'bg-teal-100 text-teal-800' :
                     proj.status === 'In Progress' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'
                   }`}>
                     {proj.status}
@@ -134,7 +134,7 @@ export default function ProjectManagement({ currentUser }) {
                   </div>
                   <div className="w-full bg-gray-100 h-1.5 sm:h-2.5 rounded-full overflow-hidden">
                     <div
-                      className="bg-[#20b875] h-full transition-all duration-500 rounded-full"
+                      className="bg-[#00c5b5] h-full transition-all duration-500 rounded-full"
                       style={{ width: `${proj.progress || 0}%` }}
                     />
                   </div>
@@ -154,7 +154,7 @@ export default function ProjectManagement({ currentUser }) {
       {showModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Create New Project</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-4">Create New Project</h3>
             <form onSubmit={handleCreateProject} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Project Name</label>
@@ -164,7 +164,7 @@ export default function ProjectManagement({ currentUser }) {
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Enterprise Cloud Platform"
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -174,7 +174,7 @@ export default function ProjectManagement({ currentUser }) {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   rows={2}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -183,7 +183,7 @@ export default function ProjectManagement({ currentUser }) {
                 <select
                   value={formData.assignedTeam}
                   onChange={(e) => setFormData({ ...formData, assignedTeam: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Select Team</option>
                   {teams.map((t) => (
@@ -198,7 +198,7 @@ export default function ProjectManagement({ currentUser }) {
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -212,7 +212,7 @@ export default function ProjectManagement({ currentUser }) {
                     type="date"
                     value={formData.deadline}
                     onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -227,7 +227,7 @@ export default function ProjectManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Create Project
                 </button>

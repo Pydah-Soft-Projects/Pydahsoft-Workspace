@@ -418,7 +418,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
         <button
           type="button"
           onClick={onClickHandler}
-          className="px-3 py-1 bg-[#0d6e49] hover:bg-[#128a5c] text-white rounded-lg text-[11px] font-extrabold shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
+          className="px-3 py-1 bg-[#009e91] hover:bg-[#007f75] text-white rounded-lg text-[11px] font-extrabold shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
         >
           <span>{isManagerRole ? 'Approve & Verify (Manager)' : 'TL Verified (Edit)'}</span>
         </button>
@@ -442,7 +442,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
       <button
         type="button"
         onClick={onClickHandler}
-        className="px-3 py-1 bg-[#0d6e49] hover:bg-[#128a5c] text-white rounded-lg text-[11px] font-extrabold shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
+        className="px-3 py-1 bg-[#009e91] hover:bg-[#007f75] text-white rounded-lg text-[11px] font-extrabold shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
       >
         <span>Verify (TL)</span>
       </button>
@@ -506,12 +506,12 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
     <div className="work-updates-container space-y-4 pb-8 text-slate-800">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl flex items-center justify-between shadow-xs text-xs font-bold animate-in fade-in duration-200">
+        <div className="p-3.5 bg-teal-50 border border-teal-300 text-teal-900 rounded-xl flex items-center justify-between shadow-xs text-xs font-bold animate-in fade-in duration-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-lg bg-[#0d6e49] text-white flex items-center justify-center font-black text-xs shrink-0">✓</div>
+            <div className="w-6 h-6 rounded-lg bg-[#009e91] text-white flex items-center justify-center font-black text-xs shrink-0">✓</div>
             <p className="leading-snug">{successMsg}</p>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-emerald-700 hover:text-emerald-900 font-black shrink-0 ml-2">✕</button>
+          <button onClick={() => setSuccessMsg('')} className="text-teal-700 hover:text-teal-900 font-black shrink-0 ml-2">✕</button>
         </div>
       )}
 
@@ -534,7 +534,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               <button
                 type="button"
                 onClick={onOpenMobileSidebar}
-                className="md:hidden p-2 text-slate-600 hover:text-[#09233d] hover:bg-slate-100 rounded-xl border border-slate-200 shrink-0 transition-colors"
+                className="md:hidden p-2 text-slate-600 hover:text-[#071c46] hover:bg-slate-100 rounded-xl border border-slate-200 shrink-0 transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
@@ -543,14 +543,14 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
             )}
 
             {/* Icon hidden on mobile view */}
-            <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-emerald-50 text-[#0d6e49] items-center justify-center shrink-0 border border-emerald-200/50 shadow-2xs">
-              <svg className="w-6 h-6 text-[#0d6e49]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-teal-50 text-[#009e91] items-center justify-center shrink-0 border border-teal-200/50 shadow-2xs">
+              <svg className="w-6 h-6 text-[#009e91]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
               </svg>
             </div>
 
             <div className="min-w-0 flex-1">
-              <h1 className="text-base sm:text-lg font-black text-[#09233d] tracking-tight truncate">
+              <h1 className="text-base sm:text-lg font-black text-[#071c46] tracking-tight truncate">
                 Work Updates
               </h1>
               <p className="hidden sm:block text-xs text-slate-400 font-medium truncate">
@@ -563,7 +563,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
           <button
             type="button"
             onClick={() => handleOpenWriteModal()}
-            className="bg-[#0d6e49] hover:bg-[#128a5c] text-white p-2.5 sm:px-4 sm:py-2.5 rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+            className="bg-[#009e91] hover:bg-[#007f75] text-white p-2.5 sm:px-4 sm:py-2.5 rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
             title="Write Work Update"
           >
             <span className="sm:hidden font-black text-base leading-none">+</span>
@@ -595,14 +595,14 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
 
           {/* Date Selector Box (Side-by-Side) */}
           {useDateRange ? (
-            <div className="flex-1 flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 font-bold text-[#09233d]">
+            <div className="flex-1 flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 font-bold text-[#071c46]">
               {/* Start Date Box */}
               <div
                 onClick={(e) => {
                   const inp = e.currentTarget.querySelector('input[type="date"]');
                   if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                 }}
-                className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-[#09233d] cursor-pointer"
+                className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-[#071c46] cursor-pointer"
               >
                 <span>{formatDateDDMMYYYY(startDate)}</span>
                 <input
@@ -619,7 +619,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   const inp = e.currentTarget.querySelector('input[type="date"]');
                   if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                 }}
-                className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-[#09233d] cursor-pointer"
+                className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-[#071c46] cursor-pointer"
               >
                 <span>{formatDateDDMMYYYY(endDate)}</span>
                 <input
@@ -631,11 +631,11 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-between bg-slate-50 border border-slate-200/90 rounded-xl p-1 font-bold text-[#09233d] shadow-2xs">
+            <div className="flex-1 flex items-center justify-between bg-slate-50 border border-slate-200/90 rounded-xl p-1 font-bold text-[#071c46] shadow-2xs">
               <button
                 type="button"
                 onClick={handlePrevDay}
-                className="px-2 py-1 hover:bg-white rounded-lg text-slate-500 hover:text-[#09233d] transition-colors text-xs font-black cursor-pointer"
+                className="px-2 py-1 hover:bg-white rounded-lg text-slate-500 hover:text-[#071c46] transition-colors text-xs font-black cursor-pointer"
                 title="Previous Day"
               >
                 ‹
@@ -645,7 +645,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   const inp = e.currentTarget.querySelector('input[type="date"]');
                   if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                 }}
-                className="relative flex-1 flex items-center justify-center gap-1 px-2 py-1 bg-white border border-slate-200/90 rounded-lg text-xs font-extrabold text-[#09233d] cursor-pointer whitespace-nowrap"
+                className="relative flex-1 flex items-center justify-center gap-1 px-2 py-1 bg-white border border-slate-200/90 rounded-lg text-xs font-extrabold text-[#071c46] cursor-pointer whitespace-nowrap"
               >
                 <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -661,7 +661,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               <button
                 type="button"
                 onClick={handleNextDay}
-                className="px-2 py-1 hover:bg-white rounded-lg text-slate-500 hover:text-[#09233d] transition-colors text-xs font-black cursor-pointer"
+                className="px-2 py-1 hover:bg-white rounded-lg text-slate-500 hover:text-[#071c46] transition-colors text-xs font-black cursor-pointer"
                 title="Next Day"
               >
                 ›
@@ -678,7 +678,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
             type="button"
             onClick={() => setActiveTab('my-updates')}
             className={`hidden sm:flex px-4 py-2 rounded-xl text-xs font-black items-center gap-2 transition-all cursor-pointer ${activeTab === 'my-updates'
-              ? 'bg-[#0d6e49] text-white shadow-xs'
+              ? 'bg-[#009e91] text-white shadow-xs'
               : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
               }`}
           >
@@ -693,7 +693,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               type="button"
               onClick={() => setActiveTab('team-submissions')}
               className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all cursor-pointer ${activeTab === 'team-submissions'
-                ? 'bg-[#0d6e49] text-white shadow-xs'
+                ? 'bg-[#009e91] text-white shadow-xs'
                 : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
                 }`}
             >
@@ -715,13 +715,13 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
         <div className="space-y-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black text-[#09233d] uppercase tracking-wider">
+              <h3 className="text-xs font-black text-[#071c46] uppercase tracking-wider">
                 My Saved & Submitted Work Updates ({formattedDateStr})
               </h3>
               <button
                 type="button"
                 onClick={() => handleOpenWriteModal()}
-                className="text-xs font-extrabold text-[#0d6e49] hover:underline cursor-pointer flex items-center gap-1"
+                className="text-xs font-extrabold text-[#009e91] hover:underline cursor-pointer flex items-center gap-1"
               >
                 + Write Update
               </button>
@@ -729,25 +729,25 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
 
             {myWorkUpdatesForDate.length === 0 ? (
               <div className="p-8 border border-slate-200 rounded-2xl text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#0d6e49] flex items-center justify-center mx-auto">
-                  <svg className="w-6 h-6 text-[#0d6e49]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#009e91] flex items-center justify-center mx-auto">
+                  <svg className="w-6 h-6 text-[#009e91]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </div>
-                <h4 className="text-sm font-black text-[#09233d]">No Work Updates Saved For Today</h4>
+                <h4 className="text-sm font-black text-[#071c46]">No Work Updates Saved For Today</h4>
                 <p className="text-xs text-slate-500 font-medium max-w-sm mx-auto">
                   Click the "Write Work Update" button above to open the popup modal and log your project update points.
                 </p>
                 <button
                   type="button"
                   onClick={() => handleOpenWriteModal()}
-                  className="px-4 py-2 bg-[#0d6e49] text-white rounded-xl text-xs font-black cursor-pointer shadow-2xs"
+                  className="px-4 py-2 bg-[#009e91] text-white rounded-xl text-xs font-black cursor-pointer shadow-2xs"
                 >
                   Write Work Update Now →
                 </button>
               </div>
             ) : (
-              <div className="p-0 sm:p-5 bg-transparent sm:bg-slate-50/90 rounded-2xl border-0 sm:border-2 sm:border-emerald-500/30 space-y-4 shadow-none sm:shadow-2xs">
+              <div className="p-0 sm:p-5 bg-transparent sm:bg-slate-50/90 rounded-2xl border-0 sm:border-2 sm:border-teal-500/30 space-y-4 shadow-none sm:shadow-2xs">
                 {/* SINGLE CARD CONTAINER GROUPING ALL PROJECTS FOR THE DATE */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {myWorkUpdatesForDate.map((item) => {
@@ -758,16 +758,16 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                     return (
                       <div
                         key={projInfo._id}
-                        className="p-3.5 bg-white rounded-xl border border-slate-200/90 space-y-3 shadow-2xs hover:border-emerald-500/60 transition-all cursor-pointer flex flex-col justify-between"
+                        className="p-3.5 bg-white rounded-xl border border-slate-200/90 space-y-3 shadow-2xs hover:border-teal-500/60 transition-all cursor-pointer flex flex-col justify-between"
                         onClick={() => handleOpenWriteModal(projInfo._id)}
                       >
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-8 h-8 rounded-xl bg-[#0d6e49] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
+                              <div className="w-8 h-8 rounded-xl bg-[#009e91] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
                                 {projInfo.name.charAt(0).toUpperCase()}
                               </div>
-                              <h4 className="text-xs font-black text-[#09233d] truncate">
+                              <h4 className="text-xs font-black text-[#071c46] truncate">
                                 {projInfo.name}
                               </h4>
                             </div>
@@ -776,7 +776,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                               <span className={`px-2.5 py-0.5 text-[10px] font-black rounded-md ${isDraft
                                 ? 'bg-amber-100 text-amber-900 border border-amber-300'
                                 : myBlock.submissionStatus === 'Verified'
-                                  ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                                  ? 'bg-teal-100 text-teal-900 border border-teal-300'
                                   : 'bg-sky-100 text-sky-900 border border-sky-300'
                                 }`}>
                                 {isDraft ? (
@@ -831,7 +831,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   <button
                     type="button"
                     onClick={() => handleOpenWriteModal()}
-                    className="text-[#0d6e49] font-black hover:underline cursor-pointer flex items-center gap-1"
+                    className="text-[#009e91] font-black hover:underline cursor-pointer flex items-center gap-1"
                   >
                     Edit in Popup →
                   </button>
@@ -846,7 +846,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
       {activeTab === 'team-submissions' && !isEmployeeRole && (
         <div className="space-y-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
-            <h3 className="text-sm font-black text-[#09233d]">
+            <h3 className="text-sm font-black text-[#071c46]">
               Team Submissions Review ({formattedDateStr})
             </h3>
 
@@ -871,7 +871,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                       key={projInfo._id}
                       className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between"
                     >
-                      <div className="p-3 bg-[#0d6e49] text-white flex items-center justify-between">
+                      <div className="p-3 bg-[#009e91] text-white flex items-center justify-between">
                         <span className="text-xs font-black truncate">{projInfo.name}</span>
                         <span className="px-2 py-0.5 bg-white/20 text-white font-mono text-[10px] rounded-md font-bold">
                           {projInfo.projectId || 'PRJ'}
@@ -889,7 +889,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                               key={empBlock.updateRecordId + (empBlock.employee?._id || '')}
                               className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2"
                             >
-                              <div className="flex items-center justify-between text-xs font-black text-[#09233d]">
+                              <div className="flex items-center justify-between text-xs font-black text-[#071c46]">
                                 <span>{empBlock.employee?.name || 'Staff'}</span>
                                 <span className="text-[10px] text-slate-500">{empBlock.submissionStatus}</span>
                               </div>
@@ -929,13 +929,13 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
             <div className="flex items-center justify-between p-4 sm:p-5 pb-3 border-b border-slate-100 shrink-0">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 {/* Write Icon hidden on mobile view */}
-                <div className="hidden sm:flex w-10 h-10 rounded-2xl bg-emerald-50 text-[#0d6e49] items-center justify-center shrink-0 border border-emerald-200">
-                  <svg className="w-5 h-5 text-[#0d6e49]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="hidden sm:flex w-10 h-10 rounded-2xl bg-teal-50 text-[#009e91] items-center justify-center shrink-0 border border-teal-200">
+                  <svg className="w-5 h-5 text-[#009e91]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base sm:text-lg font-black text-[#09233d] truncate">
+                  <h3 className="text-base sm:text-lg font-black text-[#071c46] truncate">
                     Write Work Update
                   </h3>
                   <p className="hidden sm:block text-[11px] text-slate-500 font-medium truncate">
@@ -957,22 +957,22 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
             <div className="p-4 sm:p-6 overflow-y-auto space-y-4 sm:space-y-5 flex-1">
               {/* MODAL SUCCESS NOTIFICATION */}
               {modalSuccessMsg && (
-                <div className="p-3 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-xl flex items-center justify-between text-xs font-bold animate-in fade-in duration-150">
+                <div className="p-3 bg-teal-50 border border-teal-300 text-teal-900 rounded-xl flex items-center justify-between text-xs font-bold animate-in fade-in duration-150">
                   <span>✓ {modalSuccessMsg}</span>
-                  <button onClick={() => setModalSuccessMsg('')} className="text-emerald-700 font-black ml-2">✕</button>
+                  <button onClick={() => setModalSuccessMsg('')} className="text-teal-700 font-black ml-2">✕</button>
                 </div>
               )}
 
               {/* STEP 1: DATE SELECTION INSIDE POPUP IN DD/MM/YYYY FORMAT */}
               <div className="p-3 sm:p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-[11px] sm:text-xs font-black text-[#09233d] uppercase tracking-wider truncate">
+                  <label className="text-[11px] sm:text-xs font-black text-[#071c46] uppercase tracking-wider truncate">
                     Update Date (DD/MM/YYYY)
                   </label>
                   <button
                     type="button"
                     onClick={() => setUseDateRange(!useDateRange)}
-                    className="text-[10px] sm:text-[11px] font-extrabold text-[#0d6e49] hover:underline cursor-pointer shrink-0"
+                    className="text-[10px] sm:text-[11px] font-extrabold text-[#009e91] hover:underline cursor-pointer shrink-0"
                   >
                     {useDateRange ? 'Single Date' : 'Date Range'}
                   </button>
@@ -986,7 +986,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                         const inp = e.currentTarget.querySelector('input[type="date"]');
                         if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                       }}
-                      className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-black text-[#09233d] cursor-pointer"
+                      className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-black text-[#071c46] cursor-pointer"
                     >
                       <span>{formatDateDDMMYYYY(startDate)}</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1006,7 +1006,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                         const inp = e.currentTarget.querySelector('input[type="date"]');
                         if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                       }}
-                      className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-black text-[#09233d] cursor-pointer"
+                      className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-black text-[#071c46] cursor-pointer"
                     >
                       <span>{formatDateDDMMYYYY(endDate)}</span>
                       <svg className="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1035,9 +1035,9 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                         const inp = e.currentTarget.querySelector('input[type="date"]');
                         if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                       }}
-                      className="relative flex-1 flex items-center justify-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-black text-[#09233d] cursor-pointer"
+                      className="relative flex-1 flex items-center justify-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-black text-[#071c46] cursor-pointer"
                     >
-                      <span className="font-black text-[#09233d]">{formatDateDDMMYYYY(selectedDate)}</span>
+                      <span className="font-black text-[#071c46]">{formatDateDDMMYYYY(selectedDate)}</span>
                       <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
@@ -1075,7 +1075,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                           key={item.project._id}
                           className={`flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-black transition-all border ${
                             isSelected
-                              ? 'bg-[#0d6e49] text-white border-[#0d6e49] shadow-xs'
+                              ? 'bg-[#009e91] text-white border-[#009e91] shadow-xs'
                               : 'bg-white text-slate-700 border-slate-200'
                           }`}
                         >
@@ -1090,7 +1090,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                                 ? 'bg-white/20 text-white'
                                 : isDraft
                                   ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                                  : 'bg-emerald-100 text-emerald-900 border border-emerald-200'
+                                  : 'bg-teal-100 text-teal-900 border border-teal-200'
                             }`}>
                               {isDraft ? 'Draft' : item.myBlock.submissionStatus}
                             </span>
@@ -1115,7 +1115,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                     <button
                       type="button"
                       onClick={() => setSelectedProjectId('')}
-                      className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#0d6e49] border border-emerald-300 rounded-xl text-xs font-black cursor-pointer transition-colors whitespace-nowrap"
+                      className="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-[#009e91] border border-teal-300 rounded-xl text-xs font-black cursor-pointer transition-colors whitespace-nowrap"
                     >
                       + Add Another Project
                     </button>
@@ -1125,13 +1125,13 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
 
             {/* STEP 2: PROJECT SELECTION DROPDOWN INSIDE POPUP */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-black text-[#09233d] uppercase tracking-wider">
+              <label className="block text-xs font-black text-[#071c46] uppercase tracking-wider">
                 Select Project From Dropdown
               </label>
               <select
                 value={selectedProjectId}
                 onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="w-full px-3.5 py-2.5 sm:px-4 sm:py-3 bg-slate-50 hover:bg-slate-100/80 border-2 border-slate-200 rounded-2xl text-xs sm:text-sm font-extrabold text-[#09233d] focus:outline-none focus:ring-2 focus:ring-[#0d6e49] cursor-pointer transition-all truncate"
+                className="w-full px-3.5 py-2.5 sm:px-4 sm:py-3 bg-slate-50 hover:bg-slate-100/80 border-2 border-slate-200 rounded-2xl text-xs sm:text-sm font-extrabold text-[#071c46] focus:outline-none focus:ring-2 focus:ring-[#009e91] cursor-pointer transition-all truncate"
               >
                 <option value="">-- Click to Select a Project --</option>
                 {availableProjects.map((proj) => (
@@ -1146,7 +1146,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
             {selectedProjectId ? (
               <div className="space-y-3.5 sm:space-y-4 pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-black text-[#09233d] uppercase tracking-wider truncate">
+                  <span className="text-xs font-black text-[#071c46] uppercase tracking-wider truncate">
                     Work Update Points ({currentSelectedProject?.name})
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
@@ -1166,7 +1166,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                     <button
                       type="button"
                       onClick={handleAddInputPoint}
-                      className="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#0d6e49] border border-emerald-200 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                      className="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-teal-50 hover:bg-teal-100 text-[#009e91] border border-teal-200 rounded-xl text-xs font-black flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                     >
                       + Add Point
                     </button>
@@ -1181,7 +1181,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                       className="p-3 bg-slate-50 hover:bg-slate-100/60 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
                     >
                       <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <span className="w-6 h-6 rounded-xl bg-[#0d6e49] text-white font-black text-xs flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded-xl bg-[#009e91] text-white font-black text-xs flex items-center justify-center shrink-0">
                           {pIdx + 1}
                         </span>
                         <input
@@ -1189,7 +1189,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                           placeholder="Enter point-wise work description..."
                           value={pt.point}
                           onChange={(e) => handleUpdateInputPoint(pIdx, 'point', e.target.value)}
-                          className="flex-1 w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-[#09233d] focus:outline-none focus:ring-1 focus:ring-[#0d6e49]"
+                          className="flex-1 w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-[#071c46] focus:outline-none focus:ring-1 focus:ring-[#009e91]"
                         />
                       </div>
 
@@ -1199,7 +1199,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                           <select
                             value={pt.status}
                             onChange={(e) => handleUpdateInputPoint(pIdx, 'status', e.target.value)}
-                            className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] sm:text-xs font-black text-[#09233d] focus:outline-none focus:ring-2 focus:ring-[#0d6e49] cursor-pointer shadow-2xs min-w-[110px]"
+                            className="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] sm:text-xs font-black text-[#071c46] focus:outline-none focus:ring-2 focus:ring-[#009e91] cursor-pointer shadow-2xs min-w-[110px]"
                           >
                             <option value="Completed">Completed</option>
                             <option value="In Progress">In Progress</option>
@@ -1232,7 +1232,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                     placeholder="Notes, PR links, or comments..."
                     value={employeeSummary}
                     onChange={(e) => setEmployeeSummary(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#09233d] focus:outline-none focus:ring-1 focus:ring-[#0d6e49]"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#071c46] focus:outline-none focus:ring-1 focus:ring-[#009e91]"
                   />
                 </div>
 
@@ -1254,7 +1254,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                     type="button"
                     onClick={handleSaveAndSubmit}
                     disabled={submittingDaily}
-                    className="flex-1 sm:flex-initial px-3 sm:px-5 py-2.5 bg-[#0d6e49] hover:bg-[#128a5c] text-white rounded-xl text-xs font-black shadow-xs cursor-pointer disabled:opacity-50 text-center truncate"
+                    className="flex-1 sm:flex-initial px-3 sm:px-5 py-2.5 bg-[#009e91] hover:bg-[#007f75] text-white rounded-xl text-xs font-black shadow-xs cursor-pointer disabled:opacity-50 text-center truncate"
                   >
                     <span className="sm:hidden">{submittingDaily ? 'Submitting...' : 'Save&Submit'}</span>
                     <span className="hidden sm:inline">{submittingDaily ? 'Submitting...' : 'Save & Submit All Updates'}</span>
@@ -1276,7 +1276,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="text-base font-black text-[#09233d]">Verify Work Update</h3>
+              <h3 className="text-base font-black text-[#071c46]">Verify Work Update</h3>
               <button
                 type="button"
                 onClick={() => setIsVerifyModalOpen(false)}
@@ -1295,7 +1295,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   type="button"
                   onClick={() => setVerifyStatus('Verified')}
                   className={`p-2.5 rounded-xl border text-xs font-black cursor-pointer ${
-                    verifyStatus === 'Verified' ? 'bg-[#0d6e49] text-white border-[#0d6e49]' : 'bg-slate-50 text-slate-700'
+                    verifyStatus === 'Verified' ? 'bg-[#009e91] text-white border-[#009e91]' : 'bg-slate-50 text-slate-700'
                   }`}
                 >
                   Verified
@@ -1329,7 +1329,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   placeholder="Enter verification comments or feedback..."
                   value={verifyRemarks}
                   onChange={(e) => setVerifyRemarks(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#09233d] focus:outline-none focus:ring-1 focus:ring-[#0d6e49]"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#071c46] focus:outline-none focus:ring-1 focus:ring-[#009e91]"
                 />
               </div>
 
@@ -1345,7 +1345,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   type="button"
                   onClick={handleConfirmVerification}
                   disabled={verifying}
-                  className="px-5 py-2 bg-[#0d6e49] text-white rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#009e91] text-white rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
                 >
                   {verifying ? 'Saving...' : 'Confirm Verification'}
                 </button>

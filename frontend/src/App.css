@@ -323,11 +323,17 @@ body.login-page-open::-webkit-scrollbar,
   height: 26px;
   margin: -13px;
   border-radius: 2px;
-  background: #0b3d2e;
-  box-shadow: 0 0 12px rgba(11, 61, 46, 0.35);
+  background: #071c46;
+  box-shadow: 0 0 12px rgba(7, 28, 70, 0.35);
   will-change: transform, opacity;
   animation: loader-block-assemble 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   animation-delay: var(--block-delay);
+}
+
+.loader-block--2,
+.loader-block--3 {
+  background: #00c5b5;
+  box-shadow: 0 0 14px rgba(0, 197, 181, 0.4);
 }
 
 .loader-block--1 { --target-x: -14px; --target-y: -14px; --start-x: -150px; --start-y: -60px; --block-delay: 0s; }
@@ -475,7 +481,7 @@ header.landing-header-sticky {
   position: relative;
   height: 150px;
   overflow: hidden;
-  background: #e5f5ec;
+  background: #e6faf8;
 }
 
 .landing-wave {
@@ -488,14 +494,14 @@ header.landing-header-sticky {
 .landing-wave-light {
   bottom: 54px;
   height: 105px;
-  background: #d4efdf;
+  background: #ccfbf1;
   transform: rotate(-3deg);
 }
 
 .landing-wave-dark {
   bottom: -42px;
   height: 105px;
-  background: #174f39;
+  background: #071c46;
   transform: rotate(-2deg);
 }
 
@@ -515,8 +521,8 @@ header.landing-header-sticky {
   bottom: -18%;
   height: 58%;
   opacity: 0.34;
-  background-image: linear-gradient(rgba(32, 184, 117, 0.17) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(32, 184, 117, 0.17) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(0, 197, 181, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 197, 181, 0.18) 1px, transparent 1px);
   background-size: 58px 58px;
   transform: rotateX(64deg) translateZ(-80px);
   transform-origin: bottom center;
@@ -528,7 +534,7 @@ header.landing-header-sticky {
   position: absolute;
   width: 430px;
   height: 430px;
-  border: 1px solid rgba(32, 184, 117, 0.16);
+  border: 1px solid rgba(0, 197, 181, 0.18);
   border-radius: 50%;
   transform-style: preserve-3d;
   animation: login-ring-orbit 16s linear infinite;
@@ -539,13 +545,13 @@ header.landing-header-sticky {
   content: '';
   position: absolute;
   inset: 12%;
-  border: 1px solid rgba(9, 35, 61, 0.08);
+  border: 1px solid rgba(7, 28, 70, 0.09);
   border-radius: inherit;
 }
 
 .login-background__ring::after {
   inset: 25%;
-  border-color: rgba(32, 184, 117, 0.13);
+  border-color: rgba(0, 197, 181, 0.15);
 }
 
 .login-background__ring--one {
@@ -573,8 +579,8 @@ header.landing-header-sticky {
 .login-background__cube span {
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(32, 184, 117, 0.3);
-  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(0, 197, 181, 0.32);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .login-background__cube span:nth-child(1) { transform: translateZ(27px); }
@@ -592,8 +598,8 @@ header.landing-header-sticky {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #20b875;
-  box-shadow: 0 0 0 6px rgba(32, 184, 117, 0.1), 0 0 22px rgba(32, 184, 117, 0.45);
+  background: #00c5b5;
+  box-shadow: 0 0 0 6px rgba(0, 197, 181, 0.12), 0 0 22px rgba(0, 197, 181, 0.5);
   animation: login-spark-drift 5s ease-in-out infinite;
 }
 
@@ -643,7 +649,7 @@ header.landing-header-sticky {
 
 .login-card:hover {
   transform: rotateX(0deg) rotateY(0deg) translateZ(52px) translateY(-4px);
-  box-shadow: 0 28px 70px rgba(15, 48, 34, 0.15);
+  box-shadow: 0 28px 70px rgba(7, 28, 70, 0.14);
 }
 
 .login-prop {
@@ -659,8 +665,8 @@ header.landing-header-sticky {
   width: 116px;
   height: 116px;
   border-radius: 25px;
-  background: linear-gradient(145deg, #d8f9e6, #7adcad);
-  box-shadow: 16px 18px 0 rgba(216, 245, 229, 0.85), 0 24px 35px rgba(28, 104, 75, 0.18);
+  background: linear-gradient(145deg, #ccfbf1, #19d6c6);
+  box-shadow: 16px 18px 0 rgba(204, 251, 241, 0.85), 0 24px 35px rgba(7, 28, 70, 0.16);
   transform: rotateX(3deg) rotateY(-20deg) rotateZ(8deg) translateZ(50px);
   animation: login-lock-float 6s ease-in-out infinite;
 }
@@ -674,7 +680,7 @@ header.landing-header-sticky {
   height: 22px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 8px 0 rgba(216, 245, 229, 0.75), 0 18px 20px rgba(28, 104, 75, 0.12);
+  box-shadow: 0 8px 0 rgba(204, 251, 241, 0.75), 0 18px 20px rgba(7, 28, 70, 0.12);
   transform: rotateX(65deg);
 }
 
@@ -687,7 +693,7 @@ header.landing-header-sticky {
   border: 10px solid white;
   border-bottom: 0;
   border-radius: 24px 24px 0 0;
-  filter: drop-shadow(0 4px 4px rgba(9, 35, 61, 0.08));
+  filter: drop-shadow(0 4px 4px rgba(7, 28, 70, 0.08));
 }
 
 .login-prop__lock-body {
@@ -698,7 +704,7 @@ header.landing-header-sticky {
   height: 58px;
   border-radius: 10px;
   background: #fff;
-  box-shadow: 0 9px 12px rgba(9, 35, 61, 0.12);
+  box-shadow: 0 9px 12px rgba(7, 28, 70, 0.12);
 }
 
 .login-prop__lock-body i {
@@ -708,7 +714,7 @@ header.landing-header-sticky {
   width: 8px;
   height: 18px;
   border-radius: 99px;
-  background: #20b875;
+  background: #00c5b5;
 }
 
 .login-prop__lock-body i::after {
@@ -718,7 +724,7 @@ header.landing-header-sticky {
   top: 12px;
   width: 2px;
   height: 8px;
-  background: #20b875;
+  background: #00c5b5;
 }
 
 .login-prop--user {
@@ -726,10 +732,10 @@ header.landing-header-sticky {
   left: -28%;
   width: 62px;
   height: 62px;
-  border: 1px solid rgba(32, 184, 117, 0.14);
+  border: 1px solid rgba(0, 197, 181, 0.18);
   border-radius: 15px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: 8px 12px 0 rgba(216, 245, 229, 0.72), 0 16px 24px rgba(28, 104, 75, 0.12);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 8px 12px 0 rgba(204, 251, 241, 0.72), 0 16px 24px rgba(7, 28, 70, 0.1);
   transform: rotateX(8deg) rotateY(18deg) rotateZ(-12deg);
   animation: login-user-float 5.5s ease-in-out infinite;
 }
@@ -741,7 +747,7 @@ header.landing-header-sticky {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #20b875;
+  background: #00c5b5;
 }
 
 .login-prop__user-body {
@@ -751,7 +757,7 @@ header.landing-header-sticky {
   width: 34px;
   height: 22px;
   border-radius: 19px 19px 8px 8px;
-  background: #20b875;
+  background: #00c5b5;
 }
 
 .login-prop--form {
@@ -760,10 +766,10 @@ header.landing-header-sticky {
   width: 138px;
   height: 164px;
   padding: 19px 15px;
-  border: 1px solid rgba(32, 184, 117, 0.18);
+  border: 1px solid rgba(0, 197, 181, 0.2);
   border-radius: 17px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 10px 15px 0 rgba(216, 245, 229, 0.75), 0 20px 32px rgba(28, 104, 75, 0.1);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 10px 15px 0 rgba(204, 251, 241, 0.75), 0 20px 32px rgba(7, 28, 70, 0.1);
   transform: rotateX(8deg) rotateY(18deg) rotateZ(-15deg);
   animation: login-form-float 7s ease-in-out -2s infinite;
 }
@@ -775,12 +781,12 @@ header.landing-header-sticky {
   height: 13px;
   margin-bottom: 12px;
   border-radius: 6px;
-  background: #e9f7ef;
+  background: #e6faf8;
 }
 
-.login-prop__form-bar { height: 5px; width: 100%; margin-bottom: 17px; background: #20b875; }
+.login-prop__form-bar { height: 5px; width: 100%; margin-bottom: 17px; background: #00c5b5; }
 .login-prop__form-line--short { width: 75%; }
-.login-prop__form-button { height: 38px; margin-top: 22px; background: #09233d; }
+.login-prop__form-button { height: 38px; margin-top: 22px; background: #071c46; }
 
 @keyframes login-lock-float {
   0%, 100% { transform: rotateX(3deg) rotateY(-20deg) rotateZ(8deg) translate3d(0, 0, 50px); }

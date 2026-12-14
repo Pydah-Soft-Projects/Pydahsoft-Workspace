@@ -26,7 +26,7 @@ import DirectCallModal from './components/Chat/DirectCallModal';
 
 const PageLoader = () => (
   <div className="flex items-center justify-center p-12 w-full min-h-[300px]">
-    <div className="w-8 h-8 border-3 border-[#20b875] border-t-transparent rounded-full animate-spin" />
+    <div className="w-8 h-8 border-3 border-[#00c5b5] border-t-transparent rounded-full animate-spin" />
   </div>
 );
 
@@ -58,15 +58,15 @@ function HeaderEmployeeSelector({ employeeList, viewAsEmployeeId, setViewAsEmplo
       <button
         type="button"
         onClick={() => setDropdownOpen(!dropdownOpen)}
-        className="dashboard-filter-button flex items-center gap-2.5 px-3.5 py-1.5 bg-white border border-emerald-300 hover:border-[#20b875] rounded-xl text-xs font-bold text-[#09233d] shadow-2xs hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#20b875]/30 cursor-pointer transition-all min-w-[240px] justify-between group"
+        className="dashboard-filter-button flex items-center gap-2.5 px-3.5 py-1.5 bg-white border border-teal-300 hover:border-[#00c5b5] rounded-xl text-xs font-bold text-[#071c46] shadow-2xs hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#00c5b5]/30 cursor-pointer transition-all min-w-[240px] justify-between group"
       >
         <div className="flex items-center gap-2 truncate">
           {selectedEmp ? (
-            <svg className="w-3.5 h-3.5 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           ) : (
-            <svg className="w-3.5 h-3.5 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           )}
@@ -77,7 +77,7 @@ function HeaderEmployeeSelector({ employeeList, viewAsEmployeeId, setViewAsEmplo
           </span>
         </div>
         <svg
-          className={`w-3.5 h-3.5 text-[#20b875] shrink-0 transition-transform duration-200 group-hover:scale-110 ${dropdownOpen ? 'transform rotate-180' : ''
+          className={`w-3.5 h-3.5 text-[#00c5b5] shrink-0 transition-transform duration-200 group-hover:scale-110 ${dropdownOpen ? 'transform rotate-180' : ''
             }`}
           fill="none"
           stroke="currentColor"
@@ -88,9 +88,9 @@ function HeaderEmployeeSelector({ employeeList, viewAsEmployeeId, setViewAsEmplo
       </button>
 
       {dropdownOpen && (
-        <div className="dashboard-filter-menu absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-emerald-200 shadow-2xl z-50 overflow-hidden py-2 animate-in fade-in zoom-in-95 duration-150">
+        <div className="dashboard-filter-menu absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-teal-200 shadow-2xl z-50 overflow-hidden py-2 animate-in fade-in zoom-in-95 duration-150">
           <div className="px-3.5 pb-2 border-b border-gray-100 flex items-center justify-between">
-            <span className="text-[11px] font-black text-[#09233d] uppercase tracking-wider">
+            <span className="text-[11px] font-black text-[#071c46] uppercase tracking-wider">
               Select Staff Member
             </span>
             <span className="text-[10px] text-gray-400 font-medium">{employeeList.length} Members</span>
@@ -103,7 +103,7 @@ function HeaderEmployeeSelector({ employeeList, viewAsEmployeeId, setViewAsEmplo
                 placeholder="Search employee..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 py-1.5 bg-slate-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-[#20b875]"
+                className="w-full px-3 py-1.5 bg-slate-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-[#00c5b5]"
               />
             </div>
           )}
@@ -116,18 +116,18 @@ function HeaderEmployeeSelector({ employeeList, viewAsEmployeeId, setViewAsEmplo
                 setDropdownOpen(false);
               }}
               className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-left transition-colors ${!viewAsEmployeeId
-                ? 'bg-emerald-50 text-[#20b875] border-l-4 border-[#20b875]'
-                : 'text-[#09233d] hover:bg-slate-50'
+                ? 'bg-teal-50 text-[#00c5b5] border-l-4 border-[#00c5b5]'
+                : 'text-[#071c46] hover:bg-slate-50'
                 }`}
             >
               <div className="flex items-center gap-2 truncate">
-                <svg className="w-4 h-4 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                 </svg>
                 <span className="truncate">Company Overview (Super Admin)</span>
               </div>
               {!viewAsEmployeeId && (
-                <svg className="w-4 h-4 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                 </svg>
               )}
@@ -144,23 +144,23 @@ function HeaderEmployeeSelector({ employeeList, viewAsEmployeeId, setViewAsEmplo
                     setDropdownOpen(false);
                   }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-left transition-colors ${isSelected
-                    ? 'bg-emerald-50 text-[#20b875] border-l-4 border-[#20b875]'
-                    : 'text-[#09233d] hover:bg-slate-50'
+                    ? 'bg-teal-50 text-[#00c5b5] border-l-4 border-[#00c5b5]'
+                    : 'text-[#071c46] hover:bg-slate-50'
                     }`}
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <div className="w-6 h-6 rounded-full bg-emerald-100 text-[#20b875] flex items-center justify-center font-bold text-[10px] shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-teal-100 text-[#00c5b5] flex items-center justify-center font-bold text-[10px] shrink-0">
                       {emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}
                     </div>
                     <div className="truncate">
-                      <span className="block text-xs font-bold text-[#09233d] truncate">{emp.name}</span>
+                      <span className="block text-xs font-bold text-[#071c46] truncate">{emp.name}</span>
                       <span className="block text-[10px] text-gray-400 font-medium truncate">
                         @{emp.username || emp.employeeId || 'staff'}
                       </span>
                     </div>
                   </div>
                   {isSelected && (
-                    <svg className="w-4 h-4 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                     </svg>
                   )}
@@ -347,7 +347,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                 <button
                   type="button"
                   onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-                  className="md:hidden p-2 text-gray-600 hover:text-[#09233d] hover:bg-gray-100 rounded-xl transition-all border border-gray-200 shrink-0"
+                  className="md:hidden p-2 text-gray-600 hover:text-[#071c46] hover:bg-gray-100 rounded-xl transition-all border border-gray-200 shrink-0"
                   title="Toggle sidebar menu"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -357,8 +357,8 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
 
                 {activeTab === 'overview' ? (
                   <div className="min-w-0 flex-1">
-                    <h1 className="dashboard-header__heading text-base md:text-xl font-black text-[#09233d] tracking-tight truncate">
-                      Welcome back, <span className="text-[#10b981]">{user.name}!</span>
+                    <h1 className="dashboard-header__heading text-base md:text-xl font-black text-[#071c46] tracking-tight truncate">
+                      Welcome back, <span className="text-[#00c5b5]">{user.name}!</span>
                     </h1>
                     <p className="text-[11px] md:text-xs text-gray-500 font-medium mt-0.5 truncate hidden sm:block">
                       {viewAsEmployeeId
@@ -368,7 +368,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-2 min-w-0 flex-1">
-                    <h1 className="dashboard-header__heading text-xs sm:text-sm md:text-lg font-black text-[#09233d] truncate">
+                    <h1 className="dashboard-header__heading text-xs sm:text-sm md:text-lg font-black text-[#071c46] truncate">
                       {getTabTitle(activeTab)}
                     </h1>
 
@@ -377,7 +377,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('open-add-employee-modal'))}
-                        className="md:hidden w-7 h-7 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
+                        className="md:hidden w-7 h-7 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
                         title="Add New Employee"
                       >
                         +
@@ -387,7 +387,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('open-create-project-modal'))}
-                        className="md:hidden w-7 h-7 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
+                        className="md:hidden w-7 h-7 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
                         title="Create New Project"
                       >
                         +
@@ -397,7 +397,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('open-create-team-modal'))}
-                        className="md:hidden w-7 h-7 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
+                        className="md:hidden w-7 h-7 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
                         title="Create New Team"
                       >
                         +
@@ -407,7 +407,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('open-create-task-modal'))}
-                        className="md:hidden w-7 h-7 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
+                        className="md:hidden w-7 h-7 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
                         title="Create & Assign Task"
                       >
                         +
@@ -417,7 +417,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('open-create-daily-plan-modal'))}
-                        className="md:hidden w-7 h-7 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
+                        className="md:hidden w-7 h-7 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
                         title="Create Daily Work Plan"
                       >
                         +
@@ -427,7 +427,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                       <button
                         type="button"
                         onClick={() => window.dispatchEvent(new CustomEvent('open-create-user-modal'))}
-                        className="md:hidden w-7 h-7 bg-[#20b875] hover:bg-[#169e63] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
+                        className="md:hidden w-7 h-7 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-lg font-black text-sm flex items-center justify-center shadow-xs active:scale-95 shrink-0 ml-auto"
                         title="Create User Account"
                       >
                         +
@@ -445,7 +445,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     type="button"
                     onClick={() => window.dispatchEvent(new CustomEvent('start-instant-meeting'))}
-                    className="flex-1 sm:flex-initial justify-center bg-[#20b875] hover:bg-[#189b62] text-white font-extrabold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
+                    className="flex-1 sm:flex-initial justify-center bg-[#00c5b5] hover:bg-[#009e91] text-white font-extrabold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer shrink-0"
                   >
                     <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -455,9 +455,9 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     type="button"
                     onClick={() => window.dispatchEvent(new CustomEvent('open-schedule-meeting-modal'))}
-                    className="flex-1 sm:flex-initial justify-center bg-[#09233d] hover:bg-[#0f3459] text-white font-bold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs border border-slate-700/50 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shrink-0"
+                    className="flex-1 sm:flex-initial justify-center bg-[#071c46] hover:bg-[#0b2452] text-white font-bold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-xs border border-slate-700/50 flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer shrink-0"
                   >
-                    <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                     <span className="truncate">Schedule Meeting</span>
@@ -476,11 +476,11 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     onClick={() => setSubTab('projects')}
                     className={`flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${subTab === 'projects'
-                      ? 'bg-white text-[#09233d] shadow-xs border border-slate-200/60'
-                      : 'text-slate-600 hover:text-[#09233d] hover:bg-white/50 font-semibold'
+                      ? 'bg-white text-[#071c46] shadow-xs border border-slate-200/60'
+                      : 'text-slate-600 hover:text-[#071c46] hover:bg-white/50 font-semibold'
                       }`}
                   >
-                    <svg className="w-3.5 h-3.5 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
                     </svg>
                     <span className="truncate">Projects Lifecycle</span>
@@ -488,8 +488,8 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     onClick={() => setSubTab('modules')}
                     className={`flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${subTab === 'modules'
-                      ? 'bg-white text-[#09233d] shadow-xs border border-slate-200/60'
-                      : 'text-slate-600 hover:text-[#09233d] hover:bg-white/50 font-semibold'
+                      ? 'bg-white text-[#071c46] shadow-xs border border-slate-200/60'
+                      : 'text-slate-600 hover:text-[#071c46] hover:bg-white/50 font-semibold'
                       }`}
                   >
                     <svg className="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -505,8 +505,8 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     onClick={() => setSubTab('teams')}
                     className={`flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${subTab === 'teams'
-                      ? 'bg-white text-[#09233d] shadow-xs border border-slate-200/60'
-                      : 'text-slate-600 hover:text-[#09233d] hover:bg-white/50 font-semibold'
+                      ? 'bg-white text-[#071c46] shadow-xs border border-slate-200/60'
+                      : 'text-slate-600 hover:text-[#071c46] hover:bg-white/50 font-semibold'
                       }`}
                   >
                     <svg className="w-3.5 h-3.5 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -517,11 +517,11 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     onClick={() => setSubTab('tasks')}
                     className={`flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${subTab === 'tasks'
-                      ? 'bg-white text-[#09233d] shadow-xs border border-slate-200/60'
-                      : 'text-slate-600 hover:text-[#09233d] hover:bg-white/50 font-semibold'
+                      ? 'bg-white text-[#071c46] shadow-xs border border-slate-200/60'
+                      : 'text-slate-600 hover:text-[#071c46] hover:bg-white/50 font-semibold'
                       }`}
                   >
-                    <svg className="w-3.5 h-3.5 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                     </svg>
                     <span className="truncate">Tasks Management</span>
@@ -534,11 +534,11 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     onClick={() => setSubTab('analytics')}
                     className={`flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${subTab === 'analytics'
-                      ? 'bg-white text-[#09233d] shadow-xs border border-slate-200/60'
-                      : 'text-slate-600 hover:text-[#09233d] hover:bg-white/50 font-semibold'
+                      ? 'bg-white text-[#071c46] shadow-xs border border-slate-200/60'
+                      : 'text-slate-600 hover:text-[#071c46] hover:bg-white/50 font-semibold'
                       }`}
                   >
-                    <svg className="w-3.5 h-3.5 text-[#20b875] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5 text-[#00c5b5] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                     </svg>
                     <span className="truncate">Performance Analytics</span>
@@ -546,8 +546,8 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
                   <button
                     onClick={() => setSubTab('reports')}
                     className={`flex-1 sm:flex-initial justify-center px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${subTab === 'reports'
-                      ? 'bg-white text-[#09233d] shadow-xs border border-slate-200/60'
-                      : 'text-slate-600 hover:text-[#09233d] hover:bg-white/50 font-semibold'
+                      ? 'bg-white text-[#071c46] shadow-xs border border-slate-200/60'
+                      : 'text-slate-600 hover:text-[#071c46] hover:bg-white/50 font-semibold'
                       }`}
                   >
                     <svg className="w-3.5 h-3.5 text-indigo-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -693,20 +693,20 @@ function DirectMeetingHandler({ user, onLogout }) {
   // Joining in progress — show a beautiful loading screen
   if (joinState === 'idle' || joinState === 'joining') {
     return (
-      <div className="fixed inset-0 bg-[#09233d] flex flex-col items-center justify-center gap-5 z-[99999]">
-        <div className="w-14 h-14 rounded-2xl bg-[#20b875] flex items-center justify-center shadow-xl shadow-[#20b875]/30 animate-pulse">
+      <div className="fixed inset-0 bg-[#071c46] flex flex-col items-center justify-center gap-5 z-[99999]">
+        <div className="w-14 h-14 rounded-2xl bg-[#00c5b5] flex items-center justify-center shadow-xl shadow-[#00c5b5]/30 animate-pulse">
           <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
         </div>
         <div className="text-center">
           <p className="text-white font-black text-lg tracking-tight">Joining Meeting</p>
-          <p className="text-emerald-300/70 text-sm font-medium mt-1 font-mono">{meetingId}</p>
+          <p className="text-teal-300/70 text-sm font-medium mt-1 font-mono">{meetingId}</p>
         </div>
         <div className="flex gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-[#20b875] animate-bounce" style={{ animationDelay: '0ms' }} />
-          <span className="w-2 h-2 rounded-full bg-[#20b875] animate-bounce" style={{ animationDelay: '150ms' }} />
-          <span className="w-2 h-2 rounded-full bg-[#20b875] animate-bounce" style={{ animationDelay: '300ms' }} />
+          <span className="w-2 h-2 rounded-full bg-[#00c5b5] animate-bounce" style={{ animationDelay: '0ms' }} />
+          <span className="w-2 h-2 rounded-full bg-[#00c5b5] animate-bounce" style={{ animationDelay: '150ms' }} />
+          <span className="w-2 h-2 rounded-full bg-[#00c5b5] animate-bounce" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     );
@@ -715,7 +715,7 @@ function DirectMeetingHandler({ user, onLogout }) {
   // Join failed
   if (joinState === 'error') {
     return (
-      <div className="fixed inset-0 bg-[#09233d] flex flex-col items-center justify-center gap-5 z-[99999] px-6 text-center">
+      <div className="fixed inset-0 bg-[#071c46] flex flex-col items-center justify-center gap-5 z-[99999] px-6 text-center">
         <div className="w-14 h-14 rounded-2xl bg-rose-500 flex items-center justify-center shadow-xl">
           <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
@@ -727,7 +727,7 @@ function DirectMeetingHandler({ user, onLogout }) {
         </div>
         <a
           href="/#/dashboard"
-          className="mt-2 px-6 py-2.5 bg-[#20b875] hover:bg-[#189960] text-white font-bold text-sm rounded-xl transition-colors"
+          className="mt-2 px-6 py-2.5 bg-[#00c5b5] hover:bg-[#009e91] text-white font-bold text-sm rounded-xl transition-colors"
         >
           Go to Dashboard
         </a>
@@ -766,7 +766,7 @@ class ErrorBoundary extends React.Component {
               window.location.href = '/#/dashboard';
               window.location.reload();
             }}
-            className="px-5 py-2.5 bg-[#20b875] hover:bg-[#169a61] text-white font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer"
+            className="px-5 py-2.5 bg-[#00c5b5] hover:bg-[#009e91] text-white font-bold rounded-xl text-xs transition-all shadow-md cursor-pointer"
           >
             Reset to Dashboard Overview
           </button>
@@ -1050,20 +1050,20 @@ function App() {
 
       {/* Incoming Call Popup Overlay with Ringtone Sound & Online Indicator */}
       {incomingCall && (
-        <div className="fixed top-2.5 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-auto sm:right-6 sm:top-6 z-50 bg-[#0d131e]/95 backdrop-blur-2xl border-2 border-emerald-500/80 text-white p-2.5 sm:p-4 rounded-xl sm:rounded-2xl shadow-2xl flex items-center gap-2 sm:gap-4 max-w-[310px] sm:max-w-md w-[92%] sm:w-auto animate-in fade-in slide-in-from-top duration-300 overflow-hidden">
+        <div className="fixed top-2.5 left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-auto sm:right-6 sm:top-6 z-50 bg-[#0d131e]/95 backdrop-blur-2xl border-2 border-teal-500/80 text-white p-2.5 sm:p-4 rounded-xl sm:rounded-2xl shadow-2xl flex items-center gap-2 sm:gap-4 max-w-[310px] sm:max-w-md w-[92%] sm:w-auto animate-in fade-in slide-in-from-top duration-300 overflow-hidden">
           {/* Avatar with pulsing ring sound radar effect */}
           <div className="relative shrink-0">
-            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-slate-800 border border-emerald-400 flex items-center justify-center font-black text-sm sm:text-lg text-white shadow-lg overflow-hidden">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-slate-800 border border-teal-400 flex items-center justify-center font-black text-sm sm:text-lg text-white shadow-lg overflow-hidden">
               {incomingCall.callerName ? incomingCall.callerName.charAt(0).toUpperCase() : 'U'}
             </div>
             {/* Animated Ringing Radar Wave */}
-            <div className="absolute -inset-1 rounded-full border border-emerald-400 animate-ping opacity-75 pointer-events-none" />
+            <div className="absolute -inset-1 rounded-full border border-teal-400 animate-ping opacity-75 pointer-events-none" />
           </div>
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-1 mb-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="text-[8px] sm:text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse shrink-0" />
+              <span className="text-[8px] sm:text-[10px] font-extrabold text-teal-400 uppercase tracking-wider truncate">
                 Online • Incoming Call
               </span>
             </div>
@@ -1071,7 +1071,7 @@ function App() {
               {incomingCall.callerName || 'Colleague'}
             </h4>
             <p className="text-[10px] sm:text-xs text-gray-300 font-medium capitalize mt-0.5 flex items-center gap-1 truncate">
-              <svg className="w-3 h-3 text-emerald-400 animate-pulse shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-3 h-3 text-teal-400 animate-pulse shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
               </svg>
               <span className="truncate">
@@ -1086,7 +1086,7 @@ function App() {
             <button
               type="button"
               onClick={handleAcceptIncomingCall}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white flex items-center justify-center shadow-md transition-all cursor-pointer shrink-0"
+              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-teal-600 hover:bg-teal-500 active:scale-95 text-white flex items-center justify-center shadow-md transition-all cursor-pointer shrink-0"
               title="Accept Call"
             >
               <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" fill="currentColor" viewBox="0 0 24 24">
