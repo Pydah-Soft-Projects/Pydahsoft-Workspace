@@ -117,7 +117,7 @@ function getProjectModules(modules, projectId) {
 
 function ProjectCard({ project, moduleCount, canDelete, onOpen, onCopy, onDelete }) {
   return (
-    <Card className="group relative overflow-hidden border-0 gap-0 py-0 shadow-sm ring-1 ring-border/80 transition-all hover:-translate-y-0.5 hover:shadow-lg hover:ring-[#00c5b5]/40">
+    <Card className="group relative overflow-hidden border-0 gap-0 py-0 ring-1 ring-border/80 transition-all hover:-translate-y-0.5 hover:ring-[#00c5b5]/40">
       <div className="h-1 w-full bg-gradient-to-r from-[#00c5b5] via-[#19d6c6] to-[#071c46]" />
       <CardHeader className="border-b border-border/60 px-4 pt-3 pb-3">
         <div className="flex items-center gap-2">
@@ -252,9 +252,6 @@ function ProjectDetailSheet({ project, modules, canDelete, onClose, onDelete }) 
                 <SheetTitle className="mt-1 text-xl font-bold text-white">
                   {project.name}
                 </SheetTitle>
-                <SheetDescription className="text-xs leading-relaxed text-slate-300">
-                  {project.description || 'No description added for this project yet.'}
-                </SheetDescription>
               </SheetHeader>
             </div>
 
@@ -755,7 +752,7 @@ export default function ProjectManagement({ currentUser }) {
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Page hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071c46] via-[#0b2452] to-[#061638] px-5 py-5 text-white shadow-lg shadow-[#071c46]/20 sm:px-6 sm:py-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071c46] via-[#0b2452] to-[#061638] px-5 py-5 text-white sm:px-6 sm:py-6">
         <div className="pointer-events-none absolute -top-16 -right-10 size-52 rounded-full bg-[#00c5b5]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 size-44 rounded-full bg-[#19d6c6]/10 blur-3xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -785,7 +782,7 @@ export default function ProjectManagement({ currentUser }) {
           {canManage ? (
             <Button
               onClick={() => setShowModal(true)}
-              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 bg-[#00c5b5] font-bold text-[#061638] shadow-md shadow-[#00c5b5]/25 hover:bg-[#19d6c6] hover:text-[#061638] sm:w-auto"
+              className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#19d6c6] hover:text-[#061638] sm:w-auto"
             >
               <PlusIcon className="size-4" /> New project
             </Button>
@@ -826,7 +823,7 @@ export default function ProjectManagement({ currentUser }) {
       </div>
 
       {/* Toolbar */}
-      <Card className="border-0 py-0 shadow-sm ring-1 ring-border/80">
+      <Card className="border-0 py-0 ring-1 ring-border/80">
         <CardContent className="flex flex-col gap-2.5 px-3 py-3 xl:flex-row xl:items-center">
           <div className="relative min-w-0 flex-1">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -983,7 +980,7 @@ export default function ProjectManagement({ currentUser }) {
               ))}
             </div>
           ) : (
-            <Card className="border-0 py-0 shadow-sm ring-1 ring-border/80">
+            <Card className="border-0 py-0 ring-1 ring-border/80">
               <CardContent className="divide-y divide-border/70 p-0">
                 {filteredProjects.map((project) => {
                   const moduleCount = getProjectModules(modules, project._id).length

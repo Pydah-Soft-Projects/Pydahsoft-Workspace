@@ -529,13 +529,13 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Top KPI Metric Cards (Hero Card 1 top + 2x2 Grid below on Mobile, 5-Column Grid on Desktop) */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-1.5 sm:gap-4">
+    <div className="space-y-4 animate-fadeIn pb-4">
+      {/* KPI cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
         {/* Card 1: My Tasks (Full-width hero card on mobile) */}
         <div
           onClick={() => setActiveTab('time-tracker')}
-          className="col-span-2 sm:col-span-1 dashboard-section-hover bg-teal-50/40 hover:bg-teal-50/70 p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-teal-100/80 shadow-xs hover:shadow-sm transition-all cursor-pointer flex items-center justify-between group relative"
+          className="col-span-2 sm:col-span-1 dashboard-section-hover bg-teal-50/40 hover:bg-teal-50/70 p-2 sm:p-4 rounded-lg sm:rounded-2xl border border-teal-100/80 transition-all cursor-pointer flex items-center justify-between group relative"
         >
           <div className="min-w-0">
             <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none">My Tasks</span>
@@ -555,7 +555,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         {/* Card 2: Hours Logged */}
         <div
           onClick={() => setShowLogTimeModal(true)}
-          className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 shadow-xs hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between group relative"
+          className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 transition-all cursor-pointer flex flex-col justify-between group relative"
         >
           <div className="w-3.5 h-3.5 sm:w-6 sm:h-6 rounded bg-blue-50 text-blue-500 border border-blue-100 flex items-center justify-center absolute top-1.5 right-1.5 sm:top-3 sm:right-3 shrink-0">
             <Icon name="clock" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
@@ -581,7 +581,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         {/* Card 3: Projects */}
         <div
           onClick={() => setActiveTab('projects')}
-          className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 shadow-xs hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between group relative"
+          className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 transition-all cursor-pointer flex flex-col justify-between group relative"
         >
           <div className="w-3.5 h-3.5 sm:w-6 sm:h-6 rounded bg-blue-50 text-blue-500 border border-blue-100 flex items-center justify-center absolute top-1.5 right-1.5 sm:top-3 sm:right-3 shrink-0">
             <Icon name="folder" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
@@ -598,7 +598,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         {/* Card 4: Performance */}
         <div
           onClick={() => setActiveTab('analytics')}
-          className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 shadow-xs hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between group relative"
+          className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 transition-all cursor-pointer flex flex-col justify-between group relative"
         >
           <div className="w-3.5 h-3.5 sm:w-6 sm:h-6 rounded bg-amber-50 text-amber-500 border border-amber-100 flex items-center justify-center absolute top-1.5 right-1.5 sm:top-3 sm:right-3 shrink-0">
             <Icon name="trending-up" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
@@ -613,7 +613,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
 
         {/* Card 5: Status */}
-        <div className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 shadow-xs hover:shadow-sm transition-all cursor-pointer flex flex-col justify-between group relative">
+        <div className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 transition-all cursor-pointer flex flex-col justify-between group relative">
           <div className="w-3.5 h-3.5 sm:w-6 sm:h-6 rounded bg-teal-50 text-teal-500 border border-teal-100 flex items-center justify-center absolute top-1.5 right-1.5 sm:top-3 sm:right-3 shrink-0">
             <Icon name="bolt" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
           </div>
@@ -627,10 +627,10 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
       </div>
 
-      {/* 3. Middle Row: 3 Analytics Visual Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6">
+      {/* Charts row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Chart 1: Task Status Overview (Donut Chart) */}
-        <div className="dashboard-section-hover lg:col-span-4 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-4 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div className="flex items-center gap-2.5 mb-1.5 sm:mb-3">
             <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
               <Icon name="clock" className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -666,7 +666,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
 
         {/* Chart 2: Task Completion Trend (Grouped Bar Graph) */}
-        <div className="dashboard-section-hover lg:col-span-5 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-5 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-1.5 sm:mb-3">
             <div className="flex items-center gap-2.5">
               <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
@@ -699,7 +699,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
 
         {/* Chart 3: Project-wise Task Count (Pie Chart) */}
-        <div className="dashboard-section-hover lg:col-span-3 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-3 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div className="flex items-center gap-2.5 mb-1.5 sm:mb-3">
             <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
               <Icon name="folder" className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -734,10 +734,10 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
       </div>
 
-      {/* 4. Bottom Row: Recent Tasks, Upcoming Tasks, and Profile / Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-6">
+      {/* Bottom row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Left Column (5 Cols): My Recent Tasks */}
-        <div className="dashboard-section-hover lg:col-span-5 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm">
+        <div className="dashboard-section-hover lg:col-span-5 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100">
           <div className="flex items-center justify-between mb-2 sm:mb-4">
             <div className="flex items-center gap-2">
               <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
@@ -830,7 +830,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
 
         {/* Middle Column (4 Cols): Upcoming Tasks */}
-        <div className="dashboard-section-hover lg:col-span-4 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-4 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2 sm:mb-4">
               <div className="flex items-center gap-2">
@@ -908,7 +908,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         {/* Right Column (3 Cols): Mini Profile Card & Quick Actions */}
         <div className="lg:col-span-3 space-y-4">
           {/* Employee Mini Profile Card */}
-          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100 shadow-sm text-center flex flex-col items-center">
+          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100 text-center flex flex-col items-center">
             {/* Avatar Circle */}
             <div className="w-14 h-14 rounded-full bg-[#061638] text-white flex items-center justify-center text-xl font-black shadow-md border-2 border-teal-400 mb-2">
               {(profile.name || user?.name || 'V').charAt(0).toUpperCase()}
@@ -941,7 +941,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
           </div>
 
           {/* Quick Actions Card */}
-          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100">
             <h3 className="text-xs font-black text-[#071c46] uppercase tracking-wider mb-3 flex items-center gap-1.5">
               <Icon name="bolt" className="w-3.5 h-3.5 text-amber-500" /> Quick Actions
             </h3>

@@ -116,6 +116,16 @@ export default function EmployeeManagement({ currentUser }) {
     }
   };
 
+  const handleDeleteEmployee = async (emp) => {
+    if (!window.confirm(`Delete employee '${emp.name}'? This cannot be undone.`)) return;
+    try {
+      await fetchApi(`/employees/${emp._id}`, { method: 'DELETE' });
+      loadData();
+    } catch (err) {
+      alert(`Failed to delete employee: ${err.message}`);
+    }
+  };
+
   const viewPerformance = async (empId) => {
     try {
       const res = await fetchApi(`/employees/${empId}`);
@@ -166,7 +176,7 @@ export default function EmployeeManagement({ currentUser }) {
               const isInactive = emp.status === 'Inactive';
               const idBadgeStyle = getEmpIdBadgeColor(emp.employeeId, idx);
               return (
-                <div key={emp._id} className="bg-white rounded-xl border border-gray-100 p-2.5 shadow-sm space-y-2 text-xs">
+                <div key={emp._id} className="bg-white rounded-xl border border-gray-100 p-2.5 space-y-2 text-xs">
                   {/* Card Header: Employee ID + Status */}
                   <div className="flex items-center justify-between border-b border-gray-100 pb-1.5">
                     <span className={`font-extrabold text-[10px] px-2 py-0.5 rounded-md border ${idBadgeStyle}`}>
@@ -246,6 +256,15 @@ export default function EmployeeManagement({ currentUser }) {
                         </button>
                       )
                     )}
+                    {currentUser?.role === 'superadmin' && (
+                      <button
+                        onClick={() => handleDeleteEmployee(emp)}
+                        className="py-1 px-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg font-bold border border-red-200 flex items-center justify-center cursor-pointer transition-all active:scale-95"
+                        aria-label="Delete employee"
+                      >
+                        <Icon name="trash" className="w-3 h-3 shrink-0" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -253,7 +272,7 @@ export default function EmployeeManagement({ currentUser }) {
           </div>
 
           {/* DESKTOP TABLE VIEW (>= md) */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -336,6 +355,15 @@ export default function EmployeeManagement({ currentUser }) {
                                 Deactivate
                               </button>
                             )
+                          )}
+                          {currentUser?.role === 'superadmin' && (
+                            <button
+                              onClick={() => handleDeleteEmployee(emp)}
+                              className="px-2 py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-[11px] font-bold border border-red-200 inline-flex items-center"
+                              aria-label="Delete employee"
+                            >
+                              <Icon name="trash" className="w-3.5 h-3.5" />
+                            </button>
                           )}
                         </td>
                       </tr>

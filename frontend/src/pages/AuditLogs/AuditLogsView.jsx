@@ -92,19 +92,19 @@ export default function AuditLogsView() {
       {loading ? <LoadingSpinner message="Loading audit trail..." /> : (
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 pt-2">
-            <div className="bg-blue-50/70 p-2.5 sm:p-4 rounded-2xl border border-blue-100 shadow-2xs">
+            <div className="bg-blue-50/70 p-2.5 sm:p-4 rounded-2xl border border-blue-100">
               <span className="text-[10px] sm:text-[11px] font-bold text-blue-700 block uppercase tracking-wider">Total events</span>
               <p className="text-lg sm:text-2xl font-black text-[#071c46] mt-1 leading-none">{logs.length.toLocaleString()}</p>
             </div>
-            <div className="bg-teal-50/70 p-2.5 sm:p-4 rounded-2xl border border-teal-100 shadow-2xs">
+            <div className="bg-teal-50/70 p-2.5 sm:p-4 rounded-2xl border border-teal-100">
               <span className="text-[10px] sm:text-[11px] font-bold text-teal-700 block uppercase tracking-wider">Today</span>
               <p className="text-lg sm:text-2xl font-black text-teal-900 mt-1 leading-none">{todayCount}</p>
             </div>
-            <div className="bg-rose-50/70 p-2.5 sm:p-4 rounded-2xl border border-rose-100 shadow-2xs">
+            <div className="bg-rose-50/70 p-2.5 sm:p-4 rounded-2xl border border-rose-100">
               <span className="text-[10px] sm:text-[11px] font-bold text-rose-700 block uppercase tracking-wider">Deletions</span>
               <p className="text-lg sm:text-2xl font-black text-rose-600 mt-1 leading-none">{deletionCount}</p>
             </div>
-            <div className="bg-purple-50/70 p-2.5 sm:p-4 rounded-2xl border border-purple-100 shadow-2xs">
+            <div className="bg-purple-50/70 p-2.5 sm:p-4 rounded-2xl border border-purple-100">
               <span className="text-[10px] sm:text-[11px] font-bold text-purple-700 block uppercase tracking-wider">Active admins</span>
               <p className="text-lg sm:text-2xl font-black text-purple-900 mt-1 leading-none">{activeAdminCount}</p>
             </div>
@@ -116,13 +116,13 @@ export default function AuditLogsView() {
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search by user, action, or entity id"
-                className="w-full h-9 px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
+                className="w-full h-9 px-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#071c46] focus:outline-none transition-all"
               />
             </label>
             <select
               value={userFilter}
               onChange={(event) => setUserFilter(event.target.value)}
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all"
             >
               <option value="">All users</option>
               {users.map((user) => (
@@ -134,7 +134,7 @@ export default function AuditLogsView() {
             <select
               value={actionFilter}
               onChange={(event) => setActionFilter(event.target.value)}
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all"
             >
               <option value="">All actions</option>
               {actions.map((action) => (
@@ -146,7 +146,7 @@ export default function AuditLogsView() {
             <select
               value={entityFilter}
               onChange={(event) => setEntityFilter(event.target.value)}
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 focus:border-[#071c46] focus:outline-none transition-all"
             >
               <option value="">All entities</option>
               {entities.map((entity) => (
@@ -171,20 +171,20 @@ export default function AuditLogsView() {
                 if (!event.target.value) event.target.type = 'text';
               }}
               placeholder="Select date"
-              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#071c46] focus:outline-none transition-all shadow-2xs cursor-pointer"
+              className="h-9 col-span-1 lg:w-36 bg-white border border-gray-200 rounded-xl px-2.5 text-xs font-semibold text-gray-800 placeholder-gray-400 focus:border-[#071c46] focus:outline-none transition-all cursor-pointer"
             />
             {(search || userFilter || actionFilter || entityFilter || dateFilter) && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="h-9 col-span-2 lg:col-span-1 px-3 bg-gray-900 hover:bg-black text-white text-xs font-extrabold rounded-xl transition-all shadow-2xs"
+                className="h-9 col-span-2 lg:col-span-1 px-3 bg-gray-900 hover:bg-black text-white text-xs font-extrabold rounded-xl transition-all"
               >
                 Reset Filters
               </button>
             )}
           </div>
 
-          <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[780px] text-left border-collapse">
                 <thead><tr className="border-b border-gray-100 text-[10px] font-bold text-gray-500"><th className="px-4 py-3">Timestamp</th><th className="px-4 py-3">Performed by</th><th className="px-4 py-3">Action</th><th className="px-4 py-3">Entity type</th><th className="px-4 py-3">Entity id</th></tr></thead>

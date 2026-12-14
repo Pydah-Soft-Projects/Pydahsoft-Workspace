@@ -207,7 +207,7 @@ export default function TaskManagement({ currentUser }) {
             {displayedTasks.map((task, idx) => {
               const taskBadgeStyle = getKeyBadgeColor(task.taskId, idx);
               return (
-                <div key={task._id} className="bg-white rounded-xl border border-gray-100 p-2.5 shadow-sm space-y-2">
+                <div key={task._id} className="bg-white rounded-xl border border-gray-100 p-2.5 space-y-2">
                   {/* Header: Task ID + Priority + Status */}
                   <div className="flex items-center justify-between border-b border-gray-100 pb-1.5 gap-1.5">
                     <div className="flex items-center gap-1">
@@ -328,7 +328,7 @@ export default function TaskManagement({ currentUser }) {
           </div>
 
           {/* DESKTOP TABLE VIEW (>= md) */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>

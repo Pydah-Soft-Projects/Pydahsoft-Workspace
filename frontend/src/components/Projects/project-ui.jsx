@@ -132,7 +132,7 @@ export function StatCard({ icon: Icon, label, value, hint, tone = "teal", classN
   return (
     <Card
       className={cn(
-        "gap-0 overflow-hidden border-0 py-0 shadow-sm ring-1 ring-border/80",
+        "gap-0 overflow-hidden border-0 py-0 ring-1 ring-border/80",
         className
       )}
     >

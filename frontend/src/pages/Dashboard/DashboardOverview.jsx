@@ -11,7 +11,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -153,87 +152,64 @@ export default function DashboardOverview({
         title: 'Active Projects',
         value: totalProj,
         badge: `${completedProj} Completed`,
-        footerTitle: 'View all projects & modules',
-        footerSubtitle: 'Track milestones across lifecycle stages',
+        footerTitle: 'View projects & modules',
         onClick: () => setActiveTab('projects'),
       },
       {
         title: 'Teams & Staff',
         value: `${summary.totalTeams || 0} Teams`,
         badge: `${summary.totalEmployees || 0} Staff`,
-        footerTitle: 'Manage teams & assignments',
-        footerSubtitle: 'Active roster across departments',
+        footerTitle: 'Manage teams',
         onClick: () => setActiveTab('teams'),
-      },
-      {
-        title: 'Projects At Risk',
-        value: atRiskProj,
-        tone: atRiskProj > 0 ? 'alert' : 'normal',
-        badge: `${summary.delayedTasksCount || 0} Delayed`,
-        footerTitle:
-          atRiskProj > 0 ? 'Requires schedule review' : 'All timelines healthy',
-        footerSubtitle: `${summary.blockedTasksCount || 0} blocked tasks reported`,
-        onClick: () => setActiveTab('reviews'),
       },
       {
         title: 'Time Efficiency',
         value: `${safeEfficiency}%`,
         badge: `${actHours}h / ${estHours}h`,
-        footerTitle:
-          actHours <= estHours ? 'Within allocated hours' : 'Exceeding estimate',
-        footerSubtitle: 'Logged vs. estimated effort',
+        footerTitle: actHours <= estHours ? 'Within allocated hours' : 'Exceeding estimate',
         onClick: () => setActiveTab('analytics'),
       },
     ];
 
     return (
-      <div className="flex flex-col gap-5">
-        {/* Campo Royal Navy Executive Workspace Header */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#061638] via-[#071c46] to-[#0b2452] p-4 sm:p-5 text-white border border-[#00c5b5]/30 shadow-md">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#00c5b5]/20 blur-2xl"
-          />
-          <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="inline-flex items-center rounded-full bg-[#00c5b5]/20 border border-[#00c5b5]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#19d6c6]">
-                  {user.role === 'superadmin' ? 'Super Admin' : 'Executive Scope'}
-                </span>
-              </div>
-              <h2 className="mt-1.5 text-base sm:text-lg font-extrabold tracking-tight text-white">
-                Welcome back, <span className="text-[#19d6c6]">{user.name}</span>
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                size="sm"
-                onClick={() => setActiveTab('projects')}
-                className="h-8 bg-[#00c5b5] text-[#061638] hover:bg-[#19d6c6] font-bold gap-1.5 text-xs shadow-sm"
-              >
-                <FolderKanbanIcon className="size-3.5" />
-                Projects
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setActiveTab('time-tracker')}
-                className="h-8 bg-white/10 text-white hover:bg-white/20 border border-white/15 gap-1.5 text-xs font-semibold"
-              >
-                <ClockIcon className="size-3.5 text-[#19d6c6]" />
-                Time Tracker
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setActiveTab('meetings')}
-                className="h-8 bg-white/10 text-white hover:bg-white/20 border border-white/15 gap-1.5 text-xs font-semibold"
-              >
-                <VideoIcon className="size-3.5 text-[#19d6c6]" />
-                Meetings
-              </Button>
-            </div>
+      <div className="flex flex-col gap-4">
+        {/* Header */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+              {user.role === 'superadmin' ? 'Super Admin' : 'Executive'}
+            </p>
+            <h2 className="mt-0.5 text-lg font-extrabold tracking-tight text-foreground">
+              {user.name}
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              onClick={() => setActiveTab('projects')}
+              className="h-8 bg-[#00c5b5] text-[#061638] hover:bg-[#009e91] hover:text-white font-bold gap-1.5 text-xs"
+            >
+              <FolderKanbanIcon className="size-3.5" />
+              Projects
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setActiveTab('time-tracker')}
+              className="h-8 gap-1.5 text-xs font-semibold"
+            >
+              <ClockIcon className="size-3.5" />
+              Time Tracker
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setActiveTab('meetings')}
+              className="h-8 gap-1.5 text-xs font-semibold"
+            >
+              <VideoIcon className="size-3.5" />
+              Meetings
+            </Button>
           </div>
         </div>
 
@@ -244,39 +220,35 @@ export default function DashboardOverview({
           timeUtilization={timeData}
         />
 
+        {/* Projects table */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-semibold">
-              Active Projects
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Real-time completion rollup across active workspace projects
-            </CardDescription>
+            <CardTitle className="text-sm font-semibold">Active Projects</CardTitle>
             <CardAction>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5 text-xs"
+                className="h-7 gap-1 text-xs"
                 onClick={() => setActiveTab('projects')}
               >
-                Manage Projects
-                <ArrowRightIcon className="size-3.5" />
+                All projects
+                <ArrowRightIcon className="size-3" />
               </Button>
             </CardAction>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {activeProjects.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
-                No active projects created yet.
+              <div className="px-4 py-8 text-center text-xs text-muted-foreground">
+                No active projects yet.
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-28">Code</TableHead>
+                    <TableHead className="w-24 pl-4">Code</TableHead>
                     <TableHead>Project</TableHead>
                     <TableHead className="hidden sm:table-cell">Status</TableHead>
-                    <TableHead className="w-48 text-right">Progress</TableHead>
+                    <TableHead className="w-44 pr-4 text-right">Progress</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -284,29 +256,26 @@ export default function DashboardOverview({
                     const prog = Math.min(100, Math.max(0, Number(proj.progress) || 0));
                     return (
                       <TableRow key={proj._id}>
-                        <TableCell>
+                        <TableCell className="pl-4">
                           <Badge variant="outline" className="font-mono text-[11px]">
                             {proj.projectId || 'PRJ'}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-medium">{proj.name}</TableCell>
+                        <TableCell className="font-medium text-sm">{proj.name}</TableCell>
                         <TableCell className="hidden sm:table-cell">
-                          <Badge
-                            variant="secondary"
-                            className="text-[11px] font-medium"
-                          >
+                          <Badge variant="secondary" className="text-[11px]">
                             {proj.status || (prog >= 100 ? 'Completed' : 'In Progress')}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-2.5">
-                            <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
+                        <TableCell className="pr-4 text-right">
+                          <div className="flex items-center justify-end gap-2">
+                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
                               <div
                                 className="h-full rounded-full bg-[#00c5b5] transition-all duration-500"
                                 style={{ width: `${prog}%` }}
                               />
                             </div>
-                            <span className="w-9 text-xs font-semibold tabular-nums">
+                            <span className="w-8 text-xs font-semibold tabular-nums text-muted-foreground">
                               {prog}%
                             </span>
                           </div>
@@ -332,7 +301,6 @@ export default function DashboardOverview({
         value: stats.totalTasks || 0,
         badge: 'Assigned',
         footerTitle: 'Manage team tasks',
-        footerSubtitle: 'All tasks under your modules',
         onClick: () => setActiveTab('teams'),
       },
       {
@@ -341,7 +309,6 @@ export default function DashboardOverview({
         tone: (stats.pendingReviewsCount || 0) > 0 ? 'alert' : 'normal',
         badge: 'Review Queue',
         footerTitle: 'Approve or request rework',
-        footerSubtitle: 'Submitted by team members',
         onClick: () => setActiveTab('reviews'),
       },
       {
@@ -349,7 +316,6 @@ export default function DashboardOverview({
         value: stats.inProgressCount || 0,
         badge: 'Active',
         footerTitle: 'Daily work execution',
-        footerSubtitle: 'Currently tracked tasks',
         onClick: () => setActiveTab('daily-plans'),
       },
       {
@@ -357,7 +323,6 @@ export default function DashboardOverview({
         value: stats.approvedCount || 0,
         badge: 'Verified',
         footerTitle: 'View analytics',
-        footerSubtitle: 'Quality-verified deliverables',
         onClick: () => setActiveTab('analytics'),
       },
     ];
@@ -368,40 +333,35 @@ export default function DashboardOverview({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base font-semibold">
-              Pending Task Approvals
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Submitted work awaiting quality review
-            </CardDescription>
+            <CardTitle className="text-sm font-semibold">Pending Approvals</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-0">
             {!data?.pendingReviewQueue || data.pendingReviewQueue.length === 0 ? (
-              <p className="py-4 text-xs text-muted-foreground">
+              <p className="px-4 py-6 text-xs text-muted-foreground">
                 No tasks waiting for review.
               </p>
             ) : (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-border">
                 {data.pendingReviewQueue.map((t) => (
                   <div
                     key={t._id}
-                    className="flex items-center justify-between rounded-xl border border-border bg-muted/40 p-3"
+                    className="flex items-center justify-between px-4 py-3"
                   >
                     <div>
                       <strong className="block text-xs font-semibold text-foreground">
                         {t.title}
                       </strong>
                       <span className="text-[11px] text-muted-foreground">
-                        Assigned to {t.assignedTo?.name || 'Member'}
+                        {t.assignedTo?.name || 'Member'}
                       </span>
                     </div>
                     <Button
                       size="sm"
-                      className="h-8 gap-1 text-xs"
+                      className="h-7 gap-1 text-xs"
                       onClick={() => setActiveTab('reviews')}
                     >
                       Review
-                      <ArrowRightIcon className="size-3.5" />
+                      <ArrowRightIcon className="size-3" />
                     </Button>
                   </div>
                 ))}

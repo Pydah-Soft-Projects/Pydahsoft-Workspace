@@ -99,7 +99,7 @@ function ModuleCard({ module, canManage, canDelete, onAssign, onDelete }) {
       : null
 
   return (
-    <div className="group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 transition-all hover:border-[#00c5b5]/50 hover:shadow-sm">
+    <div className="group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 transition-all hover:border-[#00c5b5]/50">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -685,7 +685,7 @@ export default function ModuleManagement({ currentUser }) {
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* Page hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071c46] via-[#0b2452] to-[#061638] px-5 py-5 text-white shadow-lg shadow-[#071c46]/20 sm:px-6 sm:py-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#071c46] via-[#0b2452] to-[#061638] px-5 py-5 text-white sm:px-6 sm:py-6">
         <div className="pointer-events-none absolute -top-16 -right-10 size-52 rounded-full bg-[#00c5b5]/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 size-44 rounded-full bg-[#19d6c6]/10 blur-3xl" />
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -715,7 +715,7 @@ export default function ModuleManagement({ currentUser }) {
           {canManage ? (
             <Button
               onClick={() => openCreateModule()}
-              className="hidden shrink-0 gap-1.5 bg-[#00c5b5] font-bold text-[#061638] shadow-md shadow-[#00c5b5]/25 hover:bg-[#19d6c6] hover:text-[#061638] md:inline-flex"
+              className="hidden shrink-0 gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#19d6c6] hover:text-[#061638] md:inline-flex"
             >
               <PlusIcon className="size-4" /> New module
             </Button>
@@ -756,7 +756,7 @@ export default function ModuleManagement({ currentUser }) {
       </div>
 
       {/* Toolbar */}
-      <Card className="border-0 py-0 shadow-sm ring-1 ring-border/80">
+      <Card className="border-0 py-0 ring-1 ring-border/80">
         <CardContent className="flex flex-col gap-2.5 px-3 py-3 xl:flex-row xl:items-center">
           <div className="relative min-w-0 flex-1">
             <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -892,7 +892,7 @@ export default function ModuleManagement({ currentUser }) {
             return (
               <Card
                 key={key}
-                className="border-0 gap-0 overflow-hidden py-0 shadow-sm ring-1 ring-border/80"
+                className="border-0 gap-0 overflow-hidden py-0 ring-1 ring-border/80"
               >
                 <div className="h-1 w-full bg-gradient-to-r from-[#00c5b5] via-[#19d6c6] to-[#071c46]" />
                 <CardHeader className="border-b border-border/60 bg-muted/25 px-4 py-3">

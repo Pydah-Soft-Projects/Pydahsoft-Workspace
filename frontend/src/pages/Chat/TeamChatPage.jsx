@@ -206,7 +206,7 @@ export default function TeamChatPage({ currentUser }) {
   };
 
   return (
-    <div className="chat-page h-[calc(100dvh-95px)] md:h-[calc(100vh-140px)] md:min-h-[550px] bg-white rounded-2xl border border-gray-200 shadow-lg flex flex-col md:flex-row overflow-hidden">
+    <div className="chat-page h-[calc(100dvh-95px)] md:h-[calc(100vh-140px)] md:min-h-[550px] bg-white rounded-2xl border border-gray-200 flex flex-col md:flex-row overflow-hidden">
       {/* LEFT PANEL: Persons & Group Conversations List */}
       <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} chat-page__contacts w-full md:w-96 bg-white border-r border-gray-200 flex-col shrink-0 h-full overflow-hidden`}>
         {/* Header (Desktop only) */}

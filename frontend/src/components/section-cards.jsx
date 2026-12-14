@@ -33,7 +33,7 @@ const TOP_BORDER_ACCENTS = [
 
 export function SectionCards({ cards = [] }) {
   return (
-    <div className="grid grid-cols-1 gap-4 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-[#00c5b5]/[0.06] *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:from-[#00c5b5]/[0.04] dark:*:data-[slot=card]:to-card">
+    <div className="grid grid-cols-1 gap-3 *:data-[slot=card]:bg-linear-to-t *:data-[slot=card]:from-[#00c5b5]/[0.06] *:data-[slot=card]:to-card @xl/main:grid-cols-2 @5xl/main:grid-cols-4 dark:*:data-[slot=card]:from-[#00c5b5]/[0.04] dark:*:data-[slot=card]:to-card">
       {cards.map((item, idx) => {
         const isAlert = item.tone === "alert"
         const IconComp = item.icon || DEFAULT_CARD_ICONS[idx % DEFAULT_CARD_ICONS.length]
@@ -46,9 +46,7 @@ export function SectionCards({ cards = [] }) {
             key={item.title}
             onClick={item.onClick}
             className={`@container/card transition-all ${borderAccent} ${
-              item.onClick
-                ? "cursor-pointer hover:border-[#00c5b5]/60 hover:shadow-[0_12px_30px_-10px_rgba(0,197,181,0.25)]"
-                : ""
+              item.onClick ? "cursor-pointer hover:border-[#00c5b5]/60" : ""
             }`}
           >
             <CardHeader>
@@ -100,11 +98,6 @@ export function SectionCards({ cards = [] }) {
                 <span>{item.footerTitle}</span>
                 {item.onClick && <ArrowUpRightIcon className="size-3.5 text-[#00c5b5]" />}
               </div>
-              {item.footerSubtitle && (
-                <div className="text-muted-foreground line-clamp-1">
-                  {item.footerSubtitle}
-                </div>
-              )}
             </CardFooter>
           </Card>
         )

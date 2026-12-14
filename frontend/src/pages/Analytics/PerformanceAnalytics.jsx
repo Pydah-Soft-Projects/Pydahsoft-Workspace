@@ -72,7 +72,7 @@ export default function PerformanceAnalytics({ currentUser }) {
       {loading ? (
         <LoadingSpinner message="Loading performance data..." />
       ) : displayedRecords.length === 0 ? (
-        <div className="p-8 bg-white rounded-2xl border border-gray-100 shadow-sm text-center text-xs font-medium text-gray-500">
+        <div className="p-8 bg-white rounded-2xl border border-gray-100 text-center text-xs font-medium text-gray-500">
           No performance records found for your employee profile.
         </div>
       ) : (
@@ -80,11 +80,11 @@ export default function PerformanceAnalytics({ currentUser }) {
           {/* MOBILE CARDS VIEW (< md) */}
           <div className="grid grid-cols-1 gap-2.5 md:hidden">
             {displayedRecords.map((rec, idx) => (
-              <div key={rec._id} className="bg-white rounded-xl border border-gray-100 p-3 shadow-sm space-y-2">
+              <div key={rec._id} className="bg-white rounded-xl border border-gray-100 p-3 space-y-2">
                 {/* Employee Header Row */}
                 <div className="flex justify-between items-center border-b border-gray-100 pb-2">
                   <div>
-                    <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block shadow-2xs ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
+                    <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
                       {rec.employee?.name || rec.employee?.username || 'Employee'}
                     </span>
                     <span className="text-[10px] text-gray-400 font-medium block mt-0.5">@{rec.employee?.username}</span>
@@ -129,7 +129,7 @@ export default function PerformanceAnalytics({ currentUser }) {
           </div>
 
           {/* DESKTOP TABLE VIEW (>= md) */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -148,7 +148,7 @@ export default function PerformanceAnalytics({ currentUser }) {
                   {displayedRecords.map((rec, idx) => (
                     <tr key={rec._id} className="hover:bg-gray-50/60">
                       <td className="p-4">
-                        <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block shadow-2xs ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
+                        <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
                           {rec.employee?.name || rec.employee?.username || 'Employee'}
                         </span>
                         <span className="text-[11px] text-gray-400 block mt-0.5">@{rec.employee?.username}</span>

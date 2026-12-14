@@ -141,7 +141,7 @@ export default function TeamManagement({ currentUser }) {
       {loading ? (
         <LoadingSpinner message="Loading teams..." />
       ) : displayedTeams.length === 0 ? (
-        <div className="p-8 bg-white rounded-2xl border border-gray-100 shadow-sm text-center text-xs font-medium text-gray-500">
+        <div className="p-8 bg-white rounded-2xl border border-gray-100 text-center text-xs font-medium text-gray-500">
           No assigned teams found for your employee profile.
         </div>
       ) : (
@@ -149,7 +149,7 @@ export default function TeamManagement({ currentUser }) {
           {displayedTeams.map((team, idx) => {
             const teamBadgeStyle = getKeyBadgeColor(team.teamId, idx);
             return (
-              <div key={team._id} className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm space-y-2 sm:space-y-3">
+              <div key={team._id} className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 space-y-2 sm:space-y-3">
                 <div className="flex justify-between items-start border-b pb-1.5 sm:pb-3 border-gray-100 gap-2">
                   <div>
                     <span className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border ${teamBadgeStyle}`}>
