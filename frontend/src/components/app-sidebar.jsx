@@ -24,7 +24,6 @@ import {
   CalendarCheck2Icon,
   ClipboardListIcon,
   ChartAreaIcon,
-  KeyRoundIcon,
   ScrollTextIcon,
   Settings2Icon,
   CodeXmlIcon,
@@ -42,9 +41,8 @@ const ALL_SIDEBAR_ITEMS = [
   { id: "reviews", label: "Approvals", permKey: "canViewReviews", group: "Execution", icon: <CheckCircle2Icon className="size-4" /> },
   { id: "work-updates", label: "Work Updates", permKey: "canViewWorkUpdates", group: "Execution", icon: <ClipboardListIcon className="size-4" /> },
 
-  { id: "analytics", label: "Analytics & Reports", permKey: "canViewAnalytics", group: "Administration", icon: <ChartAreaIcon className="size-4" /> },
   { id: "employees", label: "Employees", permKey: "canViewEmployees", group: "Administration", icon: <UsersIcon className="size-4" /> },
-  { id: "users", label: "User Accounts", permKey: "canViewUsers", group: "Administration", icon: <KeyRoundIcon className="size-4" /> },
+  { id: "analytics", label: "Analytics & Reports", permKey: "canViewAnalytics", group: "Administration", icon: <ChartAreaIcon className="size-4" /> },
   { id: "audit-logs", label: "Audit Logs", permKey: "canViewAuditLogs", group: "Administration", icon: <ScrollTextIcon className="size-4" /> },
   { id: "settings", label: "Settings", permKey: "canViewSettings", group: "Secondary", icon: <Settings2Icon className="size-4" /> },
 ]
@@ -56,17 +54,20 @@ export function getRoleMenuItems(user) {
   const perms = user.permissions || {}
 
   const allowed = ALL_SIDEBAR_ITEMS.filter((item) => {
-    const val = perms[item.permKey]
+    const val =
+      item.id === "employees"
+        ? perms.canViewEmployees ?? perms.canViewUsers
+        : perms[item.permKey]
     if (val !== undefined && val !== null) {
       return val !== "none" && val !== false
     }
-    if (user.role === "superior") return true
+    if (user.role === "superior" || user.role === "manager") return true
     if (user.role === "teamlead") {
       return [
         "overview",
         "meetings",
         "chat",
-        "users",
+        "employees",
         "projects",
         "teams",
         "time-tracker",

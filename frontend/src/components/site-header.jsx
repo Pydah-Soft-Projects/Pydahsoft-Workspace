@@ -1,16 +1,7 @@
 import * as React from "react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ThemeToggle } from "@/components/theme-toggle"
 import Icon from "@/components/Icon"
@@ -21,13 +12,14 @@ import {
   CheckIcon,
   ChevronDownIcon,
   PlusIcon,
+  SearchIcon,
+  Building2Icon,
 } from "lucide-react"
 
 const TAB_TITLES = {
   overview: "Overview",
   meetings: "Meetings",
   chat: "Team Chat",
-  users: "User Accounts",
   employees: "Employees",
   projects: "Projects & Modules",
   teams: "Teams & Tasks",
@@ -45,10 +37,39 @@ function HeaderEmployeeSelector({
   viewAsEmployeeId,
   setViewAsEmployeeId,
 }) {
+  const [open, setOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState("")
+  const containerRef = React.useRef(null)
+  const inputRef = React.useRef(null)
+
   const selectedEmp = employeeList.find(
     (e) => String(e._id) === String(viewAsEmployeeId)
   )
+
+  React.useEffect(() => {
+    const handleOutside = (event) => {
+      if (containerRef.current && !containerRef.current.contains(event.target)) {
+        setOpen(false)
+      }
+    }
+    const handleEsc = (event) => {
+      if (event.key === "Escape") setOpen(false)
+    }
+    document.addEventListener("mousedown", handleOutside)
+    document.addEventListener("keydown", handleEsc)
+    return () => {
+      document.removeEventListener("mousedown", handleOutside)
+      document.removeEventListener("keydown", handleEsc)
+    }
+  }, [])
+
+  React.useEffect(() => {
+    if (open) {
+      setTimeout(() => inputRef.current?.focus(), 20)
+    } else {
+      setSearchQuery("")
+    }
+  }, [open])
 
   const filteredEmployees = employeeList.filter(
     (emp) =>
@@ -58,68 +79,126 @@ function HeaderEmployeeSelector({
   )
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-8 max-w-[220px] justify-between gap-2 border-[#00c5b5]/35 bg-[#00c5b5]/8 hover:bg-[#00c5b5]/15 text-xs font-semibold"
-          />
-        }
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="inline-flex h-9 max-w-[230px] items-center justify-between gap-2 rounded-xl border border-[#00c5b5]/40 bg-[#00c5b5]/10 px-3 text-xs sm:text-sm font-semibold text-foreground shadow-2xs transition-colors hover:bg-[#00c5b5]/18 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00c5b5]/50"
       >
-        <span className="flex items-center gap-1.5 truncate">
-          <UsersIcon className="size-3.5 shrink-0 text-[#009e91] dark:text-[#19d6c6]" />
+        <span className="flex items-center gap-2 truncate">
+          {selectedEmp ? (
+            <UsersIcon className="size-4 shrink-0 text-[#009e91] dark:text-[#19d6c6]" />
+          ) : (
+            <Building2Icon className="size-4 shrink-0 text-[#009e91] dark:text-[#19d6c6]" />
+          )}
           <span className="truncate">
             {selectedEmp ? selectedEmp.name : "All Organization"}
           </span>
         </span>
-        <ChevronDownIcon className="size-3.5 shrink-0 opacity-60" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 p-1.5">
-        <DropdownMenuLabel className="px-2 py-1 text-[11px] font-semibold text-muted-foreground">
-          View Scope ({employeeList.length} Staff)
-        </DropdownMenuLabel>
-        {employeeList.length > 5 && (
-          <div className="px-1.5 pb-1.5">
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter staff..."
-              className="h-7 text-xs"
-            />
+        <ChevronDownIcon
+          className={`size-4 shrink-0 opacity-70 transition-transform duration-150 ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-xl animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div className="border-b border-border px-3 py-2 flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              Workspace Scope
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {employeeList.length} Staff
+            </span>
           </div>
-        )}
-        <DropdownMenuSeparator />
-        <div className="max-h-56 overflow-y-auto">
-          <DropdownMenuItem
-            onClick={() => setViewAsEmployeeId(null)}
-            className="justify-between text-xs font-medium"
-          >
-            <span>All Organization</span>
-            {!viewAsEmployeeId && <CheckIcon className="size-3.5 text-[#00c5b5]" />}
-          </DropdownMenuItem>
-          {filteredEmployees.map((emp) => {
-            const isSelected = String(viewAsEmployeeId) === String(emp._id)
-            return (
-              <DropdownMenuItem
-                key={emp._id}
-                onClick={() => setViewAsEmployeeId(emp._id)}
-                className="justify-between text-xs"
-              >
-                <span className="truncate">
-                  {emp.name}{" "}
-                  <span className="text-muted-foreground">
-                    @{emp.username || emp.employeeId || "staff"}
-                  </span>
-                </span>
-                {isSelected && <CheckIcon className="size-3.5 text-[#00c5b5]" />}
-              </DropdownMenuItem>
-            )
-          })}
+
+          <div className="border-b border-border p-2">
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                ref={inputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search employee..."
+                className="h-8 w-full rounded-lg border border-input bg-background pl-8 pr-2.5 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-[#00c5b5] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="max-h-64 overflow-y-auto p-1.5 space-y-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setViewAsEmployeeId(null)
+                setOpen(false)
+              }}
+              className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs sm:text-sm font-semibold transition-colors ${
+                !viewAsEmployeeId
+                  ? "bg-[#00c5b5]/15 text-[#009e91] dark:text-[#19d6c6]"
+                  : "hover:bg-muted text-foreground"
+              }`}
+            >
+              <span className="flex items-center gap-2 truncate">
+                <Building2Icon className="size-4 shrink-0 text-[#00c5b5]" />
+                <span>All Organization</span>
+              </span>
+              {!viewAsEmployeeId && (
+                <CheckIcon className="size-4 shrink-0 text-[#00c5b5]" />
+              )}
+            </button>
+
+            {filteredEmployees.length === 0 ? (
+              <p className="py-4 text-center text-xs text-muted-foreground">
+                No matching staff found
+              </p>
+            ) : (
+              filteredEmployees.map((emp) => {
+                const isSelected = String(viewAsEmployeeId) === String(emp._id)
+                return (
+                  <button
+                    key={emp._id}
+                    type="button"
+                    onClick={() => {
+                      setViewAsEmployeeId(emp._id)
+                      setOpen(false)
+                    }}
+                    className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs sm:text-sm transition-colors ${
+                      isSelected
+                        ? "bg-[#00c5b5]/15 text-[#009e91] dark:text-[#19d6c6] font-semibold"
+                        : "hover:bg-muted text-foreground"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0">
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#071c46] text-white dark:bg-[#00c5b5]/20 dark:text-[#19d6c6] text-xs font-bold">
+                        {(emp.name || "E").charAt(0).toUpperCase()}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block truncate font-medium leading-tight">
+                          {emp.name}
+                        </span>
+                        <span className="block truncate text-[11px] text-muted-foreground leading-tight">
+                          @{emp.username || emp.employeeId || "staff"}
+                        </span>
+                      </span>
+                    </span>
+                    {isSelected && (
+                      <CheckIcon className="size-4 shrink-0 text-[#00c5b5]" />
+                    )}
+                  </button>
+                )
+              })
+            )}
+          </div>
         </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      )}
+    </div>
   )
 }
 
@@ -133,41 +212,44 @@ export function SiteHeader({
   setViewAsEmployeeId,
 }) {
   const title = TAB_TITLES[activeTab] || "Workspace"
-  const isAdmin = user?.role === "superior" || user?.role === "superadmin"
+  const isAdmin =
+    user?.role === "superior" ||
+    user?.role === "superadmin" ||
+    user?.role === "manager"
   const isLeadOrAdmin = isAdmin || user?.role === "teamlead"
 
   const getMobileCreateEvent = () => {
     if (activeTab === "employees" && isAdmin) return "open-add-employee-modal"
     if (activeTab === "projects" && subTab === "projects" && isAdmin)
       return "open-create-project-modal"
+    if (activeTab === "projects" && subTab === "modules" && isLeadOrAdmin)
+      return "open-create-module-modal"
     if (activeTab === "teams" && subTab === "teams" && isAdmin)
       return "open-create-team-modal"
-    if (activeTab === "teams" && subTab === "tasks" && isAdmin)
+    if (activeTab === "teams" && subTab === "tasks" && isLeadOrAdmin)
       return "open-create-task-modal"
-    if (activeTab === "daily-plans" && isLeadOrAdmin)
+    if (activeTab === "daily-plans")
       return "open-create-daily-plan-modal"
-    if (activeTab === "users" && isAdmin) return "open-create-user-modal"
     return null
   }
 
   const mobileCreateEvent = getMobileCreateEvent()
 
   return (
-    <header className="relative shrink-0 border-b border-border/80 bg-card/95 backdrop-blur-sm transition-[width,height] ease-linear">
-      {/* Signature Campo Top Gradient Accent Bar */}
+    <header className="relative z-30 shrink-0 border-b border-border/80 bg-card/95 backdrop-blur-sm transition-[width,height] ease-linear">
       <div className="h-[2.5px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#38bdf8]" />
 
-      <div className="flex min-h-13 flex-wrap items-center justify-between gap-2 px-3 py-2 lg:px-6">
-        <div className="flex items-center gap-2 min-w-0">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 px-3 py-2 lg:px-6">
+        <div className="flex items-center gap-2.5 min-w-0">
           <SidebarTrigger className="-ml-1" />
           <Separator
             orientation="vertical"
             className="mx-1 h-4 data-vertical:self-auto"
           />
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#00c5b5]/12 border border-[#00c5b5]/25 text-[#009e91] dark:text-[#19d6c6]">
-            <Icon name={activeTab} className="size-3.5" />
+          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#00c5b5]/12 border border-[#00c5b5]/25 text-[#009e91] dark:text-[#19d6c6]">
+            <Icon name={activeTab} className="size-4" />
           </div>
-          <h1 className="truncate text-sm font-bold tracking-tight text-foreground sm:text-base">
+          <h1 className="truncate text-base font-bold tracking-tight text-foreground sm:text-lg">
             {title}
           </h1>
         </div>
@@ -180,9 +262,9 @@ export function SiteHeader({
                 onClick={() =>
                   window.dispatchEvent(new CustomEvent("start-instant-meeting"))
                 }
-                className="h-8 gap-1.5 bg-[#00c5b5] text-[#061638] hover:bg-[#19d6c6] text-xs font-bold"
+                className="h-9 gap-1.5 bg-[#00c5b5] text-[#061638] hover:bg-[#19d6c6] text-xs sm:text-sm font-bold"
               >
-                <VideoIcon className="size-3.5" />
+                <VideoIcon className="size-4" />
                 <span className="hidden sm:inline">Instant Meeting</span>
                 <span className="sm:hidden">Start</span>
               </Button>
@@ -194,9 +276,9 @@ export function SiteHeader({
                     new CustomEvent("open-schedule-meeting-modal")
                   )
                 }
-                className="h-8 gap-1.5 border-[#071c46]/20 dark:border-border text-xs font-semibold"
+                className="h-9 gap-1.5 border-[#071c46]/20 dark:border-border text-xs sm:text-sm font-semibold"
               >
-                <CalendarIcon className="size-3.5 text-[#00c5b5]" />
+                <CalendarIcon className="size-4 text-[#00c5b5]" />
                 <span>Schedule</span>
               </Button>
             </div>
@@ -212,11 +294,11 @@ export function SiteHeader({
 
           {activeTab === "projects" && (
             <Tabs value={subTab} onValueChange={setSubTab}>
-              <TabsList className="h-8">
-                <TabsTrigger value="projects" className="text-xs px-2.5">
+              <TabsList className="h-9">
+                <TabsTrigger value="projects" className="text-xs sm:text-sm px-3">
                   Projects
                 </TabsTrigger>
-                <TabsTrigger value="modules" className="text-xs px-2.5">
+                <TabsTrigger value="modules" className="text-xs sm:text-sm px-3">
                   Modules
                 </TabsTrigger>
               </TabsList>
@@ -225,11 +307,11 @@ export function SiteHeader({
 
           {activeTab === "teams" && (
             <Tabs value={subTab} onValueChange={setSubTab}>
-              <TabsList className="h-8">
-                <TabsTrigger value="teams" className="text-xs px-2.5">
+              <TabsList className="h-9">
+                <TabsTrigger value="teams" className="text-xs sm:text-sm px-3">
                   Teams
                 </TabsTrigger>
-                <TabsTrigger value="tasks" className="text-xs px-2.5">
+                <TabsTrigger value="tasks" className="text-xs sm:text-sm px-3">
                   Tasks
                 </TabsTrigger>
               </TabsList>
@@ -238,11 +320,11 @@ export function SiteHeader({
 
           {activeTab === "analytics" && (
             <Tabs value={subTab} onValueChange={setSubTab}>
-              <TabsList className="h-8">
-                <TabsTrigger value="analytics" className="text-xs px-2.5">
+              <TabsList className="h-9">
+                <TabsTrigger value="analytics" className="text-xs sm:text-sm px-3">
                   Analytics
                 </TabsTrigger>
-                <TabsTrigger value="reports" className="text-xs px-2.5">
+                <TabsTrigger value="reports" className="text-xs sm:text-sm px-3">
                   Reports
                 </TabsTrigger>
               </TabsList>
@@ -255,14 +337,14 @@ export function SiteHeader({
               onClick={() =>
                 window.dispatchEvent(new CustomEvent(mobileCreateEvent))
               }
-              className="md:hidden size-8"
+              className="md:hidden size-9"
               title="Create New"
             >
               <PlusIcon className="size-4" />
             </Button>
           )}
 
-          <ThemeToggle />
+          <ThemeToggle className="size-9" />
         </div>
       </div>
     </header>

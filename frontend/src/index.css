@@ -164,10 +164,18 @@
   }
   html {
     @apply font-sans;
+    font-size: 16px;
+  }
+  @media (min-width: 640px) {
+    html {
+      font-size: 16.75px;
+    }
   }
   body {
     @apply bg-background text-foreground;
     margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {

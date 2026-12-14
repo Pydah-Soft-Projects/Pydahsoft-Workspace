@@ -3,6 +3,7 @@ const Role = require('../models/Role');
 const Team = require('../models/Team');
 const { calculateEmployeePerformance } = require('../services/performanceService');
 const { logAudit } = require('../services/auditService');
+const { generateNextId } = require('../utils/idGenerator');
 
 const getEffectiveUserPermissions = (userDoc, rolesMap) => {
   const roleName = (userDoc.role || 'employee').toLowerCase();
@@ -46,8 +47,7 @@ const createEmployee = async (req, res) => {
       });
     }
 
-    const count = await User.countDocuments();
-    const generatedEmpId = employeeId || `EMP${String(count + 1).padStart(3, '0')}`;
+    const generatedEmpId = employeeId || (await generateNextId(User, 'employeeId', 'EMP', 3, ''));
     const selectedRole = role || 'employee';
 
     // Fetch Role default permissions configured in Settings

@@ -4,6 +4,7 @@ const Module = require('../models/Module');
 const Task = require('../models/Task');
 const { recalculateProjectProgress } = require('../services/progressService');
 const { logAudit } = require('../services/auditService');
+const { generateNextId } = require('../utils/idGenerator');
 
 const createProject = async (req, res) => {
   try {
@@ -16,8 +17,17 @@ const createProject = async (req, res) => {
       });
     }
 
-    const count = await Project.countDocuments();
-    const generatedProjectId = projectId || `PRJ-${String(count + 1).padStart(3, '0')}`;
+    const existingName = await Project.findOne({
+      name: { $regex: `^${name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' }
+    });
+    if (existingName) {
+      return res.status(400).json({
+        success: false,
+        error: { message: `A project named '${name.trim()}' already exists` }
+      });
+    }
+
+    const generatedProjectId = projectId || (await generateNextId(Project, 'projectId', 'PRJ', 3, '-'));
 
     const project = await Project.create({
       projectId: generatedProjectId,

@@ -12,7 +12,6 @@ import './App.css';
 
 import DashboardOverview from './pages/Dashboard/DashboardOverview';
 import TeamChatPage from './pages/Chat/TeamChatPage';
-import UserManagement from './pages/UserManagement/UserManagement';
 import EmployeeManagement from './pages/Employees/EmployeeManagement';
 import ProjectsAndModules from './pages/Projects/ProjectsAndModules';
 import TeamsAndTasks from './pages/Teams/TeamsAndTasks';
@@ -37,18 +36,20 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
   const location = useLocation();
 
   const validTabs = [
-    'overview', 'meetings', 'chat', 'users', 'employees', 'projects',
+    'overview', 'meetings', 'chat', 'employees', 'projects',
     'teams', 'time-tracker', 'reviews', 'daily-plans', 'work-updates',
     'analytics', 'audit-logs', 'settings'
   ];
 
   const getTabFromLocation = (pathname) => {
     if (initialMeetingId) return 'meetings';
+    if (pathname.includes('/users')) return 'employees';
     const match = pathname.match(/\/dashboard\/([^/#?]+)/) || pathname.match(/\/([^/#?]+)/);
     if (match && match[1] && validTabs.includes(match[1])) {
       return match[1];
     }
     const stored = localStorage.getItem('pydahsoft_active_tab');
+    if (stored === 'users') return 'employees';
     if (stored && validTabs.includes(stored)) return stored;
     return 'overview';
   };
@@ -80,7 +81,11 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
   }, [activeTab]);
 
   useEffect(() => {
-    if (user?.role === 'superadmin' || user?.role === 'superior') {
+    if (
+      user?.role === 'superadmin' ||
+      user?.role === 'superior' ||
+      user?.role === 'manager'
+    ) {
       fetchApi('/employees')
         .then((res) => setEmployeeList(res.data || []))
         .catch(() => {});
@@ -183,11 +188,6 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
               {visitedTabs.has('chat') && (
                 <div style={{ display: activeTab === 'chat' ? 'block' : 'none' }}>
                   <TeamChatPage currentUser={user} />
-                </div>
-              )}
-              {visitedTabs.has('users') && (
-                <div style={{ display: activeTab === 'users' ? 'block' : 'none' }}>
-                  <UserManagement currentUser={user} />
                 </div>
               )}
               {visitedTabs.has('employees') && (
@@ -620,7 +620,8 @@ function App() {
         <Route path="/daily-plans" element={user ? <Navigate to="/dashboard/daily-plans" replace /> : <Navigate to="/login" replace />} />
         <Route path="/meetings" element={user ? <Navigate to="/dashboard/meetings" replace /> : <Navigate to="/login" replace />} />
         <Route path="/chat" element={user ? <Navigate to="/dashboard/chat" replace /> : <Navigate to="/login" replace />} />
-        <Route path="/users" element={user ? <Navigate to="/dashboard/users" replace /> : <Navigate to="/login" replace />} />
+        <Route path="/users" element={user ? <Navigate to="/dashboard/employees" replace /> : <Navigate to="/login" replace />} />
+        <Route path="/dashboard/users" element={user ? <Navigate to="/dashboard/employees" replace /> : <Navigate to="/login" replace />} />
         <Route path="/reviews" element={user ? <Navigate to="/dashboard/reviews" replace /> : <Navigate to="/login" replace />} />
         <Route path="/analytics" element={user ? <Navigate to="/dashboard/analytics" replace /> : <Navigate to="/login" replace />} />
         <Route path="/audit-logs" element={user ? <Navigate to="/dashboard/audit-logs" replace /> : <Navigate to="/login" replace />} />
