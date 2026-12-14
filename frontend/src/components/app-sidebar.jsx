@@ -21,7 +21,6 @@ import {
   NetworkIcon,
   CheckCircle2Icon,
   ClipboardListIcon,
-  ChartAreaIcon,
   ScrollTextIcon,
   Settings2Icon,
   CodeXmlIcon,
@@ -38,7 +37,6 @@ const ALL_SIDEBAR_ITEMS = [
   { id: "work-updates", label: "Work Updates", permKey: "canViewWorkUpdates", group: "Execution", icon: <ClipboardListIcon className="size-4" /> },
 
   { id: "employees", label: "Employees", permKey: "canViewEmployees", group: "Administration", icon: <UsersIcon className="size-4" /> },
-  { id: "analytics", label: "Analytics & Reports", permKey: "canViewAnalytics", group: "Administration", icon: <ChartAreaIcon className="size-4" /> },
   { id: "audit-logs", label: "Audit Logs", permKey: "canViewAuditLogs", group: "Administration", icon: <ScrollTextIcon className="size-4" /> },
   { id: "settings", label: "Settings", permKey: "canViewSettings", group: "Secondary", icon: <Settings2Icon className="size-4" /> },
 ]
@@ -68,7 +66,6 @@ export function getRoleMenuItems(user) {
         "teams",
         "reviews",
         "work-updates",
-        "analytics",
       ].includes(item.id)
     }
     return [
@@ -78,7 +75,6 @@ export function getRoleMenuItems(user) {
       "projects",
       "teams",
       "work-updates",
-      "analytics",
     ].includes(item.id)
   })
 

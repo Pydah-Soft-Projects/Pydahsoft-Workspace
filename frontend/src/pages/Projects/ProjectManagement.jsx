@@ -21,6 +21,7 @@ import { toast } from 'sonner'
 
 import { fetchApi } from '../../config/api'
 import LoadingSpinner from '../../components/Loader/LoadingSpinner'
+import { cn } from 'cn'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -136,15 +137,26 @@ async function fetchProjectWorkspace() {
   }
 }
 
-// ─── Mini progress bar ────────────────────────────────────────────────────────
-function MiniBar({ value = 0 }) {
-  const safe = Math.max(0, Math.min(100, Number(value) || 0))
+// ─── Mini status text (replaces progress bar) ─────────────────────────────────
+function MiniStatus({ status = "Not Started" }) {
+  const lower = String(status).toLowerCase()
+  const dotClass =
+    lower === "completed" || lower === "approved" || lower === "testing"
+      ? "bg-[#00c5b5]"
+      : lower === "progressing" || lower === "in progress"
+        ? "bg-sky-500"
+        : lower === "started"
+          ? "bg-amber-500"
+          : lower === "cancelled" || lower === "on hold"
+            ? "bg-rose-500"
+            : "bg-slate-400"
+
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-[#00c5b5] transition-all" style={{ width: `${safe}%` }} />
-      </div>
-      <span className="w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-muted-foreground">{safe}%</span>
+      <span className={cn("inline-flex items-center gap-1 text-xs font-semibold text-foreground")}>
+        <span className={cn("size-2 shrink-0 rounded-full", dotClass)} />
+        <span className="truncate">{status}</span>
+      </span>
     </div>
   )
 }
@@ -290,22 +302,10 @@ function ProjectCard({
           <div className="text-xs text-muted-foreground">No lead assigned</div>
         )}
 
-        {/* Status + progress */}
-        <div className="flex items-center gap-2">
-          <SimpleTextStatus status={displayStatus} className="shrink-0" />
-          <div className="flex-1 min-w-0">
-            <MiniBar value={progress} />
-          </div>
-        </div>
+        {/* Status only */}
+        <MiniStatus status={displayStatus} />
       </CardContent>
 
-      {/* Bottom progress bar */}
-      <div className="h-1 w-full shrink-0 overflow-hidden bg-muted">
-        <div
-          className="h-full bg-[#00c5b5] transition-all"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
     </Card>
   )
 }
@@ -393,24 +393,10 @@ function ProjectDetailView({
         {/* Left col */}
         <div className="lg:col-span-2 space-y-5">
 
-          {/* Progress section */}
+          {/* Status section */}
           <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <div className="flex items-end gap-3">
-              <span className="text-4xl font-black tabular-nums text-foreground leading-none">
-                {progress}%
-              </span>
-              <div className="flex-1 min-w-0 pb-1">
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className="h-full rounded-full bg-[#00c5b5] transition-all"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <SimpleTextStatus status={displayStatus} />
-              <span className="text-xs text-muted-foreground">overall progress</span>
+            <div className="flex items-center gap-2 min-w-0">
+              <MiniStatus status={displayStatus} />
             </div>
           </div>
 
@@ -433,8 +419,6 @@ function ProjectDetailView({
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Person</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Role</th>
                       <th className="text-center px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Modules</th>
-                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
-                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -476,20 +460,7 @@ function ProjectDetailView({
                           <td className="px-3 py-2.5 text-center font-semibold text-foreground">
                             {personModules.length === 0 ? '—' : personModules.length}
                           </td>
-                          <td className="px-3 py-2.5 w-32">
-                            {avgProgress === null ? (
-                              <span className="text-muted-foreground">—</span>
-                            ) : (
-                              <MiniBar value={avgProgress} />
-                            )}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            {personStatus ? (
-                              <SimpleTextStatus status={personStatus} />
-                            ) : (
-                              <span className="text-muted-foreground">—</span>
-                            )}
-                          </td>
+
                         </tr>
                       )
                     })}
@@ -518,8 +489,6 @@ function ProjectDetailView({
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Code</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Module name</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Team</th>
-                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
-                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -534,12 +503,7 @@ function ProjectDetailView({
                         <td className="px-3 py-2.5 text-muted-foreground truncate max-w-[140px]">
                           {module.assignedTeam?.name || formatDeveloperNames(module, 1) || '—'}
                         </td>
-                        <td className="px-3 py-2.5 w-32">
-                          <MiniBar value={module.progress || 0} />
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <SimpleTextStatus status={module.developmentStatus || module.status} />
-                        </td>
+
                       </tr>
                     ))}
                   </tbody>

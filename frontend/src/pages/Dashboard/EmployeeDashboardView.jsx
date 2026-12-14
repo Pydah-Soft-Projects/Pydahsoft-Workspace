@@ -569,13 +569,10 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
               <span className="text-[8px] sm:text-xs font-bold text-gray-400">/ {metrics.targetHours ?? 8}</span>
             </div>
           </div>
-          {/* Progress bar */}
-          <div className="w-full bg-gray-100 h-1 sm:h-1.5 rounded-full overflow-hidden mt-1 sm:mt-3">
-            <div
-              className="bg-[#00c5b5] h-full rounded-full transition-all duration-500"
-              style={{ width: `${metrics.hoursProgress ?? 0}%` }}
-            />
-          </div>
+          {/* Status text */}
+          <span className="text-[9px] sm:text-xs font-bold text-[#00c5b5] mt-1 sm:mt-3 block">
+            On Track
+          </span>
         </div>
 
         {/* Card 3: Projects */}
@@ -620,7 +617,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
           <div>
             <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Status</span>
             <span className="text-base sm:text-2xl font-black text-[#071c46] block mt-0.5 sm:mt-2 leading-none">
-              {metrics.hoursProgress ?? 0}%
+              Active
             </span>
             <span className="text-[9px] sm:text-xs font-bold text-[#00c5b5] mt-0.5 sm:mt-1 block">On track</span>
           </div>

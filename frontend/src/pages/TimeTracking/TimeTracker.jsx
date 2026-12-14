@@ -732,22 +732,15 @@ export default function TimeTracker({ currentUser }) {
                     </div>
                   </div>
 
-                  {/* Time Budget Progress Bar */}
+                  {/* Time Utilization Status */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                       <span>Time Utilization</span>
                       <span className="font-semibold tabular-nums">{budgetPct}%</span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          totalTrackedHours > estHours && estHours > 0
-                            ? 'bg-amber-500'
-                            : 'bg-gradient-to-r from-[#071c46] via-[#009e91] to-[#00c5b5] dark:from-[#009e91] dark:to-[#19d6c6]'
-                        }`}
-                        style={{ width: `${budgetPct}%` }}
-                      />
-                    </div>
+                    <span className="text-[10px] text-[#00c5b5] font-medium">
+                      {budgetPct >= 100 ? 'Budget met' : 'On track'}
+                    </span>
                   </div>
 
                   {/* Action Controls */}
