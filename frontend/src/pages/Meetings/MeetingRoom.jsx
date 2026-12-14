@@ -50,7 +50,7 @@ function createSyntheticMediaStream(userName) {
     vx: (Math.random() - 0.5) * 2,
     vy: (Math.random() - 0.5) * 2,
     radius: Math.random() * 4 + 2,
-    color: ['#4ade80', '#20b875', '#38bdf8', '#a855f7'][Math.floor(Math.random() * 4)]
+    color: ['#19d6c6', '#00c5b5', '#38bdf8', '#a855f7'][Math.floor(Math.random() * 4)]
   }));
 
   function draw() {
@@ -61,14 +61,14 @@ function createSyntheticMediaStream(userName) {
     const g1X = 320 + Math.sin(time * 0.7) * 200;
     const g1Y = 240 + Math.cos(time * 0.5) * 150;
     const bgGradient = ctx.createRadialGradient(g1X, g1Y, 30, 320, 240, 400);
-    bgGradient.addColorStop(0, '#0c382e');
-    bgGradient.addColorStop(0.5, '#072035');
-    bgGradient.addColorStop(1, '#04101d');
+    bgGradient.addColorStop(0, '#071c46');
+    bgGradient.addColorStop(0.5, '#071c46');
+    bgGradient.addColorStop(1, '#061638');
     ctx.fillStyle = bgGradient;
     ctx.fillRect(0, 0, 640, 480);
 
     // Grid Overlay
-    ctx.strokeStyle = 'rgba(32, 184, 117, 0.08)';
+    ctx.strokeStyle = 'rgba(0, 197, 181, 0.08)';
     ctx.lineWidth = 1;
     for (let x = 0; x < 640; x += 40) {
       ctx.beginPath();
@@ -103,7 +103,7 @@ function createSyntheticMediaStream(userName) {
     const centerY = 210;
 
     // Pulsing Outer Ring
-    ctx.strokeStyle = '#20b875';
+    ctx.strokeStyle = '#00c5b5';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.arc(centerX, centerY, 80 + Math.sin(time * 2) * 8, 0, Math.PI * 2);
@@ -118,8 +118,8 @@ function createSyntheticMediaStream(userName) {
 
     // Central Avatar Node
     const orbGradient = ctx.createRadialGradient(centerX, centerY, 10, centerX, centerY, 65);
-    orbGradient.addColorStop(0, '#34d399');
-    orbGradient.addColorStop(1, '#059669');
+    orbGradient.addColorStop(0, '#19d6c6');
+    orbGradient.addColorStop(1, '#009e91');
     ctx.fillStyle = orbGradient;
     ctx.beginPath();
     ctx.arc(centerX, centerY, 65, 0, Math.PI * 2);
@@ -133,7 +133,7 @@ function createSyntheticMediaStream(userName) {
     ctx.fillText((userName || 'User').substring(0, 2).toUpperCase(), centerX, centerY - 2);
 
     // Live Camera Viewfinder Corner Crosshairs
-    ctx.strokeStyle = '#4ade80';
+    ctx.strokeStyle = '#19d6c6';
     ctx.lineWidth = 3;
     const margin = 30;
     const lineLen = 20;
@@ -194,8 +194,8 @@ function createSyntheticMediaStream(userName) {
       const x = startX + i * (barWidth + barGap);
 
       const barGrad = ctx.createLinearGradient(0, baseBarY - height, 0, baseBarY);
-      barGrad.addColorStop(0, '#4ade80');
-      barGrad.addColorStop(1, '#059669');
+      barGrad.addColorStop(0, '#19d6c6');
+      barGrad.addColorStop(1, '#009e91');
 
       ctx.fillStyle = barGrad;
       ctx.fillRect(x, baseBarY - height, barWidth, height);
@@ -250,14 +250,14 @@ function createMobilePresentationStream(presenterName, meetingTitle) {
   function draw() {
     frame++;
     const bgGrad = ctx.createLinearGradient(0, 0, 1280, 720);
-    bgGrad.addColorStop(0, '#041527');
-    bgGrad.addColorStop(0.5, '#072b1e');
-    bgGrad.addColorStop(1, '#020b14');
+    bgGrad.addColorStop(0, '#061638');
+    bgGrad.addColorStop(0.5, '#061638');
+    bgGrad.addColorStop(1, '#040e24');
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, 1280, 720);
 
     // Presentation Grid Overlay
-    ctx.strokeStyle = 'rgba(32, 184, 117, 0.12)';
+    ctx.strokeStyle = 'rgba(0, 197, 181, 0.12)';
     ctx.lineWidth = 1.5;
     for (let x = 0; x < 1280; x += 60) {
       ctx.beginPath();
@@ -273,7 +273,7 @@ function createMobilePresentationStream(presenterName, meetingTitle) {
     }
 
     // Top Header Banner
-    ctx.fillStyle = '#20b875';
+    ctx.fillStyle = '#00c5b5';
     ctx.fillRect(40, 40, 1200, 70);
 
     ctx.fillStyle = '#ffffff';
@@ -282,8 +282,8 @@ function createMobilePresentationStream(presenterName, meetingTitle) {
     ctx.fillText('📱 LIVE MOBILE PRESENTATION STREAM', 65, 85);
 
     // Content Box
-    ctx.fillStyle = 'rgba(9, 35, 61, 0.85)';
-    ctx.strokeStyle = '#20b875';
+    ctx.fillStyle = 'rgba(7, 28, 70, 0.85)';
+    ctx.strokeStyle = '#00c5b5';
     ctx.lineWidth = 3;
     if (ctx.roundRect) {
       ctx.beginPath();
@@ -295,7 +295,7 @@ function createMobilePresentationStream(presenterName, meetingTitle) {
     }
 
     // Presenter Info
-    ctx.fillStyle = '#4ade80';
+    ctx.fillStyle = '#19d6c6';
     ctx.font = 'bold 36px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`Presenter: ${presenterName || 'Mobile Presenter'}`, 640, 320);
@@ -352,7 +352,7 @@ const RemoteVideoTile = memo(function RemoteVideoTile({ peer, layout, isFeatured
   const badgePadding = layout === 'compact' ? 'px-1.5 py-0.5' : 'px-2 py-0.5 sm:px-3 sm:py-1';
 
   return (
-    <div className={`relative bg-[#09233d] border ${isFeatured ? 'border-2 border-[#20b875]' : 'border border-[#13523c]'} rounded-xl sm:rounded-2xl overflow-hidden aspect-video shadow-lg flex flex-col items-center justify-center group w-full h-full`}>
+    <div className={`relative bg-[#071c46] border ${isFeatured ? 'border-2 border-[#00c5b5]' : 'border border-[#13326b]'} rounded-xl sm:rounded-2xl overflow-hidden aspect-video shadow-lg flex flex-col items-center justify-center group w-full h-full`}>
       {/* Remote Video Stream */}
       <video
         ref={videoRef}
@@ -369,10 +369,10 @@ const RemoteVideoTile = memo(function RemoteVideoTile({ peer, layout, isFeatured
             e.stopPropagation();
             onPin();
           }}
-          className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#072b1e]/95 hover:bg-[#20b875] text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-black shadow-2xl border border-emerald-400/50 flex items-center gap-1.5 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
+          className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#061638]/95 hover:bg-[#00c5b5] text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-black shadow-2xl border border-teal-400/50 flex items-center gap-1.5 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
           title={isPinned ? 'Unpin from entire screen' : `Pin ${peer.name} to entire screen`}
         >
-          <svg className="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+          <svg className="w-3.5 h-3.5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
             <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5v6l1 1 1-1v-6h5v-2l-2-2z" />
           </svg>
           <span>{isPinned ? 'Unpin Screen' : 'Pin to Entire Screen'}</span>
@@ -381,26 +381,26 @@ const RemoteVideoTile = memo(function RemoteVideoTile({ peer, layout, isFeatured
 
       {/* Camera Off / Waiting Avatar Overlay */}
       {!hasVideoStream && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gradient-to-b from-[#0b2844] to-[#061829] p-2">
-          <div className={`${avatarSize} rounded-full ${peer.bgColor || 'bg-[#09233d]'} text-white font-black flex items-center justify-center ring-2 sm:ring-4 ring-emerald-500/30 shadow-xl`}>
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-gradient-to-b from-[#0b2452] to-[#061638] p-2">
+          <div className={`${avatarSize} rounded-full ${peer.bgColor || 'bg-[#071c46]'} text-white font-black flex items-center justify-center ring-2 sm:ring-4 ring-teal-500/30 shadow-xl`}>
             {(peer.name || 'P').split(' ').map((n) => n[0]).join('').toUpperCase()}
           </div>
           {layout !== 'compact' && (
-            <span className="text-[10px] sm:text-xs font-semibold text-emerald-200 mt-1 sm:mt-2 hidden xs:block">Camera Off</span>
+            <span className="text-[10px] sm:text-xs font-semibold text-teal-200 mt-1 sm:mt-2 hidden xs:block">Camera Off</span>
           )}
         </div>
       )}
 
       {/* Role Badge — hidden on mobile to prevent tile clutter */}
       {layout !== 'compact' && (
-        <p className="hidden sm:block absolute top-2 left-2 z-20 text-[9px] font-bold text-emerald-300 bg-[#072b1e]/80 px-2 py-0.5 rounded-md border border-[#0e4733]">
+        <p className="hidden sm:block absolute top-2 left-2 z-20 text-[9px] font-bold text-teal-300 bg-[#061638]/80 px-2 py-0.5 rounded-md border border-[#0b2452]">
           {peer.role || 'Live Participant'}
         </p>
       )}
 
       {/* Participant Footer Info */}
-      <div className={`absolute bottom-1.5 left-1.5 z-20 bg-[#072b1e]/90 backdrop-blur-md ${badgePadding} rounded-lg border border-[#0e4733] flex items-center gap-1 max-w-[85%]`}>
-        <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] shrink-0"></span>
+      <div className={`absolute bottom-1.5 left-1.5 z-20 bg-[#061638]/90 backdrop-blur-md ${badgePadding} rounded-lg border border-[#0b2452] flex items-center gap-1 max-w-[85%]`}>
+        <span className="w-1.5 h-1.5 rounded-full bg-[#19d6c6] shrink-0"></span>
         <span className={`${nameFontSize} font-extrabold text-white truncate`}>{peer.name}</span>
         {peer.handRaised && (
           <svg className="w-3 h-3 text-amber-400 animate-bounce shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -410,9 +410,9 @@ const RemoteVideoTile = memo(function RemoteVideoTile({ peer, layout, isFeatured
       </div>
 
       {/* Mic Status Indicator Icon */}
-      <div className="absolute top-1.5 right-1.5 z-20 bg-[#072b1e]/90 backdrop-blur-md p-1 rounded-md border border-[#0e4733]">
+      <div className="absolute top-1.5 right-1.5 z-20 bg-[#061638]/90 backdrop-blur-md p-1 rounded-md border border-[#0b2452]">
         {peer.micOn ? (
-          <svg className="w-3 h-3 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-3 h-3 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z" />
           </svg>
         ) : (
@@ -551,7 +551,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
             micOn: existing?.micOn ?? true,
             videoOn: freshStream.getVideoTracks().length > 0,
             handRaised: existing?.handRaised ?? false,
-            bgColor: existing?.bgColor || 'bg-[#09233d]'
+            bgColor: existing?.bgColor || 'bg-[#071c46]'
           }
         };
       });
@@ -675,7 +675,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
             micOn: peer.micOn,
             videoOn: peer.videoOn,
             handRaised: peer.handRaised,
-            bgColor: 'bg-[#09233d]'
+            bgColor: 'bg-[#071c46]'
           }
         }));
 
@@ -713,7 +713,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           micOn: newPeer.micOn,
           videoOn: newPeer.videoOn,
           handRaised: newPeer.handRaised,
-          bgColor: 'bg-[#09233d]'
+          bgColor: 'bg-[#071c46]'
         }
       }));
     });
@@ -1097,7 +1097,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
     <div className="fixed inset-0 z-[99999] bg-slate-50 text-slate-900 flex flex-col overflow-hidden font-sans">
       {/* Toast Notification */}
       {toastNotification && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-[100000] bg-[#20b875] text-white px-5 py-2.5 rounded-2xl shadow-2xl font-extrabold text-xs flex items-center gap-2.5 border border-emerald-300 animate-in fade-in slide-in-from-top-4 duration-300">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-[100000] bg-[#00c5b5] text-white px-5 py-2.5 rounded-2xl shadow-2xl font-extrabold text-xs flex items-center gap-2.5 border border-teal-300 animate-in fade-in slide-in-from-top-4 duration-300">
           <svg className="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
           </svg>
@@ -1106,7 +1106,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
       )}
       {chatNotification && (
         <div
-          className="fixed bottom-24 left-1/2 z-[100000] w-[min(92vw,22rem)] -translate-x-1/2 rounded-2xl border border-emerald-200/60 bg-white/95 backdrop-blur-md shadow-2xl overflow-hidden"
+          className="fixed bottom-24 left-1/2 z-[100000] w-[min(92vw,22rem)] -translate-x-1/2 rounded-2xl border border-teal-200/60 bg-white/95 backdrop-blur-md shadow-2xl overflow-hidden"
           style={{ animation: 'slideUpFadeIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both' }}
         >
           <style>{`
@@ -1122,13 +1122,13 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
 
           {/* Progress bar — shrinks over 5 s to signal auto-dismiss */}
           <div
-            className="h-0.5 bg-[#20b875] origin-left"
+            className="h-0.5 bg-[#00c5b5] origin-left"
             style={{ animation: 'shrinkBar 5s linear forwards' }}
           />
 
           <div className="px-4 py-3 flex items-start gap-3">
             {/* Sender avatar */}
-            <div className="shrink-0 w-9 h-9 rounded-full bg-[#20b875] text-white font-black text-sm flex items-center justify-center shadow-md">
+            <div className="shrink-0 w-9 h-9 rounded-full bg-[#00c5b5] text-white font-black text-sm flex items-center justify-center shadow-md">
               {(chatNotification.senderName || 'U').charAt(0).toUpperCase()}
             </div>
 
@@ -1143,8 +1143,8 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
               className="flex-1 text-left min-w-0 cursor-pointer"
             >
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-[#20b875]">Meeting Chat</span>
-                <span className="w-1 h-1 rounded-full bg-[#4ade80] animate-pulse"></span>
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#00c5b5]">Meeting Chat</span>
+                <span className="w-1 h-1 rounded-full bg-[#19d6c6] animate-pulse"></span>
               </div>
               <p className="text-xs font-extrabold text-slate-900 truncate mt-0.5">{chatNotification.senderName}</p>
               <p className="text-xs text-slate-500 mt-0.5 line-clamp-2 leading-relaxed">{chatNotification.message}</p>
@@ -1168,7 +1168,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
       {/* Top Header */}
       <header className="bg-white border-b border-slate-200 px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#20b875] text-white font-extrabold flex items-center justify-center text-sm shadow-md shadow-[#20b875]/20 shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#00c5b5] text-white font-extrabold flex items-center justify-center text-sm shadow-md shadow-[#00c5b5]/20 shrink-0">
             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
@@ -1177,8 +1177,8 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
             <h1 className="font-black text-sm sm:text-base text-slate-900 tracking-tight truncate max-w-[110px] xs:max-w-[170px] sm:max-w-md">
               {liveMeetingData?.title || 'Live Video Conference'}
             </h1>
-            <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse"></span> LIVE
+            <span className="bg-teal-50 border border-teal-200 text-teal-700 text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#19d6c6] animate-pulse"></span> LIVE
             </span>
           </div>
         </div>
@@ -1188,9 +1188,9 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           <button
             type="button"
             onClick={handleCopyLink}
-            className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-emerald-700 text-xs font-extrabold px-3 py-1.5 rounded-full transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-teal-700 text-xs font-extrabold px-3 py-1.5 rounded-full transition-all shadow-xs cursor-pointer"
           >
-            <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002-2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
             </svg>
             <span>{copiedLink ? 'Copied' : 'Link'}</span>
@@ -1204,7 +1204,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
             }}
             className={`w-9 h-9 rounded-full border text-xs font-bold flex items-center justify-center transition-all cursor-pointer ${
               sidebarOpen && activeTab === 'chat'
-                ? 'bg-[#20b875] text-white border-[#20b875] shadow-md'
+                ? 'bg-[#00c5b5] text-white border-[#00c5b5] shadow-md'
                 : 'bg-slate-100 text-slate-600 hover:text-slate-900 border-slate-200'
             }`}
             title="In-Meeting Chat"
@@ -1222,7 +1222,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
             }}
             className={`px-2.5 py-1.5 rounded-full border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
               sidebarOpen && activeTab === 'people'
-                ? 'bg-[#20b875] text-white border-[#20b875] shadow-md'
+                ? 'bg-[#00c5b5] text-white border-[#00c5b5] shadow-md'
                 : 'bg-slate-100 text-slate-600 hover:text-slate-900 border-slate-200'
             }`}
             title="Participants List"
@@ -1252,19 +1252,19 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
               return (
                 <div className="w-full max-w-6xl h-full flex-1 flex flex-col gap-3 relative" style={{ minHeight: 0 }}>
                   {/* Top Floating Pinned Banner */}
-                  <div className="w-full bg-[#072b1e]/95 border border-[#20b875]/40 backdrop-blur-md px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl flex items-center justify-between shadow-xl z-20">
+                  <div className="w-full bg-[#061638]/95 border border-[#00c5b5]/40 backdrop-blur-md px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl flex items-center justify-between shadow-xl z-20">
                     <div className="flex items-center gap-2 sm:gap-2.5 truncate">
-                      <svg className="w-4 h-4 text-emerald-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-teal-400 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5v6l1 1 1-1v-6h5v-2l-2-2z" />
                       </svg>
                       <span className="text-xs sm:text-sm font-black text-white tracking-wide truncate">
-                        PINNED FULL SCREEN VIEW: <span className="text-emerald-300">{pinnedName}</span> <span className="text-[10px] text-gray-300 font-normal hidden sm:inline">(Viewing full screen on your device)</span>
+                        PINNED FULL SCREEN VIEW: <span className="text-teal-300">{pinnedName}</span> <span className="text-[10px] text-gray-300 font-normal hidden sm:inline">(Viewing full screen on your device)</span>
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setPinnedPeerId(null)}
-                      className="bg-[#20b875] hover:bg-[#189960] text-white font-extrabold text-xs px-3 sm:px-4 py-1.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0 ml-2"
+                      className="bg-[#00c5b5] hover:bg-[#009e91] text-white font-extrabold text-xs px-3 sm:px-4 py-1.5 rounded-xl transition-all shadow-md active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0 ml-2"
                     >
                       <svg className="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
@@ -1274,7 +1274,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                   </div>
 
                   {/* Main Expanded Video Stage */}
-                  <div className="flex-1 relative bg-[#09233d] border-2 border-[#20b875] rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center min-h-[45vh] group">
+                  <div className="flex-1 relative bg-[#071c46] border-2 border-[#00c5b5] rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center min-h-[45vh] group">
                     {isLocalPinned ? (
                       <video
                         ref={localVideoRef}
@@ -1306,16 +1306,16 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                     {/* Camera Off Avatar Overlay */}
                     {!isPinnedVideoOn && (
                       <div className="flex flex-col items-center gap-3 z-10">
-                        <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-[#20b875] text-white font-black text-2xl sm:text-4xl flex items-center justify-center ring-4 ring-[#4ade80]/30 shadow-xl">
+                        <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-[#00c5b5] text-white font-black text-2xl sm:text-4xl flex items-center justify-center ring-4 ring-[#19d6c6]/30 shadow-xl">
                           {pinnedName.charAt(0).toUpperCase()}
                         </div>
-                        <span className="text-xs sm:text-sm font-semibold text-emerald-200">Camera Off</span>
+                        <span className="text-xs sm:text-sm font-semibold text-teal-200">Camera Off</span>
                       </div>
                     )}
 
                     {/* Footer Name Badge */}
-                    <div className="absolute bottom-3 left-3 z-20 bg-[#072b1e]/90 backdrop-blur-md px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-[#166046] flex items-center gap-2 shadow-lg max-w-[85%]">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#4ade80] shrink-0"></span>
+                    <div className="absolute bottom-3 left-3 z-20 bg-[#061638]/90 backdrop-blur-md px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border border-[#0e2c64] flex items-center gap-2 shadow-lg max-w-[85%]">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#19d6c6] shrink-0"></span>
                       <span className="text-xs font-black text-white truncate">
                         {pinnedName} {isLocalPinned ? '(You)' : ''}
                       </span>
@@ -1325,9 +1325,9 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                     <button
                       type="button"
                       onClick={() => setPinnedPeerId(null)}
-                      className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#072b1e]/95 hover:bg-[#20b875] text-white px-4 py-2.5 rounded-full text-xs font-black shadow-2xl border border-emerald-400/50 flex items-center gap-2 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
+                      className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#061638]/95 hover:bg-[#00c5b5] text-white px-4 py-2.5 rounded-full text-xs font-black shadow-2xl border border-teal-400/50 flex items-center gap-2 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
                     >
-                      <svg className="w-4 h-4 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5v6l1 1 1-1v-6h5v-2l-2-2z" />
                       </svg>
                       <span>Unpin from Entire Screen</span>
@@ -1339,7 +1339,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                     {!isLocalPinned && (
                       <div
                         onClick={() => setPinnedPeerId('local')}
-                        className="w-32 h-20 shrink-0 cursor-pointer rounded-xl overflow-hidden border border-emerald-500/40 relative bg-[#09233d] hover:border-emerald-400 transition-all shadow-md group"
+                        className="w-32 h-20 shrink-0 cursor-pointer rounded-xl overflow-hidden border border-teal-500/40 relative bg-[#071c46] hover:border-teal-400 transition-all shadow-md group"
                         title="Click to pin your video"
                       >
                         <video
@@ -1358,7 +1358,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                         <div
                           key={peer.socketId}
                           onClick={() => setPinnedPeerId(peer.socketId)}
-                          className="w-32 h-20 shrink-0 cursor-pointer rounded-xl overflow-hidden border border-slate-700 relative bg-[#09233d] hover:border-emerald-400 transition-all shadow-md group"
+                          className="w-32 h-20 shrink-0 cursor-pointer rounded-xl overflow-hidden border border-slate-700 relative bg-[#071c46] hover:border-teal-400 transition-all shadow-md group"
                           title={`Click to pin ${peer.name}`}
                         >
                           <RemoteVideoTile peer={peer} layout="compact" isFeatured={false} onPin={() => setPinnedPeerId(peer.socketId)} isPinned={false} />
@@ -1371,7 +1371,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           ) : layout === 'focus' && totalParticipantsCount > 1 ? (
             <div className="w-full max-w-6xl flex gap-3 sm:gap-4 h-full" style={{ minHeight: 0 }}>
               {/* Featured / Speaker Tile — Local User */}
-              <div className="flex-1 relative bg-[#09233d] border-2 border-[#20b875] rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center group" style={{ aspectRatio: '16/9', minHeight: 200 }}>
+              <div className="flex-1 relative bg-[#071c46] border-2 border-[#00c5b5] rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center group" style={{ aspectRatio: '16/9', minHeight: 200 }}>
                 <video
                   ref={localVideoRef}
                   autoPlay
@@ -1383,30 +1383,30 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                 />
                 {!videoOn && (
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-24 h-24 rounded-full bg-[#20b875] text-white font-black text-3xl flex items-center justify-center ring-4 ring-[#4ade80]/30 shadow-lg">
+                    <div className="w-24 h-24 rounded-full bg-[#00c5b5] text-white font-black text-3xl flex items-center justify-center ring-4 ring-[#19d6c6]/30 shadow-lg">
                       {(currentUser?.name || 'Y').charAt(0).toUpperCase()}
                     </div>
-                    <span className="text-sm font-semibold text-emerald-200">Camera Off</span>
+                    <span className="text-sm font-semibold text-teal-200">Camera Off</span>
                   </div>
                 )}
                 {/* Pin Hover Overlay for Local User */}
                 <button
                   type="button"
                   onClick={() => setPinnedPeerId(pinnedPeerId === 'local' ? null : 'local')}
-                  className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#072b1e]/95 hover:bg-[#20b875] text-white px-3.5 py-2 rounded-full text-xs font-black shadow-2xl border border-emerald-400/50 flex items-center gap-2 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
+                  className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#061638]/95 hover:bg-[#00c5b5] text-white px-3.5 py-2 rounded-full text-xs font-black shadow-2xl border border-teal-400/50 flex items-center gap-2 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
                   title="Pin your video to entire screen"
                 >
-                  <svg className="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5v6l1 1 1-1v-6h5v-2l-2-2z" />
                   </svg>
                   <span>Pin to Entire Screen</span>
                 </button>
                 {/* Featured badge */}
-                <span className="absolute top-3 left-3 z-20 bg-[#20b875] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                <span className="absolute top-3 left-3 z-20 bg-[#00c5b5] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span> FEATURED
                 </span>
-                <div className="absolute bottom-3 left-3 bg-[#072b1e]/90 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#166046] flex items-center gap-2 max-w-[88%] shadow-md">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#4ade80] shrink-0"></span>
+                <div className="absolute bottom-3 left-3 bg-[#061638]/90 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#0e2c64] flex items-center gap-2 max-w-[88%] shadow-md">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#19d6c6] shrink-0"></span>
                   <span className="text-xs font-extrabold text-white truncate">
                     {currentUser?.name || 'You'} (You) {screenSharing ? '[Sharing]' : ''}
                   </span>
@@ -1416,9 +1416,9 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                     </svg>
                   )}
                 </div>
-                <div className="absolute top-3 right-3 bg-[#072b1e]/90 backdrop-blur-md p-2 rounded-xl border border-[#166046] shadow-md">
+                <div className="absolute top-3 right-3 bg-[#061638]/90 backdrop-blur-md p-2 rounded-xl border border-[#0e2c64] shadow-md">
                   {micOn ? (
-                    <svg className="w-4 h-4 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-4 h-4 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z" />
                     </svg>
                   ) : (
@@ -1441,7 +1441,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           ) : layout === 'compact' ? (
             <div className={`w-full max-w-6xl grid gap-2 ${compactGridCols}`}>
               {/* LOCAL USER — Compact Tile */}
-              <div className="relative bg-[#09233d] border border-[#20b875] rounded-xl overflow-hidden aspect-video shadow-lg flex items-center justify-center group">
+              <div className="relative bg-[#071c46] border border-[#00c5b5] rounded-xl overflow-hidden aspect-video shadow-lg flex items-center justify-center group">
                 <video
                   ref={localVideoRef}
                   autoPlay
@@ -1453,7 +1453,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                 />
                 {!videoOn && (
                   <div className="flex flex-col items-center gap-1">
-                    <div className="w-10 h-10 rounded-full bg-[#20b875] text-white font-black text-sm flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-[#00c5b5] text-white font-black text-sm flex items-center justify-center">
                       {(currentUser?.name || 'Y').charAt(0).toUpperCase()}
                     </div>
                   </div>
@@ -1462,23 +1462,23 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                 <button
                   type="button"
                   onClick={() => setPinnedPeerId(pinnedPeerId === 'local' ? null : 'local')}
-                  className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#072b1e]/95 hover:bg-[#20b875] text-white px-2.5 py-1 rounded-full text-[10px] font-black shadow-2xl border border-emerald-400/50 flex items-center gap-1 backdrop-blur-md cursor-pointer z-30"
+                  className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#061638]/95 hover:bg-[#00c5b5] text-white px-2.5 py-1 rounded-full text-[10px] font-black shadow-2xl border border-teal-400/50 flex items-center gap-1 backdrop-blur-md cursor-pointer z-30"
                   title="Pin your video to entire screen"
                 >
-                  <svg className="w-3 h-3 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3 h-3 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5v6l1 1 1-1v-6h5v-2l-2-2z" />
                   </svg>
                   <span>Pin Screen</span>
                 </button>
-                <div className="absolute bottom-1.5 left-1.5 bg-[#072b1e]/90 backdrop-blur-md px-2 py-0.5 rounded-lg border border-[#166046] flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80] shrink-0"></span>
+                <div className="absolute bottom-1.5 left-1.5 bg-[#061638]/90 backdrop-blur-md px-2 py-0.5 rounded-lg border border-[#0e2c64] flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#19d6c6] shrink-0"></span>
                   <span className="text-[10px] font-extrabold text-white truncate max-w-[80px]">
                     {currentUser?.name || 'You'}
                   </span>
                 </div>
-                <div className="absolute top-1.5 right-1.5 bg-[#072b1e]/90 backdrop-blur-md p-1 rounded-lg border border-[#166046]">
+                <div className="absolute top-1.5 right-1.5 bg-[#061638]/90 backdrop-blur-md p-1 rounded-lg border border-[#0e2c64]">
                   {micOn ? (
-                    <svg className="w-3 h-3 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3 h-3 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z" />
                     </svg>
                   ) : (
@@ -1498,9 +1498,9 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
               {totalParticipantsCount === 1 && (
                 <div
                   onClick={handleCopyLink}
-                  className="relative bg-white border-2 border-dashed border-emerald-200 hover:border-emerald-400 rounded-xl overflow-hidden aspect-video shadow-md flex flex-col items-center justify-center p-3 text-center cursor-pointer transition-all hover:bg-emerald-50"
+                  className="relative bg-white border-2 border-dashed border-teal-200 hover:border-teal-400 rounded-xl overflow-hidden aspect-video shadow-md flex flex-col items-center justify-center p-3 text-center cursor-pointer transition-all hover:bg-teal-50"
                 >
-                  <svg className="w-5 h-5 text-emerald-600 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-teal-600 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                   </svg>
                   <span className="text-[10px] font-black text-slate-700">{copiedLink ? 'Copied!' : 'Invite'}</span>
@@ -1511,7 +1511,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           ) : (
             <div className={`w-full ${totalParticipantsCount === 1 ? 'max-w-6xl h-full flex-1 flex flex-col justify-center items-center relative' : 'max-w-5xl grid gap-3 sm:gap-4 ' + galleryGridCols}`}>
               {/* LOCAL USER VIDEO TILE */}
-              <div className={`relative bg-[#09233d] border-2 border-[#20b875] rounded-xl sm:rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center group ${totalParticipantsCount === 1 ? 'w-full h-full max-h-[80vh] min-h-[60vh]' : 'aspect-video'}`}>
+              <div className={`relative bg-[#071c46] border-2 border-[#00c5b5] rounded-xl sm:rounded-3xl overflow-hidden shadow-2xl flex items-center justify-center group ${totalParticipantsCount === 1 ? 'w-full h-full max-h-[80vh] min-h-[60vh]' : 'aspect-video'}`}>
                 <video
                   ref={localVideoRef}
                   autoPlay
@@ -1524,10 +1524,10 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
 
                 {!videoOn && (
                   <div className="flex flex-col items-center gap-1 sm:gap-3 p-2">
-                    <div className="w-12 h-12 sm:w-28 sm:h-28 rounded-full bg-[#20b875] text-white font-black text-sm sm:text-4xl flex items-center justify-center ring-2 sm:ring-4 ring-[#4ade80]/30 shadow-lg">
+                    <div className="w-12 h-12 sm:w-28 sm:h-28 rounded-full bg-[#00c5b5] text-white font-black text-sm sm:text-4xl flex items-center justify-center ring-2 sm:ring-4 ring-[#19d6c6]/30 shadow-lg">
                       {(currentUser?.name || 'Y').charAt(0).toUpperCase()}
                     </div>
-                    <span className="text-[10px] sm:text-sm font-semibold text-emerald-200">Camera Off</span>
+                    <span className="text-[10px] sm:text-sm font-semibold text-teal-200">Camera Off</span>
                   </div>
                 )}
 
@@ -1535,18 +1535,18 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                 <button
                   type="button"
                   onClick={() => setPinnedPeerId(pinnedPeerId === 'local' ? null : 'local')}
-                  className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#072b1e]/95 hover:bg-[#20b875] text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-black shadow-2xl border border-emerald-400/50 flex items-center gap-1.5 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
+                  className="absolute inset-0 m-auto w-max h-max opacity-0 group-hover:opacity-100 transition-all duration-200 bg-[#061638]/95 hover:bg-[#00c5b5] text-white px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[10px] sm:text-xs font-black shadow-2xl border border-teal-400/50 flex items-center gap-1.5 backdrop-blur-md cursor-pointer z-30 transform hover:scale-105 active:scale-95"
                   title="Pin your video to entire screen"
                 >
-                  <svg className="w-3.5 h-3.5 text-emerald-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 text-teal-300 shrink-0" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5v6l1 1 1-1v-6h5v-2l-2-2z" />
                   </svg>
                   <span>Pin to Entire Screen</span>
                 </button>
 
                 {/* Local Participant Info */}
-                <div className="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 bg-[#072b1e]/90 backdrop-blur-md px-2 py-0.5 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-full border border-[#166046] flex items-center gap-1 sm:gap-2 max-w-[85%] shadow-md">
-                  <span className="w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-full bg-[#4ade80] shrink-0"></span>
+                <div className="absolute bottom-1.5 left-1.5 sm:bottom-3 sm:left-3 bg-[#061638]/90 backdrop-blur-md px-2 py-0.5 sm:px-3.5 sm:py-1.5 rounded-lg sm:rounded-full border border-[#0e2c64] flex items-center gap-1 sm:gap-2 max-w-[85%] shadow-md">
+                  <span className="w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-full bg-[#19d6c6] shrink-0"></span>
                   <span className="text-[10px] sm:text-xs font-extrabold text-white truncate">
                     {currentUser?.name || 'You'} (You) {screenSharing ? '[Sharing]' : ''}
                   </span>
@@ -1558,9 +1558,9 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                 </div>
 
                 {/* Local Mic Status */}
-                <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-[#072b1e]/90 backdrop-blur-md p-1 sm:p-2 rounded-md sm:rounded-xl border border-[#166046] shadow-md">
+                <div className="absolute top-1.5 right-1.5 sm:top-3 sm:right-3 bg-[#061638]/90 backdrop-blur-md p-1 sm:p-2 rounded-md sm:rounded-xl border border-[#0e2c64] shadow-md">
                   {micOn ? (
-                    <svg className="w-3 h-3 sm:w-4 sm:h-4 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3 h-3 sm:w-4 sm:h-4 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z" />
                     </svg>
                   ) : (
@@ -1580,9 +1580,9 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
               {totalParticipantsCount === 1 && (
                 <div
                   onClick={handleCopyLink}
-                  className="absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md border border-emerald-300 hover:border-emerald-500 px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
+                  className="absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-white/95 backdrop-blur-md border border-teal-300 hover:border-teal-500 px-4 py-2 rounded-full shadow-2xl flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
                 >
-                  <span className="w-2 h-2 rounded-full bg-[#20b875] animate-pulse"></span>
+                  <span className="w-2 h-2 rounded-full bg-[#00c5b5] animate-pulse"></span>
                   <span className="text-xs font-black text-slate-800">
                     {copiedLink ? 'Link Copied to Clipboard!' : 'Click to Copy Meeting Room Link'}
                   </span>
@@ -1607,7 +1607,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                   type="button"
                   onClick={() => setActiveTab('chat')}
                   className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                    activeTab === 'chat' ? 'bg-[#20b875] text-white' : 'text-slate-500 hover:text-slate-900'
+                    activeTab === 'chat' ? 'bg-[#00c5b5] text-white' : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   Meeting Chat
@@ -1616,7 +1616,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                   type="button"
                   onClick={() => setActiveTab('people')}
                   className={`text-xs font-bold px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
-                    activeTab === 'people' ? 'bg-[#20b875] text-white' : 'text-slate-500 hover:text-slate-900'
+                    activeTab === 'people' ? 'bg-[#00c5b5] text-white' : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   People ({totalParticipantsCount})
@@ -1650,14 +1650,14 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                           key={msg._id || idx}
                           className={`group relative rounded-2xl border transition-all ${
                             isOwn
-                              ? 'bg-emerald-50 border-emerald-200/80 ml-4'
+                              ? 'bg-teal-50 border-teal-200/80 ml-4'
                               : 'bg-slate-50 border-slate-200 mr-4'
                           }`}
                         >
                           {/* Message header: sender + time */}
                           <div className="flex items-center justify-between px-3 pt-2.5 pb-0.5">
                             <span className={`text-[11px] font-extrabold ${
-                              isOwn ? 'text-emerald-700' : 'text-slate-600'
+                              isOwn ? 'text-teal-700' : 'text-slate-600'
                             }`}>
                               {isOwn ? 'You' : msg.senderName}
                             </span>
@@ -1677,7 +1677,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                                       setEditingMsgId(msg._id);
                                       setEditingText(msg.message);
                                     }}
-                                    className="w-6 h-6 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-emerald-600 flex items-center justify-center transition-colors cursor-pointer"
+                                    className="w-6 h-6 rounded-lg bg-white hover:bg-teal-100 border border-teal-200 text-teal-600 flex items-center justify-center transition-colors cursor-pointer"
                                     title="Edit message"
                                   >
                                     <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1712,13 +1712,13 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                                   if (e.key === 'Enter') handleEditMessage(msg);
                                   if (e.key === 'Escape') setEditingMsgId(null);
                                 }}
-                                className="w-full bg-white border border-emerald-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                                className="w-full bg-white border border-teal-300 rounded-xl px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-400"
                               />
                               <div className="flex items-center gap-1.5 mt-1.5">
                                 <button
                                   type="button"
                                   onClick={() => handleEditMessage(msg)}
-                                  className="text-[10px] font-bold text-white bg-[#20b875] px-2.5 py-1 rounded-lg cursor-pointer hover:bg-[#189960]"
+                                  className="text-[10px] font-bold text-white bg-[#00c5b5] px-2.5 py-1 rounded-lg cursor-pointer hover:bg-[#009e91]"
                                 >
                                   Save
                                 </button>
@@ -1752,11 +1752,11 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     placeholder="Type meeting message..."
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#20b875]"
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#00c5b5]"
                   />
                   <button
                     type="submit"
-                    className="bg-[#20b875] hover:bg-[#189960] text-white font-bold px-3 py-2.5 rounded-xl text-xs transition-colors shrink-0 cursor-pointer"
+                    className="bg-[#00c5b5] hover:bg-[#009e91] text-white font-bold px-3 py-2.5 rounded-xl text-xs transition-colors shrink-0 cursor-pointer"
                   >
                     Send
                   </button>
@@ -1768,27 +1768,27 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
             {activeTab === 'people' && (
               <div className="flex-1 overflow-y-auto custom-scrollbar p-3.5 space-y-4">
                 <div>
-                  <div className="text-[11px] font-bold text-[#4ade80] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#4ade80]"></span>
+                  <div className="text-[11px] font-bold text-[#19d6c6] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#19d6c6]"></span>
                     <span>Joined Live Members ({totalParticipantsCount})</span>
                   </div>
                   <div className="space-y-2">
                     {/* Local User */}
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-full bg-[#20b875] text-white font-bold text-xs flex items-center justify-center">
+                        <div className="w-7 h-7 rounded-full bg-[#00c5b5] text-white font-bold text-xs flex items-center justify-center">
                           {(currentUser?.name || 'Y').charAt(0).toUpperCase()}
                         </div>
                         <div>
                             <span className="text-xs font-bold text-slate-900 block leading-tight">
                             {currentUser?.name || 'You'} (You)
                           </span>
-                          <span className="text-[10px] text-emerald-300 font-medium">Host / Local</span>
+                          <span className="text-[10px] text-teal-300 font-medium">Host / Local</span>
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
                         {micOn ? (
-                          <svg className="w-4 h-4 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-4 h-4 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z" />
                           </svg>
                         ) : (
@@ -1803,17 +1803,17 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                     {remotePeerList.map((p) => (
                       <div key={p.socketId} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-full bg-teal-600 text-white font-bold text-xs flex items-center justify-center">
                             {(p.name || 'P').charAt(0).toUpperCase()}
                           </div>
                           <div>
                             <span className="text-xs font-bold text-slate-900 block leading-tight">{p.name}</span>
-                            <span className="text-[10px] text-emerald-300 font-medium">{p.role}</span>
+                            <span className="text-[10px] text-teal-300 font-medium">{p.role}</span>
                           </div>
                         </div>
                         <div className="flex items-center gap-1">
                           {p.micOn ? (
-                            <svg className="w-4 h-4 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z" />
                             </svg>
                           ) : (
@@ -1840,7 +1840,7 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
             type="button"
             onClick={() => setLayoutMenuOpen((open) => !open)}
             className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border text-xs font-bold flex items-center justify-center transition-all shadow-md active:scale-95 cursor-pointer shrink-0 ${
-              layoutMenuOpen ? 'bg-emerald-100 border-emerald-300 text-emerald-700' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'
+              layoutMenuOpen ? 'bg-teal-100 border-teal-300 text-teal-700' : 'bg-slate-100 border-slate-200 text-slate-600 hover:bg-slate-200'
             }`}
             title="Choose meeting layout"
             aria-label="Choose meeting layout"
@@ -1910,16 +1910,16 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
                     setLayoutMenuOpen(false);
                   }}
                   className={`w-full rounded-lg px-2.5 py-2 text-left transition-colors flex items-center gap-2.5 ${
-                    layout === option.value ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-50'
+                    layout === option.value ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-50'
                   }`}
                 >
-                  <span className={layout === option.value ? 'text-emerald-600' : 'text-slate-400'}>{option.icon}</span>
+                  <span className={layout === option.value ? 'text-teal-600' : 'text-slate-400'}>{option.icon}</span>
                   <div>
                     <div className="text-xs font-bold leading-tight">{option.label}</div>
                     <div className="text-[9px] font-medium text-slate-400 leading-tight">{option.desc}</div>
                   </div>
                   {layout === option.value && (
-                    <svg className="w-3.5 h-3.5 text-emerald-500 ml-auto shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className="w-3.5 h-3.5 text-teal-500 ml-auto shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"/>
                     </svg>
                   )}
@@ -1934,13 +1934,13 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           onClick={toggleMic}
           className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border text-xs font-bold flex items-center justify-center transition-all shadow-md active:scale-95 cursor-pointer shrink-0 ${
             micOn
-              ? 'bg-slate-100 border-slate-200 text-emerald-600 hover:bg-slate-200'
+              ? 'bg-slate-100 border-slate-200 text-teal-600 hover:bg-slate-200'
               : 'bg-rose-600/20 border-rose-500/40 text-rose-400 hover:bg-rose-600/30'
           }`}
           title={micOn ? 'Mute Microphone' : 'Unmute Microphone'}
         >
           {micOn ? (
-            <svg className="w-5 h-5 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 016 0v6a3 3 0 01-3 3z" />
             </svg>
           ) : (
@@ -1956,13 +1956,13 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           onClick={toggleCamera}
           className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border text-xs font-bold flex items-center justify-center transition-all shadow-md active:scale-95 cursor-pointer shrink-0 ${
             videoOn
-              ? 'bg-slate-100 border-slate-200 text-emerald-600 hover:bg-slate-200'
+              ? 'bg-slate-100 border-slate-200 text-teal-600 hover:bg-slate-200'
               : 'bg-rose-600/20 border-rose-500/40 text-rose-400 hover:bg-rose-600/30'
           }`}
           title={videoOn ? 'Stop Camera' : 'Start Camera'}
         >
           {videoOn ? (
-            <svg className="w-5 h-5 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
           ) : (
@@ -1978,12 +1978,12 @@ export default function MeetingRoom({ meeting, currentUser, onLeave }) {
           onClick={toggleScreenShare}
           className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl border text-xs font-bold flex items-center justify-center transition-all shadow-md active:scale-95 cursor-pointer shrink-0 ${
             screenSharing
-              ? 'bg-[#20b875] border-[#4ade80] text-white animate-pulse'
-              : 'bg-slate-100 border-slate-200 text-emerald-600 hover:bg-slate-200'
+              ? 'bg-[#00c5b5] border-[#19d6c6] text-white animate-pulse'
+              : 'bg-slate-100 border-slate-200 text-teal-600 hover:bg-slate-200'
           }`}
           title="Share Screen"
         >
-          <svg className="w-5 h-5 text-[#4ade80]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-[#19d6c6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
         </button>

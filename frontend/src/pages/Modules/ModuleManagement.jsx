@@ -1,437 +1,1156 @@
-import { useState, useEffect } from 'react';
-import { fetchApi } from '../../config/api';
-import Icon from '../../components/Icon';
-import LoadingSpinner from '../../components/Loader/LoadingSpinner';
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  AlertTriangleIcon,
+  EyeIcon,
+  LayersIcon,
+  MoreHorizontalIcon,
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+  Trash2Icon,
+  UserRoundIcon,
+  UsersIcon,
+} from 'lucide-react'
+import { toast } from 'sonner'
 
-const KEY_BADGE_COLORS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200',
-  'bg-blue-50 text-blue-700 border-blue-200',
-  'bg-purple-50 text-purple-700 border-purple-200',
-  'bg-amber-50 text-amber-800 border-amber-200',
-  'bg-indigo-50 text-indigo-700 border-indigo-200',
-  'bg-rose-50 text-rose-700 border-rose-200',
-  'bg-teal-50 text-teal-700 border-teal-200',
-  'bg-cyan-50 text-cyan-700 border-cyan-200',
-];
+import { fetchApi } from '../../config/api'
+import LoadingSpinner from '../../components/Loader/LoadingSpinner'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  DeadlineMeta,
+  DeveloperMultiSelect,
+  EmptyState,
+  ProjectCode,
+  SimpleTextStatus,
+} from '@/components/Projects/project-ui'
+import {
+  formatDate,
+  formatDeveloperNames,
+  getEffectiveDevelopers,
+  getExplicitDevelopers,
+} from '@/lib/project-utils'
 
-const getKeyBadgeColor = (keyStr, index = 0) => {
-  if (!keyStr) return KEY_BADGE_COLORS[index % KEY_BADGE_COLORS.length];
-  let hash = 0;
-  for (let i = 0; i < keyStr.length; i++) {
-    hash = keyStr.charCodeAt(i) + ((hash << 5) - hash);
+const EMPTY_MODULE_FORM = {
+  name: '',
+  description: '',
+  project: '',
+  assignedTeam: 'none',
+  assignedDevelopers: [],
+  estimatedHours: 10,
+  expectedCompletionDate: '',
+}
+
+function canManageModules(user) {
+  if (!user) return false
+  if (['superadmin', 'superior', 'manager', 'teamlead'].includes(user.role)) return true
+  const level = user.permissions?.canCreateModules
+  return level === true || level === 'write'
+}
+
+function getProjectId(module) {
+  return typeof module.project === 'object' ? module.project?._id : module.project
+}
+
+function getModuleDisplayStatus(module) {
+  return module?.developmentStatus || module?.status || 'Started'
+}
+
+function getMemberStatusEntry(doc, userId) {
+  if (!doc || !Array.isArray(doc.memberStatuses) || !userId) return null
+  const targetId = String(userId)
+  return (
+    doc.memberStatuses.find((entry) => {
+      if (!entry) return false
+      const entryUserId =
+        typeof entry.user === 'object' ? entry.user?._id : entry.user
+      return String(entryUserId || '') === targetId
+    }) || null
+  )
+}
+
+function ModuleCard({
+  module,
+  canManage,
+  canDelete,
+  onView,
+  onEdit,
+  onAssign,
+  onDelete,
+}) {
+  const team = module.assignedTeam
+  const devSummary = formatDeveloperNames(module, 2)
+  const displayStatus = getModuleDisplayStatus(module)
+
+  return (
+    <div
+      onClick={() => onView(module)}
+      className="group relative flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4 transition-all hover:border-[#00c5b5]/60 cursor-pointer"
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <ProjectCode code={module.moduleId} />
+            <SimpleTextStatus status={displayStatus} />
+          </div>
+          <h4 className="mt-2 line-clamp-1 text-sm font-bold text-foreground group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
+            {module.name}
+          </h4>
+        </div>
+
+        {canManage ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={<Button variant="ghost" size="icon-sm" />}
+              aria-label="Module actions"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <MoreHorizontalIcon />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48" onClick={(e) => e.stopPropagation()}>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Module</DropdownMenuLabel>
+                <DropdownMenuItem onClick={() => onView(module)}>
+                  <EyeIcon /> View statuses
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onEdit(module)}>
+                  <PencilIcon /> Edit module
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onAssign(module)}>
+                  <UsersIcon /> Assign developers / team
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+              {canDelete ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onClick={() => onDelete(module)}>
+                    <Trash2Icon /> Delete module
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+      </div>
+
+      {module.description ? (
+        <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+          {module.description}
+        </p>
+      ) : null}
+
+      <div className="mt-auto space-y-2 rounded-lg border border-border/60 bg-muted/25 p-3 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
+            <UserRoundIcon className="size-3.5" />
+            Assigned Dev
+          </span>
+          <strong className="truncate text-right font-semibold text-foreground">
+            {devSummary}
+          </strong>
+        </div>
+
+        {team?.name ? (
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
+              <UsersIcon className="size-3.5" /> Team
+            </span>
+            <span className="truncate font-medium text-foreground">{team.name}</span>
+          </div>
+        ) : null}
+
+        {module.expectedCompletionDate ? (
+          <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2">
+            <span className="text-muted-foreground">Target date</span>
+            <span className="font-medium text-foreground">
+              {formatDate(module.expectedCompletionDate)}
+            </span>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+function ModuleForm({
+  initialModule,
+  projects,
+  teams,
+  employees,
+  defaultProjectId,
+  onCancel,
+  onSaved,
+}) {
+  const isEdit = Boolean(initialModule)
+  const [formData, setFormData] = useState(() =>
+    initialModule
+      ? {
+          name: initialModule.name || '',
+          description: initialModule.description || '',
+          project: getProjectId(initialModule) || '',
+          assignedTeam: initialModule.assignedTeam?._id || 'none',
+          assignedDevelopers: getExplicitDevelopers(initialModule).map((d) =>
+            String(d._id)
+          ),
+          estimatedHours: initialModule.estimatedHours ?? 10,
+          expectedCompletionDate: initialModule.expectedCompletionDate
+            ? new Date(initialModule.expectedCompletionDate).toISOString().slice(0, 10)
+            : '',
+        }
+      : {
+          ...EMPTY_MODULE_FORM,
+          project: defaultProjectId || projects[0]?._id || '',
+        }
+  )
+  const [submitting, setSubmitting] = useState(false)
+
+  const update = (patch) => setFormData((prev) => ({ ...prev, ...patch }))
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!formData.name.trim()) {
+      toast.error('Module name is required')
+      return
+    }
+    if (!formData.project) {
+      toast.error('Please select a project')
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const payload = {
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        project: formData.project,
+        assignedTeam: formData.assignedTeam === 'none' ? '' : formData.assignedTeam,
+        assignedDevelopers: formData.assignedDevelopers,
+        assignedDeveloper: formData.assignedDevelopers[0] || '',
+        estimatedHours: Number(formData.estimatedHours) || 0,
+        expectedCompletionDate: formData.expectedCompletionDate || undefined,
+      }
+
+      if (isEdit) {
+        await fetchApi(`/modules/${initialModule._id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Module updated', { description: payload.name })
+      } else {
+        await fetchApi('/modules', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Module created', { description: payload.name })
+      }
+      onSaved()
+    } catch (err) {
+      toast.error(isEdit ? 'Could not update module' : 'Could not create module', {
+        description: err.message,
+      })
+    } finally {
+      setSubmitting(false)
+    }
   }
-  const colorIndex = Math.abs(hash) % KEY_BADGE_COLORS.length;
-  return KEY_BADGE_COLORS[colorIndex];
-};
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label>Project</Label>
+          <Select
+            value={formData.project}
+            onValueChange={(value) => update({ project: value || '' })}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue>
+                {(value) =>
+                  projects.find((project) => project._id === value)?.name || 'Select project'
+                }
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {projects.map((project) => (
+                <SelectItem key={project._id} value={project._id}>
+                  {project.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="module-name">Module name</Label>
+          <Input
+            id="module-name"
+            required
+            value={formData.name}
+            onChange={(event) => update({ name: event.target.value })}
+            placeholder="e.g. Authentication"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="module-description">Description</Label>
+        <Textarea
+          id="module-description"
+          value={formData.description}
+          onChange={(event) => update({ description: event.target.value })}
+          placeholder="What does this module cover? (optional)"
+          rows={2}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <Label>Assigned developer(s)</Label>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {formData.assignedDevelopers.length} selected
+          </span>
+        </div>
+        <DeveloperMultiSelect
+          employees={employees}
+          selectedIds={formData.assignedDevelopers}
+          onChange={(nextIds) => update({ assignedDevelopers: nextIds })}
+        />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label>Assigned team</Label>
+          <Select
+            value={formData.assignedTeam}
+            onValueChange={(value) => update({ assignedTeam: value || 'none' })}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue>
+                {(value) =>
+                  !value || value === 'none'
+                    ? 'Unassigned'
+                    : teams.find((team) => team._id === value)?.name || 'Select team'
+                }
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Unassigned</SelectItem>
+              {teams.map((team) => (
+                <SelectItem key={team._id} value={team._id}>
+                  {team.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="module-due">Expected completion</Label>
+          <Input
+            id="module-due"
+            type="date"
+            value={formData.expectedCompletionDate}
+            onChange={(event) => update({ expectedCompletionDate: event.target.value })}
+          />
+        </div>
+      </div>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={submitting}
+          className="bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#009e91] hover:text-white"
+        >
+          {submitting
+            ? isEdit
+              ? 'Saving…'
+              : 'Creating…'
+            : isEdit
+              ? 'Save changes'
+              : 'Create module'}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+function ModuleFormDialog({
+  open,
+  module,
+  onOpenChange,
+  projects,
+  teams,
+  employees,
+  defaultProjectId,
+  onSaved,
+}) {
+  const isEdit = Boolean(module)
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? 'Edit module' : 'Create project module'}</DialogTitle>
+          <DialogDescription>
+            {isEdit
+              ? 'Update module ownership or completion target. Status is updated from Work Updates.'
+              : 'Break a project into functional modules and assign developers.'}
+          </DialogDescription>
+        </DialogHeader>
+        {open ? (
+          <ModuleForm
+            key={module?._id || `new-${defaultProjectId || 'any'}`}
+            initialModule={module}
+            projects={projects}
+            teams={teams}
+            employees={employees}
+            defaultProjectId={defaultProjectId}
+            onCancel={() => onOpenChange(false)}
+            onSaved={() => {
+              onOpenChange(false)
+              onSaved()
+            }}
+          />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function AssignTeamForm({ module, teams, employees, onCancel, onAssigned }) {
+  const [selectedTeamId, setSelectedTeamId] = useState(
+    () => module.assignedTeam?._id || 'none'
+  )
+  const [selectedDeveloperIds, setSelectedDeveloperIds] = useState(() =>
+    getExplicitDevelopers(module).map((d) => String(d._id))
+  )
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setSubmitting(true)
+    try {
+      await fetchApi(`/modules/${module._id}/assign-team`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          teamId: selectedTeamId === 'none' ? null : selectedTeamId,
+          assignedDevelopers: selectedDeveloperIds,
+          assignedDeveloper: selectedDeveloperIds[0] || null,
+        }),
+      })
+      toast.success('Assignment updated', { description: module.name })
+      onAssigned()
+    } catch (err) {
+      toast.error('Could not update assignment', { description: err.message })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <Label>Assigned developer(s)</Label>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {selectedDeveloperIds.length} selected
+          </span>
+        </div>
+        <DeveloperMultiSelect
+          employees={employees}
+          selectedIds={selectedDeveloperIds}
+          onChange={setSelectedDeveloperIds}
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>Assigned team</Label>
+        <Select
+          value={selectedTeamId}
+          onValueChange={(value) => setSelectedTeamId(value || 'none')}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue>
+              {(value) =>
+                !value || value === 'none'
+                  ? 'Unassigned'
+                  : teams.find((team) => team._id === value)?.name || 'Select team'
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Unassigned</SelectItem>
+            {teams.map((team) => (
+              <SelectItem key={team._id} value={team._id}>
+                {team.name} — Lead: {team.teamLead?.name || 'None'}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={submitting}
+          className="bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#009e91] hover:text-white"
+        >
+          {submitting ? 'Saving…' : 'Confirm assignment'}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+function AssignTeamDialog({ module, teams, employees, onClose, onAssigned }) {
+  return (
+    <Dialog open={Boolean(module)} onOpenChange={(next) => (!next ? onClose() : null)}>
+      <DialogContent className="max-w-md">
+        {module ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Assign module ownership</DialogTitle>
+              <DialogDescription>
+                Choose the developer or team responsible for{' '}
+                <strong className="text-foreground">{module.name}</strong>.
+              </DialogDescription>
+            </DialogHeader>
+            <AssignTeamForm
+              key={module._id}
+              module={module}
+              teams={teams}
+              employees={employees}
+              onCancel={onClose}
+              onAssigned={() => {
+                onClose()
+                onAssigned()
+              }}
+            />
+          </>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function DeleteModuleDialog({ module, onClose, onDeleted }) {
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleDelete = async () => {
+    if (!module) return
+    setSubmitting(true)
+    try {
+      await fetchApi(`/modules/${module._id}`, { method: 'DELETE' })
+      toast.success('Module removed', { description: module.name })
+      onClose()
+      onDeleted()
+    } catch (err) {
+      toast.error('Could not remove module', { description: err.message })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <Dialog open={Boolean(module)} onOpenChange={(next) => (!next ? onClose() : null)}>
+      <DialogContent className="max-w-md">
+        {module ? (
+          <>
+            <DialogHeader>
+              <DialogTitle>Remove this module?</DialogTitle>
+              <DialogDescription>
+                <strong className="text-foreground">{module.name}</strong> will be permanently
+                deleted.
+              </DialogDescription>
+            </DialogHeader>
+
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onClose}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                disabled={submitting}
+                onClick={handleDelete}
+                className="bg-rose-600 font-bold text-white hover:bg-rose-500"
+              >
+                {submitting ? 'Removing…' : 'Remove module'}
+              </Button>
+            </DialogFooter>
+          </>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+async function fetchModuleWorkspace() {
+  const [moduleRes, projectRes, teamRes, empRes] = await Promise.all([
+    fetchApi('/modules'),
+    fetchApi('/projects').catch(() => ({ data: [] })),
+    fetchApi('/teams').catch(() => ({ data: [] })),
+    fetchApi('/employees?purpose=assign').catch(() => ({ data: [] })),
+  ])
+  return {
+    modules: moduleRes.data || [],
+    projects: projectRes.data || [],
+    teams: teamRes.data || [],
+    employees: empRes.data || [],
+  }
+}
 
 export default function ModuleManagement({ currentUser }) {
-  const [modules, setModules] = useState([]);
-  const [projects, setProjects] = useState([]);
-  const [teams, setTeams] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [showModal, setShowModal] = useState(false);
-  const [selectedProjectId, setSelectedProjectId] = useState('ALL');
-  
-  // Assign Team Modal State
-  const [assigningModule, setAssigningModule] = useState(null);
-  const [selectedTeamId, setSelectedTeamId] = useState('');
+  const [modules, setModules] = useState([])
+  const [projects, setProjects] = useState([])
+  const [teams, setTeams] = useState([])
+  const [employees, setEmployees] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [showModal, setShowModal] = useState(false)
+  const [viewingModule, setViewingModule] = useState(null)
+  const [editingModule, setEditingModule] = useState(null)
+  const [defaultProjectId, setDefaultProjectId] = useState('')
+  const [assigningModule, setAssigningModule] = useState(null)
+  const [deletingModule, setDeletingModule] = useState(null)
+  const [search, setSearch] = useState('')
+  const [projectFilter, setProjectFilter] = useState('ALL')
 
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    project: '',
-    assignedTeam: '',
-    estimatedHours: 10,
-    expectedCompletionDate: ''
-  });
+  const loadData = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
+    setError('')
+    try {
+      const data = await fetchModuleWorkspace()
+      setModules(data.modules)
+      setProjects(data.projects)
+      setTeams(data.teams)
+      setEmployees(data.employees)
+    } catch (err) {
+      setError(err.message || 'Failed to load modules')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    loadData();
+    let cancelled = false
+
+    fetchModuleWorkspace()
+      .then((data) => {
+        if (cancelled) return
+        setModules(data.modules)
+        setProjects(data.projects)
+        setTeams(data.teams)
+        setEmployees(data.employees)
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || 'Failed to load modules')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
 
     const handleOpenModal = () => {
-      setFormData(prev => ({ ...prev, project: projects[0]?._id || '' }));
-      setShowModal(true);
-    };
-    window.addEventListener('open-create-module-modal', handleOpenModal);
-    return () => window.removeEventListener('open-create-module-modal', handleOpenModal);
-  }, [projects]);
-
-  const loadData = async () => {
-    if (!modules || modules.length === 0) setLoading(true);
-    setError('');
-    try {
-      const [modRes, projRes, teamRes] = await Promise.all([
-        fetchApi('/modules'),
-        fetchApi('/projects'),
-        fetchApi('/teams')
-      ]);
-      setModules(modRes.data);
-      setProjects(projRes.data);
-      setTeams(teamRes.data);
-    } catch (err) {
-      if (!modules || modules.length === 0) setError(err.message || 'Failed to load modules');
-    } finally {
-      setLoading(false);
+      setDefaultProjectId(projectFilter !== 'ALL' ? projectFilter : '')
+      setShowModal(true)
     }
-  };
-
-  const handleCreateModule = async (e) => {
-    e.preventDefault();
-    try {
-      await fetchApi('/modules', {
-        method: 'POST',
-        body: JSON.stringify(formData)
-      });
-      setShowModal(false);
-      setFormData({
-        name: '',
-        description: '',
-        project: '',
-        assignedTeam: '',
-        estimatedHours: 10,
-        expectedCompletionDate: ''
-      });
-      loadData();
-    } catch (err) {
-      alert(`Failed to create module: ${err.message}`);
+    window.addEventListener('open-create-module-modal', handleOpenModal)
+    return () => {
+      cancelled = true
+      window.removeEventListener('open-create-module-modal', handleOpenModal)
     }
-  };
+  }, [projectFilter])
 
-  const handleAssignTeamSubmit = async (e) => {
-    e.preventDefault();
-    if (!assigningModule) return;
-    try {
-      await fetchApi(`/modules/${assigningModule._id}/assign-team`, {
-        method: 'PUT',
-        body: JSON.stringify({ teamId: selectedTeamId })
-      });
-      setAssigningModule(null);
-      setSelectedTeamId('');
-      loadData();
-    } catch (err) {
-      alert(`Failed to assign team: ${err.message}`);
-    }
-  };
+  const canManage = canManageModules(currentUser)
+  const isSuperAdmin = currentUser?.role === 'superadmin'
 
-  const handleDeleteModule = async (moduleId) => {
-    try {
-      await fetchApi(`/modules/${moduleId}`, { method: 'DELETE' });
-      loadData();
-    } catch (err) {
-      alert(`Failed to remove module: ${err.message}`);
-    }
-  };
+  const filteredModules = useMemo(() => {
+    const needle = search.trim().toLowerCase()
+    return modules.filter((module) => {
+      if (projectFilter !== 'ALL' && String(getProjectId(module)) !== String(projectFilter)) {
+        return false
+      }
+      if (!needle) return true
+      return [
+        module.name,
+        module.moduleId,
+        module.description,
+        module.assignedTeam?.name,
+        ...getEffectiveDevelopers(module).map((d) => d.name),
+        module.developmentStatus,
+        module.project?.name,
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(needle))
+    })
+  }, [modules, search, projectFilter])
 
-  const openCreateForProject = (projId) => {
-    setFormData((prev) => ({ ...prev, project: projId }));
-    setShowModal(true);
-  };
+  const groups = useMemo(() => {
+    const visibleProjects =
+      projectFilter === 'ALL'
+        ? projects
+        : projects.filter((project) => String(project._id) === String(projectFilter))
 
-  const getModulesForProject = (projId) => {
-    return modules.filter((m) => {
-      const pId = typeof m.project === 'object' ? m.project?._id : m.project;
-      return pId === projId;
-    });
-  };
+    const projectGroups = visibleProjects.map((project) => ({
+      key: project._id,
+      project,
+      modules: filteredModules.filter(
+        (module) => String(getProjectId(module)) === String(project._id)
+      ),
+    }))
 
-  const standaloneModules = modules.filter((m) => !m.project);
+    const knownProjectIds = new Set(projects.map((project) => String(project._id)))
+    const standalone = filteredModules.filter(
+      (module) => !module.project || !knownProjectIds.has(String(getProjectId(module)))
+    )
 
-  const filteredProjects = selectedProjectId === 'ALL' 
-    ? projects 
-    : projects.filter(p => p._id === selectedProjectId);
+    return { projectGroups, standalone }
+  }, [projects, filteredModules, projectFilter])
 
-  const canManageModules = currentUser?.role === 'superadmin' || currentUser?.permissions?.canCreateModules !== false;
+  const hasFilters = Boolean(search.trim()) || projectFilter !== 'ALL'
+  const showEmpty =
+    !loading &&
+    groups.projectGroups.every((group) => group.modules.length === 0) &&
+    groups.standalone.length === 0
+
+  const resetFilters = () => {
+    setSearch('')
+    setProjectFilter('ALL')
+  }
+
+  const openCreateModule = (projectId = '') => {
+    setDefaultProjectId(projectId)
+    setShowModal(true)
+  }
 
   return (
     <div className="space-y-4">
-      <div className="bg-white p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border border-gray-100 shadow-xs flex items-center justify-start gap-2.5 sm:gap-3 min-w-0">
-        <select
-          value={selectedProjectId}
-          onChange={(e) => setSelectedProjectId(e.target.value)}
-          className="border border-gray-200/90 rounded-lg sm:rounded-xl px-3 py-2 text-xs font-bold text-gray-700 bg-gray-50/80 hover:bg-gray-50 focus:border-[#20b875] focus:outline-none min-w-0 shrink-0 max-w-[150px] sm:max-w-none truncate transition-all cursor-pointer"
-        >
-          <option value="ALL">All Projects ({projects.length})</option>
-          {projects.map((p) => (
-            <option key={p._id} value={p._id}>{p.name}</option>
-          ))}
-        </select>
+      {/* Clean single-row toolbar */}
+      <Card className="border-0 py-0 ring-1 ring-border/80">
+        <CardContent className="flex flex-col gap-2.5 px-3 py-3 xl:flex-row xl:items-center">
+          <div className="relative min-w-0 flex-1">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search modules, IDs, developer or status…"
+              className="pl-8"
+              aria-label="Search modules"
+            />
+          </div>
 
-        {canManageModules && (
-          <button
-            onClick={() => {
-              setFormData(prev => ({ ...prev, project: projects[0]?._id || '' }));
-              setShowModal(true);
-            }}
-            className="flex-1 sm:flex-none px-5 sm:px-4 py-2 bg-[#20b875] text-white rounded-lg sm:rounded-xl text-xs sm:text-sm font-extrabold shadow-xs hover:bg-[#169e63] transition-all whitespace-nowrap shrink-0 text-center"
-          >
-            + Create Module
-          </button>
-        )}
-      </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              value={projectFilter}
+              onValueChange={(value) => setProjectFilter(value || 'ALL')}
+            >
+              <SelectTrigger className="min-w-[160px] flex-1 sm:flex-none sm:w-[200px]">
+                <SelectValue>
+                  {(value) =>
+                    value === 'ALL'
+                      ? `All projects (${projects.length})`
+                      : projects.find((project) => project._id === value)?.name || 'All projects'
+                  }
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All projects ({projects.length})</SelectItem>
+                {projects.map((project) => (
+                  <SelectItem key={project._id} value={project._id}>
+                    {project.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
-      {error && (
-        <div className="p-4 bg-red-50 text-red-600 rounded-xl text-xs font-semibold">{error}</div>
-      )}
+            {canManage ? (
+              <Button
+                onClick={() => openCreateModule()}
+                className="gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#19d6c6] hover:text-[#061638]"
+              >
+                <PlusIcon className="size-4" /> New module
+              </Button>
+            ) : null}
+          </div>
+        </CardContent>
+      </Card>
+
+      {error ? (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs font-semibold text-destructive">
+          <span>{error}</span>
+          <Button variant="outline" size="sm" onClick={() => loadData()}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
 
       {loading ? (
-        <LoadingSpinner message="Loading project modules..." />
+        <LoadingSpinner message="Loading project modules…" />
+      ) : showEmpty ? (
+        <EmptyState
+          icon={LayersIcon}
+          title={hasFilters ? 'No modules match these filters' : 'No modules yet'}
+          description={
+            hasFilters
+              ? 'Try a different project or search term.'
+              : canManage
+                ? 'Create a module under a project to break work into trackable pieces.'
+                : 'Modules assigned to you or your team will appear here.'
+          }
+          action={
+            hasFilters ? (
+              <Button variant="outline" size="sm" onClick={resetFilters}>
+                Clear filters
+              </Button>
+            ) : canManage ? (
+              <Button
+                size="sm"
+                className="gap-1.5 bg-[#00c5b5] font-bold text-[#061638] hover:bg-[#009e91] hover:text-white"
+                onClick={() => openCreateModule()}
+              >
+                <PlusIcon className="size-3.5" /> Create module
+              </Button>
+            ) : null
+          }
+        />
       ) : (
-        <div className="space-y-6">
-          {filteredProjects.length === 0 && standaloneModules.length === 0 ? (
-            <div className="bg-white p-8 rounded-2xl text-center border border-gray-100 text-xs font-semibold text-gray-500">
-              No projects or modules created yet.
-            </div>
-          ) : (
-            filteredProjects.map((proj, pIdx) => {
-              const projMods = getModulesForProject(proj._id);
-              const projBadgeStyle = getKeyBadgeColor(proj.projectId, pIdx);
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-0.5">
+            <p className="text-xs font-medium text-muted-foreground">
+              Showing <span className="font-semibold text-foreground">{filteredModules.length}</span> of{' '}
+              {modules.length} {modules.length === 1 ? 'module' : 'modules'}
+              {projectFilter !== 'ALL' ? ' in this project' : ''}
+            </p>
+            {hasFilters ? (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs font-semibold text-[#009e91] hover:underline dark:text-[#19d6c6]"
+              >
+                Reset filters
+              </button>
+            ) : null}
+          </div>
 
-              return (
-                <div key={proj._id} className="bg-white rounded-xl sm:rounded-2xl border border-gray-100 shadow-sm overflow-hidden space-y-2 sm:space-y-4 p-2.5 sm:p-5">
-                  {/* Project Header Banner */}
-                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-transparent sm:bg-gray-50/80 p-0 sm:p-4 rounded-none sm:rounded-xl border-0 border-b sm:border border-gray-100 pb-2 sm:pb-4 gap-2 sm:gap-3">
-                    <div className="space-y-0.5 sm:space-y-1">
-                      <div className="flex items-center gap-1.5 sm:gap-2">
-                        <span className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border uppercase ${projBadgeStyle}`}>
-                          {proj.projectId || 'PRJ'}
-                        </span>
-                        <h3 className="text-xs sm:text-sm font-black text-[#09233d]">{proj.name}</h3>
-                        <span className="text-[8px] sm:text-[10px] font-bold text-gray-500 bg-gray-200 px-1.5 sm:px-2 py-0.5 rounded-full uppercase">
-                          {proj.status || 'Active'}
-                        </span>
+          {groups.projectGroups.map(({ key, project, modules: projectModules }) => {
+            if (projectFilter === 'ALL' && projectModules.length === 0) return null
+
+            return (
+              <Card
+                key={key}
+                className="gap-0 overflow-hidden border border-border py-0 shadow-none"
+              >
+                <CardHeader className="border-b border-border/60 bg-muted/20 px-5 py-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ProjectCode code={project.projectId} />
+                        <SimpleTextStatus
+                          status={project.developmentStatus || project.status}
+                        />
+                        <Badge
+                          variant="outline"
+                          className="h-5 rounded-full px-2 text-[10px] font-bold text-muted-foreground"
+                        >
+                          {projectModules.length}{' '}
+                          {projectModules.length === 1 ? 'module' : 'modules'}
+                        </Badge>
                       </div>
-                      <p className="text-[10px] sm:text-xs text-gray-500">{proj.description || 'Project module functional group'}</p>
+                      <CardTitle className="mt-1.5 truncate text-base font-bold">
+                        {project.name}
+                      </CardTitle>
+                      {project.description ? (
+                        <CardDescription className="line-clamp-1 text-xs">
+                          {project.description}
+                        </CardDescription>
+                      ) : null}
                     </div>
 
-                    <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto justify-between sm:justify-end">
-                      <div className="text-right">
-                        <span className="text-[9px] sm:text-[10px] font-bold uppercase text-gray-400 block">Project Progress</span>
-                        <strong className="text-xs sm:text-sm font-black text-[#20b875]">{proj.progress || 0}%</strong>
-                      </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <DeadlineMeta deadline={project.deadline} status={project.status} />
 
-                      {canManageModules && (
-                        <button
-                          onClick={() => openCreateForProject(proj._id)}
-                          className="px-2 sm:px-3 py-1 sm:py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#20b875] border border-emerald-200 text-[10px] sm:text-xs font-bold rounded-lg sm:rounded-xl"
+                      {canManage ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 gap-1 border-[#00c5b5]/50 bg-[#00c5b5]/10 text-xs font-bold text-[#00796f] hover:bg-[#00c5b5]/20 dark:text-[#19d6c6]"
+                          onClick={() => openCreateModule(project._id)}
                         >
-                          + Add Module
+                          <PlusIcon className="size-3.5" /> Add module
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="p-5">
+                  {projectModules.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-center text-xs font-medium text-muted-foreground">
+                      No modules added to {project.name} yet.
+                      {canManage ? (
+                        <button
+                          type="button"
+                          onClick={() => openCreateModule(project._id)}
+                          className="ml-1 font-bold text-[#009e91] hover:underline dark:text-[#19d6c6]"
+                        >
+                          Add the first module
                         </button>
-                      )}
+                      ) : null}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                      {projectModules.map((module) => (
+                        <ModuleCard
+                          key={module._id}
+                          module={module}
+                          canManage={canManage}
+                          canDelete={isSuperAdmin}
+                          onView={setViewingModule}
+                          onEdit={setEditingModule}
+                          onAssign={setAssigningModule}
+                          onDelete={setDeletingModule}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )
+          })}
+
+          {groups.standalone.length > 0 ? (
+            <Card className="border-0 gap-0 overflow-hidden py-0 shadow-sm ring-1 ring-border/80">
+              <CardHeader className="border-b border-border/60 bg-muted/25 px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-400/10 dark:text-amber-300">
+                    <AlertTriangleIcon className="size-3.5" />
+                  </span>
+                  <div>
+                    <CardTitle className="text-sm font-bold">Unlinked modules</CardTitle>
+                    <CardDescription className="text-xs">
+                      These modules are not attached to a visible project.
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-4 py-3.5">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {groups.standalone.map((module) => (
+                    <ModuleCard
+                      key={module._id}
+                      module={module}
+                      canManage={canManage}
+                      canDelete={isSuperAdmin}
+                      onView={setViewingModule}
+                      onEdit={setEditingModule}
+                      onAssign={setAssigningModule}
+                      onDelete={setDeletingModule}
+                    />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
+        </div>
+      )}
+
+      <ModuleFormDialog
+        open={showModal}
+        module={null}
+        onOpenChange={setShowModal}
+        projects={projects}
+        teams={teams}
+        employees={employees}
+        defaultProjectId={defaultProjectId}
+        onSaved={() => loadData({ silent: true })}
+      />
+
+      <ModuleFormDialog
+        open={Boolean(editingModule)}
+        module={editingModule}
+        onOpenChange={(next) => (!next ? setEditingModule(null) : null)}
+        projects={projects}
+        teams={teams}
+        employees={employees}
+        defaultProjectId=""
+        onSaved={() => loadData({ silent: true })}
+      />
+
+      <AssignTeamDialog
+        module={assigningModule}
+        teams={teams}
+        employees={employees}
+        onClose={() => setAssigningModule(null)}
+        onAssigned={() => loadData({ silent: true })}
+      />
+
+      <DeleteModuleDialog
+        module={deletingModule}
+        onClose={() => setDeletingModule(null)}
+        onDeleted={() => loadData({ silent: true })}
+      />
+
+      <Dialog
+        open={Boolean(viewingModule)}
+        onOpenChange={(open) => {
+          if (!open) setViewingModule(null)
+        }}
+      >
+        <DialogContent className="sm:max-w-xl">
+          {viewingModule ? (() => {
+            const seen = new Set()
+            const people = []
+            const addPerson = (person) => {
+              if (!person || typeof person !== 'object') return
+              const id = String(person._id || '')
+              if (!id || seen.has(id)) return
+              seen.add(id)
+              people.push(person)
+            }
+            getEffectiveDevelopers(viewingModule).forEach(addPerson)
+            if (Array.isArray(viewingModule.memberStatuses)) {
+              viewingModule.memberStatuses.forEach((entry) => addPerson(entry?.user))
+            }
+            return (
+              <>
+                <DialogHeader>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ProjectCode code={viewingModule.moduleId} />
+                    <SimpleTextStatus status={getModuleDisplayStatus(viewingModule)} />
+                  </div>
+                  <DialogTitle className="text-lg font-bold text-foreground">
+                    {viewingModule.name}
+                  </DialogTitle>
+                  {viewingModule.description ? (
+                    <DialogDescription className="text-xs leading-relaxed">
+                      {viewingModule.description}
+                    </DialogDescription>
+                  ) : null}
+                </DialogHeader>
+
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/25 p-3 text-xs">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        Team
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {viewingModule.assignedTeam?.name || 'Unassigned'}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                        Target Date
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {viewingModule.expectedCompletionDate
+                          ? formatDate(viewingModule.expectedCompletionDate)
+                          : '—'}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Modules Breakdown Grid */}
-                  {projMods.length === 0 ? (
-                    <div className="p-3 sm:p-4 text-center text-[10px] sm:text-xs text-gray-400 font-medium bg-gray-50/30 rounded-lg sm:rounded-xl border border-dashed border-gray-200">
-                      No modules added to {proj.name} yet. Click "+ Add Module" above to add functional breakdown modules.
+                  <div className="rounded-xl border border-border overflow-hidden">
+                    <div className="px-4 py-2.5 border-b border-border/60 bg-muted/30">
+                      <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Employee Module Statuses
+                      </h4>
                     </div>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-                      {projMods.map((mod, mIdx) => {
-                        const modBadgeStyle = getKeyBadgeColor(mod.moduleId, mIdx);
-                        return (
-                          <div key={mod._id} className="p-2.5 sm:p-4 bg-white rounded-lg sm:rounded-xl border border-gray-200/70 shadow-sm hover:border-[#20b875]/40 transition-all space-y-2 sm:space-y-3">
-                            <div className="flex justify-between items-start">
-                              <div>
-                                <span className={`text-[8px] sm:text-[9px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border ${modBadgeStyle}`}>
-                                  {mod.moduleId || 'MOD'}
-                                </span>
-                                <h4 className="text-[11px] sm:text-xs font-bold text-[#09233d] mt-0.5 sm:mt-1">{mod.name}</h4>
-                              </div>
-                              <span className={`px-1.5 sm:px-2 py-0.5 rounded text-[8px] sm:text-[9px] font-bold uppercase shrink-0 ${
-                                mod.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
-                                mod.status === 'In Progress' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-700'
-                              }`}>
-                                {mod.status}
-                              </span>
-                            </div>
-
-                            {/* Assigned Team Info */}
-                            <div className="p-2 sm:p-2.5 bg-gray-50 rounded-lg sm:rounded-xl text-[10px] sm:text-xs space-y-0.5 sm:space-y-1">
-                              <div className="flex justify-between items-center">
-                                <span className="text-gray-500 font-medium">Assigned Team:</span>
-                                <strong className="text-[#09233d] font-bold">
-                                  {mod.assignedTeam?.name || 'Unassigned'}
-                                </strong>
-                              </div>
-                              {mod.assignedTeam?.teamLead && (
-                                <div className="flex justify-between items-center text-[9px] sm:text-[10px]">
-                                  <span className="text-gray-400">Team Lead:</span>
-                                  <span className="font-semibold text-purple-700">{mod.assignedTeam.teamLead.name}</span>
-                                </div>
-                              )}
-                            </div>
-
-                            <div>
-                              <div className="flex justify-between text-[10px] sm:text-[11px] font-bold text-gray-600 mb-0.5 sm:mb-1">
-                                <span>Module Progress</span>
-                                <span className="text-[#20b875]">{mod.progress || 0}%</span>
-                              </div>
-                              <div className="w-full bg-gray-100 h-1.5 sm:h-2 rounded-full overflow-hidden">
-                                <div
-                                  className="bg-[#20b875] h-full transition-all duration-500 rounded-full"
-                                  style={{ width: `${mod.progress || 0}%` }}
-                                />
-                              </div>
-                            </div>
-
-                            <div className="flex justify-between items-center pt-1.5 sm:pt-2 border-t border-gray-100 text-[10px] sm:text-[11px]">
-                              <span className="text-gray-500">Est: <strong className="text-gray-700">{mod.estimatedHours || 0}h</strong></span>
-                              {canManageModules && (
-                                <div className="flex items-center gap-1">
-                                  <button
-                                    onClick={() => {
-                                      setAssigningModule(mod);
-                                      setSelectedTeamId(mod.assignedTeam?._id || '');
-                                    }}
-                                    className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-md sm:rounded-lg font-bold text-[9px] sm:text-[10px]"
-                                  >
-                                    <span className="inline-flex items-center gap-0.5 sm:gap-1"><Icon name="handshake" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /> Assign Team</span>
-                                  </button>
-                                  <button
-                                    onClick={() => handleDeleteModule(mod._id)}
-                                    className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded-md sm:rounded-lg font-bold border border-red-100 text-[9px] sm:text-[10px]"
-                                    title="Remove Module"
-                                  >
-                                    <span className="inline-flex items-center gap-0.5 sm:gap-1"><Icon name="trash" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /> Remove</span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
+                    {people.length === 0 ? (
+                      <div className="px-4 py-5 text-center text-xs text-muted-foreground">
+                        No people assigned to this module yet.
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-xs">
+                          <thead>
+                            <tr className="bg-muted/20 border-b border-border/50">
+                              <th className="text-left px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Person
+                              </th>
+                              <th className="text-left px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Role
+                              </th>
+                              <th className="text-left px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Status Put
+                              </th>
+                              <th className="text-right px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                Updated
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {people.map((person) => {
+                              const entry = getMemberStatusEntry(viewingModule, person._id)
+                              return (
+                                <tr key={person._id} className="border-b border-border/40 last:border-0">
+                                  <td className="px-4 py-2.5 font-semibold text-foreground">
+                                    {person.name}
+                                  </td>
+                                  <td className="px-3 py-2.5 text-muted-foreground uppercase text-[10px] font-semibold">
+                                    {person.role || person.designation || 'Member'}
+                                  </td>
+                                  <td className="px-3 py-2.5">
+                                    {entry ? (
+                                      <SimpleTextStatus status={entry.status} />
+                                    ) : (
+                                      <span className="text-muted-foreground">—</span>
+                                    )}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-right text-muted-foreground">
+                                    {entry?.updatedAt ? formatDate(entry.updatedAt) : '—'}
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
                       </div>
                     )}
                   </div>
-                );
-              })
-          )}
-        </div>
-      )}
-
-      {/* Create Module Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Create Project Module</h3>
-            <form onSubmit={handleCreateModule} className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Select Project</label>
-                <select
-                  required
-                  value={formData.project}
-                  onChange={(e) => setFormData({ ...formData, project: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
-                >
-                  <option value="">Select Project</option>
-                  {projects.map((p) => (
-                    <option key={p._id} value={p._id}>{p.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Module Name</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Authentication Module"
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Assign to Team (Optional)</label>
-                <select
-                  value={formData.assignedTeam}
-                  onChange={(e) => setFormData({ ...formData, assignedTeam: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
-                >
-                  <option value="">Unassigned</option>
-                  {teams.map((t) => (
-                    <option key={t._id} value={t._id}>{t.name} (Lead: {t.teamLead?.name || 'None'})</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Estimated Hours</label>
-                <input
-                  type="number"
-                  value={formData.estimatedHours}
-                  onChange={(e) => setFormData({ ...formData, estimatedHours: Number(e.target.value) })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowModal(false)}
-                  className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
-                >
-                  Create Module
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Assign Team Modal */}
-      {assigningModule && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 space-y-4">
-            <h3 className="text-base font-bold text-[#09233d]">Assign Module to Team</h3>
-            <p className="text-xs text-gray-500">Assign module <strong className="text-gray-800">{assigningModule.name}</strong> to a team for Team Lead breakdown</p>
-
-            <form onSubmit={handleAssignTeamSubmit} className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Select Team</label>
-                <select
-                  required
-                  value={selectedTeamId}
-                  onChange={(e) => setSelectedTeamId(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
-                >
-                  <option value="">Unassigned</option>
-                  {teams.map((t) => (
-                    <option key={t._id} value={t._id}>
-                      {t.name} (Lead: {t.teamLead?.name || 'Unassigned'})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t">
-                <button
-                  type="button"
-                  onClick={() => setAssigningModule(null)}
-                  className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
-                >
-                  Confirm Team Assignment
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                </div>
+              </>
+            )
+          })() : null}
+        </DialogContent>
+      </Dialog>
     </div>
-  );
+  )
 }

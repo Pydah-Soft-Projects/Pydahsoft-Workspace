@@ -84,7 +84,7 @@ export default function ReportGenerator({ currentUser }) {
       {/* FILTER CONTROLS PANEL */}
       <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex justify-between items-center border-b pb-3 border-gray-100">
-          <h3 className="text-sm font-bold text-[#09233d] uppercase tracking-wider flex items-center gap-2">
+          <h3 className="text-sm font-bold text-[#071c46] uppercase tracking-wider flex items-center gap-2">
             <Icon name="dashboard" className="w-4 h-4" /> Filter-Driven Performance Report Generator
           </h3>
           <button
@@ -102,7 +102,7 @@ export default function ReportGenerator({ currentUser }) {
               <select
                 value={filters.projectId}
                 onChange={(e) => setFilters({ ...filters, projectId: e.target.value })}
-                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
               >
                 <option value="">All Projects</option>
                 {projects.map((p) => (
@@ -116,7 +116,7 @@ export default function ReportGenerator({ currentUser }) {
               <select
                 value={filters.teamId}
                 onChange={(e) => setFilters({ ...filters, teamId: e.target.value })}
-                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
               >
                 <option value="">All Teams</option>
                 {teams.map((t) => (
@@ -130,7 +130,7 @@ export default function ReportGenerator({ currentUser }) {
               <select
                 value={filters.employeeId}
                 onChange={(e) => setFilters({ ...filters, employeeId: e.target.value })}
-                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
               >
                 <option value="">All Employees</option>
                 {employees.map((emp) => (
@@ -144,7 +144,7 @@ export default function ReportGenerator({ currentUser }) {
               <select
                 value={filters.status}
                 onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
               >
                 <option value="">All Statuses</option>
                 <option value="Not Started">Not Started</option>
@@ -161,7 +161,7 @@ export default function ReportGenerator({ currentUser }) {
                 type="date"
                 value={filters.startDate}
                 onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
               />
             </div>
 
@@ -171,7 +171,7 @@ export default function ReportGenerator({ currentUser }) {
                 type="date"
                 value={filters.endDate}
                 onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
               />
             </div>
           </div>
@@ -180,7 +180,7 @@ export default function ReportGenerator({ currentUser }) {
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 bg-[#20b875] hover:bg-[#169e63] text-white font-bold rounded-xl text-xs shadow-md transition-all disabled:opacity-60 flex items-center gap-2"
+              className="px-6 py-2.5 bg-[#00c5b5] hover:bg-[#009e91] text-white font-bold rounded-xl text-xs shadow-md transition-all disabled:opacity-60 flex items-center gap-2"
             >
               {loading ? 'Generating Report...' : <><Icon name="search" className="w-3.5 h-3.5" /> Generate Filtered Report</>}
             </button>
@@ -197,7 +197,7 @@ export default function ReportGenerator({ currentUser }) {
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b pb-4 border-gray-100 gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-[#09233d]">Filtered Performance Summary Report</h2>
+              <h2 className="text-base font-extrabold text-[#071c46]">Filtered Performance Summary Report</h2>
               <p className="text-xs text-gray-500">
                 Generated on: <strong className="text-gray-800">{new Date(reportData.generatedAt).toLocaleString()}</strong>
               </p>
@@ -214,12 +214,12 @@ export default function ReportGenerator({ currentUser }) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-4 bg-blue-50/60 rounded-2xl border border-blue-100">
               <span className="text-[11px] text-blue-700 font-bold uppercase block mb-1">Total Filtered Tasks</span>
-              <strong className="text-xl font-extrabold text-[#09233d]">{reportData.summary?.totalTasks || 0}</strong>
+              <strong className="text-xl font-extrabold text-[#071c46]">{reportData.summary?.totalTasks || 0}</strong>
             </div>
 
-            <div className="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-100">
-              <span className="text-[11px] text-emerald-700 font-bold uppercase block mb-1">Approved Tasks</span>
-              <strong className="text-xl font-extrabold text-[#20b875]">{reportData.summary?.approvedTasks || 0}</strong>
+            <div className="p-4 bg-teal-50/60 rounded-2xl border border-teal-100">
+              <span className="text-[11px] text-teal-700 font-bold uppercase block mb-1">Approved Tasks</span>
+              <strong className="text-xl font-extrabold text-[#00c5b5]">{reportData.summary?.approvedTasks || 0}</strong>
             </div>
 
             <div className="p-4 bg-purple-50/60 rounded-2xl border border-purple-100">
@@ -246,13 +246,13 @@ export default function ReportGenerator({ currentUser }) {
                     <div key={task._id} className="p-2.5 bg-white rounded-xl border border-gray-100 shadow-sm space-y-1.5 text-xs">
                       <div className="flex justify-between items-center border-b border-gray-100 pb-1.5">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[9px] font-bold text-[#20b875] bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100">
+                          <span className="text-[9px] font-bold text-[#00c5b5] bg-teal-50 px-1.5 py-0.5 rounded border border-teal-100">
                             {task.taskId || 'TSK'}
                           </span>
-                          <strong className="text-[#09233d] font-bold text-xs">{task.title}</strong>
+                          <strong className="text-[#071c46] font-bold text-xs">{task.title}</strong>
                         </div>
                         <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase shrink-0 ${
-                          task.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                          task.status === 'Approved' ? 'bg-teal-100 text-teal-800' :
                           task.status === 'Submitted for Review' ? 'bg-amber-100 text-amber-800' :
                           task.status === 'In Progress' ? 'bg-blue-100 text-blue-800' :
                           task.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-700'
@@ -266,7 +266,7 @@ export default function ReportGenerator({ currentUser }) {
                       </div>
                       <div className="flex justify-between text-[10px] text-gray-500 pt-1 border-t border-gray-100">
                         <span>Assigned: <strong className="text-gray-800">{task.assignedTo?.name || 'Unassigned'}</strong></span>
-                        <span>Est/Act: <strong>{task.estimatedHours || 0}h / <span className="text-[#20b875]">{formatHours(task.actualHours)}</span></strong></span>
+                        <span>Est/Act: <strong>{task.estimatedHours || 0}h / <span className="text-[#00c5b5]">{formatHours(task.actualHours)}</span></strong></span>
                       </div>
                     </div>
                   ))}
@@ -288,10 +288,10 @@ export default function ReportGenerator({ currentUser }) {
                       {reportData.tasks.map((task) => (
                         <tr key={task._id} className="hover:bg-gray-50/60">
                           <td className="p-3">
-                            <span className="text-[10px] font-bold text-[#20b875] bg-emerald-50 px-2 py-0.5 rounded mr-1">
+                            <span className="text-[10px] font-bold text-[#00c5b5] bg-teal-50 px-2 py-0.5 rounded mr-1">
                               {task.taskId || 'TSK'}
                             </span>
-                            <strong className="text-[#09233d] font-bold">{task.title}</strong>
+                            <strong className="text-[#071c46] font-bold">{task.title}</strong>
                           </td>
                           <td className="p-3 text-gray-700">
                             <strong className="block text-gray-900">{task.project?.name || 'N/A'}</strong>
@@ -302,11 +302,11 @@ export default function ReportGenerator({ currentUser }) {
                             <span className="text-[10px] text-purple-700 font-semibold">{task.team?.name || 'General Team'}</span>
                           </td>
                           <td className="p-3 font-semibold text-gray-700">
-                            {task.estimatedHours || 0}h / <span className="text-[#20b875]">{formatHours(task.actualHours)}</span>
+                            {task.estimatedHours || 0}h / <span className="text-[#00c5b5]">{formatHours(task.actualHours)}</span>
                           </td>
                           <td className="p-3">
                             <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                              task.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                              task.status === 'Approved' ? 'bg-teal-100 text-teal-800' :
                               task.status === 'Submitted for Review' ? 'bg-amber-100 text-amber-800' :
                               task.status === 'In Progress' ? 'bg-blue-100 text-blue-800' :
                               task.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-700'

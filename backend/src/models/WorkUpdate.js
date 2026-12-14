@@ -10,6 +10,16 @@ const workUpdateItemSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  module: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Module',
+    default: null
+  },
+  moduleName: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   updates: [
     {
       point: {
@@ -23,7 +33,7 @@ const workUpdateItemSchema = new mongoose.Schema({
       },
       status: {
         type: String,
-        enum: ['Completed', 'In Progress', 'Blocked'],
+        enum: ['Started', 'In Progress', 'Pending', 'Completed', 'Blocked'],
         default: 'Completed'
       }
     }

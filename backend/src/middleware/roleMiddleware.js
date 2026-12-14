@@ -7,11 +7,19 @@ const authorize = (...roles) => {
       });
     }
 
-    if (req.user.role === 'superadmin') {
+    const userRole = (req.user.role || '').toLowerCase();
+
+    if (userRole === 'superadmin') {
       return next();
     }
 
-    if (roles.length > 0 && !roles.includes(req.user.role)) {
+    // Treat 'manager' as equivalent to 'superior' so custom manager roles work seamlessly
+    const normalizedAllowed = new Set(roles.map((r) => r.toLowerCase()));
+    if (normalizedAllowed.has('superior')) {
+      normalizedAllowed.add('manager');
+    }
+
+    if (normalizedAllowed.size > 0 && !normalizedAllowed.has(userRole)) {
       return res.status(403).json({
         success: false,
         error: {
@@ -33,7 +41,8 @@ const authorizePermission = (permissionKey, requireWrite = false) => {
       });
     }
 
-    if (req.user.role === 'superadmin' || req.user.role === 'superior') {
+    const userRole = (req.user.role || '').toLowerCase();
+    if (userRole === 'superadmin' || userRole === 'superior' || userRole === 'manager') {
       return next();
     }
 

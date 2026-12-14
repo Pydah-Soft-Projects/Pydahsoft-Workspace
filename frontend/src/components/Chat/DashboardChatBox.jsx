@@ -207,14 +207,14 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
   };
 
   return (
-    <div className={`dashboard-chat-box ${mobileView === 'chat' ? 'dashboard-chat-box--active' : ''} min-h-0 bg-white rounded-2xl border border-gray-200 shadow-lg overflow-hidden flex flex-col md:flex-row h-[600px] md:h-[580px]`}>
+    <div className={`dashboard-chat-box ${mobileView === 'chat' ? 'dashboard-chat-box--active' : ''} min-h-0 bg-white rounded-2xl border border-gray-200 overflow-hidden flex flex-col md:flex-row h-[600px] md:h-[580px]`}>
       {/* LEFT PANEL: Team Messaging Hub Contact Directory */}
       <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} w-full md:w-80 bg-slate-50 border-r border-gray-200 flex-col shrink-0 h-full overflow-y-auto no-scrollbar md:scrollbar-thin`}>
         {/* Hub Header (Desktop only) */}
         <div className="hidden md:block p-4 border-b border-gray-200 bg-white">
-          <h2 className="text-base font-black text-[#09233d] flex items-center gap-2">
+          <h2 className="text-base font-black text-[#071c46] flex items-center gap-2">
             Team Messaging Hub
-            <span className="w-2.5 h-2.5 rounded-full bg-[#20b875] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#00c5b5] animate-pulse" />
           </h2>
           <p className="text-xs text-gray-500 font-medium">Select group, team, or individual to chat</p>
         </div>
@@ -226,25 +226,25 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
             onClick={() => openConversation({ type: 'all', data: null })}
             className={`w-full p-3 rounded-2xl font-bold text-xs text-left transition-all flex items-center justify-between cursor-pointer border ${
               selectedRecipient.type === 'all'
-                ? 'bg-emerald-50 text-[#09233d] border-[#20b875] shadow-sm'
-                : 'bg-white text-gray-700 hover:bg-emerald-50/50 border-gray-200 shadow-2xs'
+                ? 'bg-teal-50 text-[#071c46] border-[#00c5b5] shadow-sm'
+                : 'bg-white text-gray-700 hover:bg-teal-50/50 border-gray-200 shadow-2xs'
             }`}
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#20b875] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-[#00c5b5] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
                 </svg>
               </div>
               <div>
-                <span className="block font-black text-xs text-[#09233d]">Everyone (Group Broadcast)</span>
+                <span className="block font-black text-xs text-[#071c46]">Everyone (Group Broadcast)</span>
                 <span className="block text-[10px] font-medium mt-0.5 text-gray-500">
                   Public Team Announcements
                 </span>
               </div>
             </div>
             {selectedRecipient.type === 'all' && (
-              <span className="w-2.5 h-2.5 rounded-full bg-[#20b875] shrink-0" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#00c5b5] shrink-0" />
             )}
           </button>
         </div>
@@ -268,17 +268,17 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                     onClick={() => openConversation({ type: 'team', data: team })}
                     className={`w-full p-2 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer border ${
                       isSelected
-                        ? 'bg-emerald-50 text-[#09233d] border-[#20b875] shadow-xs'
-                        : 'bg-white hover:bg-emerald-50/50 text-[#09233d] border-gray-100'
+                        ? 'bg-teal-50 text-[#071c46] border-[#00c5b5] shadow-xs'
+                        : 'bg-white hover:bg-teal-50/50 text-[#071c46] border-gray-100'
                     }`}
                   >
                     <div className="flex items-center gap-2 truncate">
-                      <svg className="w-4 h-4 shrink-0 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4 shrink-0 text-[#00c5b5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                       </svg>
-                      <span className="truncate text-xs font-bold text-[#09233d]">{team.name}</span>
+                      <span className="truncate text-xs font-bold text-[#071c46]">{team.name}</span>
                     </div>
-                    <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md bg-emerald-100 text-[#20b875]">
+                    <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded-md bg-teal-100 text-[#00c5b5]">
                       Team
                     </span>
                   </button>
@@ -295,7 +295,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
             onClick={() => setRoleFilter('all')}
             className={`w-full py-1.5 px-0.5 md:px-1.5 rounded-lg md:rounded-xl text-[10.5px] md:text-xs font-extrabold text-center transition-all cursor-pointer truncate ${
               roleFilter === 'all'
-                ? 'bg-[#20b875] text-white shadow-2xs'
+                ? 'bg-[#00c5b5] text-white shadow-2xs'
                 : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
             }`}
           >
@@ -328,7 +328,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
             onClick={() => setRoleFilter('employee')}
             className={`w-full py-1.5 px-0.5 md:px-1 rounded-lg md:rounded-xl text-[10px] md:text-[11px] lg:text-xs font-extrabold text-center transition-all cursor-pointer whitespace-nowrap overflow-hidden ${
               roleFilter === 'employee'
-                ? 'bg-[#20b875] text-white shadow-2xs'
+                ? 'bg-[#00c5b5] text-white shadow-2xs'
                 : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-100'
             }`}
           >
@@ -344,7 +344,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
               placeholder="Search employee by name..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#09233d] font-medium focus:bg-white focus:border-[#20b875] outline-none transition-all placeholder:text-gray-400"
+              className="w-full pl-8 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-[#071c46] font-medium focus:bg-white focus:border-[#00c5b5] outline-none transition-all placeholder:text-gray-400"
             />
             <svg className="w-4 h-4 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -371,18 +371,18 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                 onClick={() => openConversation({ type: 'individual', data: emp })}
                 className={`w-full p-3 rounded-2xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer border ${
                   isSelected
-                    ? 'bg-emerald-50 text-[#09233d] border-[#20b875] shadow-xs'
-                    : 'bg-white hover:bg-emerald-50/40 text-[#09233d] border-gray-100 shadow-2xs'
+                    ? 'bg-teal-50 text-[#071c46] border-[#00c5b5] shadow-xs'
+                    : 'bg-white hover:bg-teal-50/40 text-[#071c46] border-gray-100 shadow-2xs'
                 }`}
               >
                 <div className="flex items-center gap-3 truncate">
                   <div
-                    className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 border bg-emerald-100 text-[#20b875] border-emerald-200"
+                    className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 border bg-teal-100 text-[#00c5b5] border-teal-200"
                   >
                     {emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}
                   </div>
                   <div className="truncate">
-                    <span className="block text-xs font-extrabold truncate leading-tight text-[#09233d]">
+                    <span className="block text-xs font-extrabold truncate leading-tight text-[#071c46]">
                       {emp.name} {isMe && '(You)'}
                     </span>
                     <span className="block text-[11px] font-medium truncate mt-0.5 text-gray-400">
@@ -397,7 +397,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                       ? 'bg-rose-100 text-rose-700'
                       : emp.role === 'superior' || emp.role === 'teamlead'
                       ? 'bg-purple-100 text-purple-700'
-                      : 'bg-emerald-50 text-[#20b875]'
+                      : 'bg-teal-50 text-[#00c5b5]'
                   }`}
                 >
                   {emp.role || 'EMPLOYEE'}
@@ -422,22 +422,22 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                 closeKeyboard();
                 setMobileView('list');
               }}
-              className="md:hidden p-2 text-gray-600 hover:text-[#09233d] hover:bg-gray-100 rounded-xl transition-all shrink-0 cursor-pointer flex items-center gap-1 font-bold text-xs border border-gray-200"
+              className="md:hidden p-2 text-gray-600 hover:text-[#071c46] hover:bg-gray-100 rounded-xl transition-all shrink-0 cursor-pointer flex items-center gap-1 font-bold text-xs border border-gray-200"
               title="Back to contacts list"
               aria-label="Back to contacts list"
             >
-              <svg className="w-4 h-4 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-[#00c5b5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
 
-            <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-emerald-50 text-[#20b875] border border-emerald-100 flex items-center justify-center font-bold text-sm md:text-base shrink-0 shadow-2xs">
+            <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-teal-50 text-[#00c5b5] border border-teal-100 flex items-center justify-center font-bold text-sm md:text-base shrink-0 shadow-2xs">
               {selectedRecipient.type === 'all' ? (
-                <svg className="w-5 h-5 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-[#00c5b5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
                 </svg>
               ) : selectedRecipient.type === 'team' ? (
-                <svg className="w-5 h-5 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-[#00c5b5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
               ) : (
@@ -445,7 +445,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
               )}
             </div>
             <div className="truncate">
-              <h3 className="text-sm md:text-base font-black text-[#09233d] truncate">
+              <h3 className="text-sm md:text-base font-black text-[#071c46] truncate">
                 {selectedRecipient.type === 'all'
                   ? 'Everyone'
                   : selectedRecipient.type === 'team'
@@ -467,7 +467,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
               type="button"
               disabled={!!activeCall}
               onClick={() => handleStartCall('video')}
-              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-[#20b875] text-[#20b875] hover:text-white border border-emerald-200 rounded-full transition-all duration-200 shadow-xs flex items-center gap-1.5 font-bold text-xs cursor-pointer active:scale-95 disabled:opacity-50"
+              className="px-2.5 py-1.5 bg-teal-50 hover:bg-[#00c5b5] text-[#00c5b5] hover:text-white border border-teal-200 rounded-full transition-all duration-200 shadow-xs flex items-center gap-1.5 font-bold text-xs cursor-pointer active:scale-95 disabled:opacity-50"
               title="Start instant video call"
               aria-label="Start instant video call"
             >
@@ -499,7 +499,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
             </button>
             <button
               type="button"
-              className="p-2 text-gray-500 hover:text-[#20b875] hover:bg-emerald-50 rounded-full transition-colors cursor-pointer"
+              className="p-2 text-gray-500 hover:text-[#00c5b5] hover:bg-teal-50 rounded-full transition-colors cursor-pointer"
               title="Chat options"
               aria-label="Chat options"
             >
@@ -520,7 +520,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
             </div>
           ) : filteredMessages.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center p-8 text-gray-400">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-[#20b875] flex items-center justify-center mb-3 shadow-2xs border border-emerald-100">
+              <div className="w-14 h-14 rounded-2xl bg-teal-50 text-[#00c5b5] flex items-center justify-center mb-3 shadow-2xs border border-teal-100">
                 <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
@@ -544,12 +544,12 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                   <div key={msg._id || msg.createdAt} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} my-2`}>
                     <div className={`p-3 rounded-2xl flex items-center gap-3 max-w-[280px] shadow-2xs border ${
                       isMe
-                        ? 'bg-emerald-100/90 text-emerald-950 border-emerald-300/80'
+                        ? 'bg-teal-100/90 text-teal-950 border-teal-300/80'
                         : 'bg-white text-slate-900 border-gray-200'
                     }`}>
-                      <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-emerald-600 shadow-2xs shrink-0 border border-emerald-100">
+                      <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-teal-600 shadow-2xs shrink-0 border border-teal-100">
                         {isVideo ? (
-                          <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg className="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                           </svg>
                         ) : (
@@ -581,9 +581,9 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                 >
                   <div className="flex items-center gap-1.5 mb-1 text-xs">
                     {/* Hide name+role in individual chat on mobile */}
-                    <span className={`font-extrabold text-[#09233d] ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}>{msg.senderName}</span>
+                    <span className={`font-extrabold text-[#071c46] ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}>{msg.senderName}</span>
                     <span
-                      className={`text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-emerald-100 text-[#20b875] ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}
+                      className={`text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-teal-100 text-[#00c5b5] ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}
                     >
                       {msg.senderRole || 'EMPLOYEE'}
                     </span>
@@ -595,7 +595,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                   <div
                     className={`max-w-[80%] md:max-w-[65%] rounded-2xl px-4 py-2.5 text-xs md:text-sm font-medium leading-relaxed shadow-2xs ${
                       isMe
-                        ? 'bg-[#20b875] text-white'
+                        ? 'bg-[#00c5b5] text-white'
                         : 'bg-white text-gray-800 border border-gray-200'
                     }`}
                   >
@@ -612,7 +612,7 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
         <form onSubmit={handleSendMessage} className="p-3 bg-white border-t border-gray-200 flex items-center gap-2.5 shrink-0">
           <button
             type="button"
-            className="p-2 text-gray-400 hover:text-[#20b875] hover:bg-emerald-50 rounded-full transition-colors shrink-0 cursor-pointer"
+            className="p-2 text-gray-400 hover:text-[#00c5b5] hover:bg-teal-50 rounded-full transition-colors shrink-0 cursor-pointer"
             title="Attach a file"
             aria-label="Attach a file"
           >
@@ -639,12 +639,12 @@ export default function DashboardChatBox({ currentUser, employeeList = [] }) {
                 ? `Type a team message to ${selectedRecipient.data?.name}...`
                 : `Type a direct message to ${selectedRecipient.data?.name}...`
             }
-            className="flex-1 px-4 py-2.5 bg-white border border-gray-300 focus:border-[#20b875] rounded-xl text-xs md:text-sm text-[#09233d] font-medium outline-none placeholder:text-gray-400 transition-colors"
+            className="flex-1 px-4 py-2.5 bg-white border border-gray-300 focus:border-[#00c5b5] rounded-xl text-xs md:text-sm text-[#071c46] font-medium outline-none placeholder:text-gray-400 transition-colors"
           />
           <button
             type="submit"
             disabled={sending || !newMessageText.trim()}
-            className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#20b875] hover:bg-[#18995e] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 shadow-sm transition-all cursor-pointer"
+            className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#00c5b5] hover:bg-[#009e91] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 shadow-sm transition-all cursor-pointer"
             title="Send Message"
           >
             {sending ? (

@@ -3,6 +3,7 @@ const Role = require('../models/Role');
 const Team = require('../models/Team');
 const { calculateEmployeePerformance } = require('../services/performanceService');
 const { logAudit } = require('../services/auditService');
+const { generateNextId } = require('../utils/idGenerator');
 
 const getEffectiveUserPermissions = (userDoc, rolesMap) => {
   const roleName = (userDoc.role || 'employee').toLowerCase();
@@ -46,8 +47,7 @@ const createEmployee = async (req, res) => {
       });
     }
 
-    const count = await User.countDocuments();
-    const generatedEmpId = employeeId || `EMP${String(count + 1).padStart(3, '0')}`;
+    const generatedEmpId = employeeId || (await generateNextId(User, 'employeeId', 'EMP', 3, ''));
     const selectedRole = role || 'employee';
 
     // Fetch Role default permissions configured in Settings
@@ -118,7 +118,11 @@ const getEmployees = async (req, res) => {
     // 1. Managers (superadmin, superior) -> View All
     // 2. Team Lead -> View self + members of teams led by this user
     // 3. Regular Employee -> View self only
-    if (req.query.purpose !== 'chat' && userRole !== 'superadmin' && userRole !== 'superior') {
+    if (
+      req.query.purpose !== 'chat' &&
+      req.query.purpose !== 'assign' &&
+      !['superadmin', 'superior', 'manager'].includes(userRole)
+    ) {
       const ledTeams = await Team.find({ teamLead: userId });
       if (ledTeams.length > 0) {
         const memberIds = new Set();

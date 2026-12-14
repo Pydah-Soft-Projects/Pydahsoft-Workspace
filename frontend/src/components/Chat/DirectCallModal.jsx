@@ -25,16 +25,16 @@ function RemoteVideoTile({ peer, fallbackName }) {
       />
       {!hasVideo && (
         <div className="flex flex-col items-center justify-center p-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-slate-800 border-2 border-emerald-500 flex items-center justify-center text-white text-lg font-bold shadow-md mb-1.5 relative">
+          <div className="w-12 h-12 rounded-full bg-slate-800 border-2 border-teal-500 flex items-center justify-center text-white text-lg font-bold shadow-md mb-1.5 relative">
             {letter}
-            <div className="absolute inset-0 rounded-full border border-emerald-500 animate-pulse" />
+            <div className="absolute inset-0 rounded-full border border-teal-500 animate-pulse" />
           </div>
           <p className="text-white text-xs font-bold truncate max-w-[120px]">{name}</p>
-          <p className="text-emerald-400 text-[10px] font-semibold mt-0.5">Live Participant</p>
+          <p className="text-teal-400 text-[10px] font-semibold mt-0.5">Live Participant</p>
         </div>
       )}
       <div className="absolute bottom-2 left-2 bg-slate-900/85 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-extrabold text-white flex items-center gap-1.5 border border-slate-700/50 z-20">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+        <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
         {name}
       </div>
     </div>
@@ -684,7 +684,7 @@ export default function DirectCallModal({ callType = 'video', recipient, current
     >
       {/* Toast Notification Pill */}
       {toastMessage && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-emerald-500/90 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-lg animate-fade-in">
+        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 bg-teal-500/90 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-bold shadow-lg animate-fade-in">
           {toastMessage}
         </div>
       )}
@@ -698,7 +698,7 @@ export default function DirectCallModal({ callType = 'video', recipient, current
             <span className="text-white">{avatarLetter}</span>
           )}
           {callStatus === 'Calling...' && (
-            <div className="absolute inset-0 rounded-full border-2 border-emerald-500 animate-ping opacity-75" />
+            <div className="absolute inset-0 rounded-full border-2 border-teal-500 animate-ping opacity-75" />
           )}
         </div>
 
@@ -709,13 +709,13 @@ export default function DirectCallModal({ callType = 'video', recipient, current
         <p className="text-gray-400 text-xs md:text-sm font-medium mt-0.5 md:mt-1 flex items-center gap-2">
           {callStatus === 'Calling...' ? (
             <span className="flex items-center gap-1.5 text-gray-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
               Calling...
             </span>
           ) : callStatus === 'Declined' ? (
             <span className="text-rose-400 font-bold">Call Declined</span>
           ) : (
-            <span className="text-emerald-400 font-bold tracking-wider">
+            <span className="text-teal-400 font-bold tracking-wider">
               {formatTime(callDuration)}
             </span>
           )}
@@ -775,7 +775,7 @@ export default function DirectCallModal({ callType = 'video', recipient, current
                   </div>
                 )}
                 <div className="absolute bottom-2 left-2 bg-slate-900/85 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-extrabold text-white flex items-center gap-1.5 border border-slate-700/50">
-                  <span className={`w-1.5 h-1.5 rounded-full ${micOn ? 'bg-emerald-400' : 'bg-rose-500'}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${micOn ? 'bg-teal-400' : 'bg-rose-500'}`} />
                   {currentUser?.name || 'You'} (Self)
                 </div>
               </div>
@@ -809,16 +809,16 @@ export default function DirectCallModal({ callType = 'video', recipient, current
                   />
                   {!hasRemoteVideo && (
                     <div className="flex flex-col items-center justify-center p-4 text-center">
-                      <div className="w-12 h-12 rounded-full bg-slate-800 border-2 border-emerald-500 flex items-center justify-center text-white text-lg font-bold shadow-md mb-1.5 relative">
+                      <div className="w-12 h-12 rounded-full bg-slate-800 border-2 border-teal-500 flex items-center justify-center text-white text-lg font-bold shadow-md mb-1.5 relative">
                         {avatarLetter}
-                        <div className="absolute inset-0 rounded-full border border-emerald-500 animate-pulse" />
+                        <div className="absolute inset-0 rounded-full border border-teal-500 animate-pulse" />
                       </div>
                       <p className="text-white text-xs font-bold">{recipientName}</p>
-                      <p className="text-emerald-400 text-[10px] font-semibold mt-0.5">Group Call Member</p>
+                      <p className="text-teal-400 text-[10px] font-semibold mt-0.5">Group Call Member</p>
                     </div>
                   )}
                   <div className="absolute bottom-2 left-2 bg-slate-900/85 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-extrabold text-white flex items-center gap-1.5 border border-slate-700/50">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
                     {recipientName}
                   </div>
                 </div>
@@ -852,7 +852,7 @@ export default function DirectCallModal({ callType = 'video', recipient, current
                 <div className="flex flex-col items-center justify-center text-center p-6">
                   <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-slate-800 border-4 border-slate-700 flex items-center justify-center text-white text-3xl md:text-4xl font-extrabold shadow-2xl mb-4 relative">
                     {avatarLetter}
-                    <div className="absolute inset-0 rounded-full border-2 border-emerald-500/50 animate-pulse" />
+                    <div className="absolute inset-0 rounded-full border-2 border-teal-500/50 animate-pulse" />
                   </div>
                   <p className="text-white text-base md:text-lg font-black tracking-wide">
                     {recipientName}
@@ -865,12 +865,12 @@ export default function DirectCallModal({ callType = 'video', recipient, current
 
               {/* Remote User Name Badge */}
               <div className="absolute bottom-2 left-2 md:bottom-3 md:left-3 bg-slate-900/80 backdrop-blur-md px-2.5 py-1 rounded-lg border border-slate-700/50 text-[10px] md:text-xs font-semibold text-white flex items-center gap-1.5 z-20">
-                <span className="w-2 h-2 rounded-full bg-emerald-400" />
+                <span className="w-2 h-2 rounded-full bg-teal-400" />
                 {recipientName}
               </div>
 
               {/* 2. FLOATING INSET VIEW: SELF LOCAL CAMERA PREVIEW */}
-              <div className="absolute bottom-2 right-2 md:bottom-3 md:right-3 w-28 sm:w-36 md:w-44 aspect-video bg-slate-900/90 rounded-xl border-2 border-emerald-500/80 shadow-2xl overflow-hidden z-20 transition-all hover:scale-105">
+              <div className="absolute bottom-2 right-2 md:bottom-3 md:right-3 w-28 sm:w-36 md:w-44 aspect-video bg-slate-900/90 rounded-xl border-2 border-teal-500/80 shadow-2xl overflow-hidden z-20 transition-all hover:scale-105">
                 {videoOn || isScreenSharing ? (
                   <video
                     ref={localVideoRef}
@@ -977,7 +977,7 @@ export default function DirectCallModal({ callType = 'video', recipient, current
             onClick={toggleScreenShare}
             className={`p-1.5 sm:p-2.5 rounded-xl transition-all cursor-pointer ${
               isScreenSharing
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-teal-600 text-white shadow-xs'
                 : 'text-gray-300 hover:text-white hover:bg-slate-800'
             }`}
             title={isScreenSharing ? 'Stop Screen Share' : 'Share Screen'}

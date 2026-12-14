@@ -3,10 +3,41 @@ const Task = require('../models/Task');
 const Team = require('../models/Team');
 const { recalculateModuleProgress, recalculateProjectProgress } = require('../services/progressService');
 const { logAudit } = require('../services/auditService');
+const { generateNextId } = require('../utils/idGenerator');
+const {
+  normalizeDeveloperIds,
+  getUserAssignedModuleIds
+} = require('../utils/projectAccess');
+
+const populateModuleQuery = (query) =>
+  query
+    .populate('project', 'name projectId status developmentStatus assignedTeam assignedDeveloper assignedDevelopers')
+    .populate('assignedDeveloper', 'name username employeeId designation role')
+    .populate('assignedDevelopers', 'name username employeeId designation role')
+    .populate('memberStatuses.user', 'name username employeeId designation role')
+    .populate({
+      path: 'assignedTeam',
+      select: 'name teamId teamLead members',
+      populate: [
+        { path: 'teamLead', select: 'name username email employeeId' },
+        { path: 'members', select: 'name username email employeeId' }
+      ]
+    });
 
 const createModule = async (req, res) => {
   try {
-    const { name, description, project, assignedTeam, startDate, expectedCompletionDate, estimatedHours, moduleId } = req.body;
+    const {
+      name,
+      description,
+      project,
+      assignedTeam,
+      assignedDeveloper,
+      assignedDevelopers,
+      startDate,
+      expectedCompletionDate,
+      estimatedHours,
+      moduleId
+    } = req.body;
 
     if (!name || !project) {
       return res.status(400).json({
@@ -15,15 +46,32 @@ const createModule = async (req, res) => {
       });
     }
 
-    const count = await Module.countDocuments();
-    const generatedModuleId = moduleId || `MOD-${String(count + 1).padStart(3, '0')}`;
+    const existingMod = await Module.findOne({
+      project,
+      name: { $regex: `^${name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' }
+    });
+    if (existingMod) {
+      return res.status(400).json({
+        success: false,
+        error: { message: `Module '${name.trim()}' already exists in this project` }
+      });
+    }
+
+    const generatedModuleId = moduleId || (await generateNextId(Module, 'moduleId', 'MOD', 3, '-'));
+
+    const cleanTeam = assignedTeam || null;
+    const cleanDevs = normalizeDeveloperIds(assignedDevelopers, assignedDeveloper);
+    const primaryDev = cleanDevs[0] || null;
 
     const moduleDoc = await Module.create({
       moduleId: generatedModuleId,
-      name,
+      name: name.trim(),
       description: description || '',
       project,
-      assignedTeam: assignedTeam || null,
+      assignedTeam: cleanTeam,
+      assignedDeveloper: primaryDev,
+      assignedDevelopers: cleanDevs,
+      developmentStatus: 'Started',
       createdBy: req.user._id,
       startDate: startDate || new Date(),
       expectedCompletionDate: expectedCompletionDate || null,
@@ -33,17 +81,11 @@ const createModule = async (req, res) => {
       progress: 0
     });
 
-    if (assignedTeam) {
-      await Team.findByIdAndUpdate(assignedTeam, { $addToSet: { assignedModules: moduleDoc._id } });
+    if (cleanTeam) {
+      await Team.findByIdAndUpdate(cleanTeam, { $addToSet: { assignedModules: moduleDoc._id } });
     }
 
-    const populatedModule = await Module.findById(moduleDoc._id)
-      .populate('project', 'name projectId')
-      .populate({
-        path: 'assignedTeam',
-        select: 'name teamId teamLead members',
-        populate: { path: 'teamLead', select: 'name username email' }
-      });
+    const populatedModule = await populateModuleQuery(Module.findById(moduleDoc._id));
 
     await recalculateProjectProgress(project);
 
@@ -52,7 +94,7 @@ const createModule = async (req, res) => {
       entityId: moduleDoc._id,
       action: 'CREATE_MODULE',
       performedBy: req.user._id,
-      details: { moduleName: moduleDoc.name, projectId: project, assignedTeam }
+      details: { moduleName: moduleDoc.name, projectId: project, assignedTeam: cleanTeam }
     });
 
     res.status(201).json({
@@ -71,7 +113,7 @@ const createModule = async (req, res) => {
 const assignTeamToModule = async (req, res) => {
   try {
     const { id } = req.params;
-    const { teamId } = req.body;
+    const { teamId, assignedDeveloper, assignedDevelopers } = req.body;
 
     const moduleDoc = await Module.findById(id);
     if (!moduleDoc) {
@@ -81,42 +123,43 @@ const assignTeamToModule = async (req, res) => {
       });
     }
 
-    if (moduleDoc.assignedTeam) {
-      await Team.findByIdAndUpdate(moduleDoc.assignedTeam, { $pull: { assignedModules: moduleDoc._id } });
+    if (teamId !== undefined) {
+      if (moduleDoc.assignedTeam) {
+        await Team.findByIdAndUpdate(moduleDoc.assignedTeam, { $pull: { assignedModules: moduleDoc._id } });
+      }
+      moduleDoc.assignedTeam = teamId || null;
+      if (teamId) {
+        await Team.findByIdAndUpdate(teamId, { $addToSet: { assignedModules: moduleDoc._id } });
+      }
     }
 
-    moduleDoc.assignedTeam = teamId || null;
+    if (assignedDevelopers !== undefined || assignedDeveloper !== undefined) {
+      const normalized = normalizeDeveloperIds(assignedDevelopers, assignedDeveloper);
+      moduleDoc.assignedDevelopers = normalized;
+      moduleDoc.assignedDeveloper = normalized[0] || null;
+    }
+
     await moduleDoc.save();
 
-    if (teamId) {
-      await Team.findByIdAndUpdate(teamId, { $addToSet: { assignedModules: moduleDoc._id } });
-    }
-
-    const updatedModule = await Module.findById(moduleDoc._id)
-      .populate('project', 'name projectId')
-      .populate({
-        path: 'assignedTeam',
-        select: 'name teamId teamLead members',
-        populate: { path: 'teamLead', select: 'name username email' }
-      });
+    const updatedModule = await populateModuleQuery(Module.findById(moduleDoc._id));
 
     await logAudit({
       entityType: 'Module',
       entityId: moduleDoc._id,
       action: 'ASSIGN_MODULE_TO_TEAM',
       performedBy: req.user._id,
-      details: { teamId }
+      details: { teamId, assignedDevelopers: moduleDoc.assignedDevelopers }
     });
 
     res.status(200).json({
       success: true,
       data: updatedModule,
-      message: 'Module assigned to team successfully'
+      message: 'Module assignment updated successfully'
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: { message: error.message || 'Error assigning module to team' }
+      error: { message: error.message || 'Error assigning module' }
     });
   }
 };
@@ -129,14 +172,12 @@ const getModules = async (req, res) => {
     if (status) filter.status = status;
     if (teamId) filter.assignedTeam = teamId;
 
-    const modules = await Module.find(filter)
-      .populate('project', 'name projectId')
-      .populate({
-        path: 'assignedTeam',
-        select: 'name teamId teamLead members',
-        populate: { path: 'teamLead', select: 'name username email' }
-      })
-      .sort({ createdAt: -1 });
+    if (!['superadmin', 'superior', 'manager'].includes(req.user.role)) {
+      const assignedModuleIds = await getUserAssignedModuleIds(req.user._id);
+      filter._id = { $in: assignedModuleIds };
+    }
+
+    const modules = await populateModuleQuery(Module.find(filter).sort({ createdAt: -1 }));
 
     res.status(200).json({
       success: true,
@@ -157,13 +198,7 @@ const getModuleById = async (req, res) => {
 
     await recalculateModuleProgress(id);
 
-    const moduleDoc = await Module.findById(id)
-      .populate('project', 'name projectId')
-      .populate({
-        path: 'assignedTeam',
-        select: 'name teamId teamLead members',
-        populate: { path: 'teamLead', select: 'name username email' }
-      });
+    const moduleDoc = await populateModuleQuery(Module.findById(id));
 
     if (!moduleDoc) {
       return res.status(404).json({
@@ -194,21 +229,43 @@ const updateModule = async (req, res) => {
   try {
     const { id } = req.params;
     const updateData = { ...req.body };
-    delete updateData.progress; // Frontend cannot directly mutate progress
+    delete updateData.progress;
+    delete updateData.developmentStatus;
+    if (updateData.assignedTeam === '') updateData.assignedTeam = null;
+    if (
+      updateData.assignedDevelopers !== undefined ||
+      updateData.assignedDeveloper !== undefined
+    ) {
+      const normalized = normalizeDeveloperIds(
+        updateData.assignedDevelopers,
+        updateData.assignedDeveloper === '' ? null : updateData.assignedDeveloper
+      );
+      updateData.assignedDevelopers = normalized;
+      updateData.assignedDeveloper = normalized[0] || null;
+    }
 
-    const moduleDoc = await Module.findByIdAndUpdate(id, updateData, { new: true })
-      .populate('project', 'name projectId')
-      .populate({
-        path: 'assignedTeam',
-        select: 'name teamId teamLead members',
-        populate: { path: 'teamLead', select: 'name username email' }
-      });
-
-    if (!moduleDoc) {
+    const oldModule = await Module.findById(id);
+    if (!oldModule) {
       return res.status(404).json({
         success: false,
         error: { message: 'Module not found' }
       });
+    }
+
+    const moduleDoc = await populateModuleQuery(
+      Module.findByIdAndUpdate(id, updateData, { new: true })
+    );
+
+    if (
+      updateData.assignedTeam !== undefined &&
+      String(updateData.assignedTeam || '') !== String(oldModule.assignedTeam || '')
+    ) {
+      if (oldModule.assignedTeam) {
+        await Team.findByIdAndUpdate(oldModule.assignedTeam, { $pull: { assignedModules: id } });
+      }
+      if (updateData.assignedTeam) {
+        await Team.findByIdAndUpdate(updateData.assignedTeam, { $addToSet: { assignedModules: id } });
+      }
     }
 
     await recalculateModuleProgress(id);

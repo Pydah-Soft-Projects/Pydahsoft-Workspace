@@ -4,7 +4,7 @@ import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 import Icon from '../../components/Icon';
 
 const KEY_BADGE_COLORS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'bg-sky-50 text-sky-700 border-sky-200',
   'bg-blue-50 text-blue-700 border-blue-200',
   'bg-purple-50 text-purple-700 border-purple-200',
   'bg-amber-50 text-amber-800 border-amber-200',
@@ -27,7 +27,7 @@ const getKeyBadgeColor = (keyStr, index = 0) => {
 export default function TaskManagement({ currentUser }) {
   const [tasks, setTasks] = useState([]);
   const [employees, setEmployees] = useState([]);
-  const [projects, setProjects] = useState([]);
+  const [, setProjects] = useState([]);
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -38,6 +38,7 @@ export default function TaskManagement({ currentUser }) {
   const [selectedAssigneeId, setSelectedAssigneeId] = useState('');
 
   const isManager = currentUser?.role === 'superadmin' || currentUser?.role === 'superior';
+  const isSuperAdmin = currentUser?.role === 'superadmin';
 
   const [formData, setFormData] = useState({
     title: '',
@@ -49,19 +50,6 @@ export default function TaskManagement({ currentUser }) {
     estimatedHours: 8,
     dueDate: ''
   });
-
-  useEffect(() => {
-    loadData();
-
-    const handleOpenModal = () => {
-      if (modules.length > 0 && !formData.module) {
-        handleModuleSelect(modules[0]._id);
-      }
-      setShowModal(true);
-    };
-    window.addEventListener('open-create-task-modal', handleOpenModal);
-    return () => window.removeEventListener('open-create-task-modal', handleOpenModal);
-  }, [modules, formData.module]);
 
   const loadData = async () => {
     if (!tasks || tasks.length === 0) setLoading(true);
@@ -92,6 +80,29 @@ export default function TaskManagement({ currentUser }) {
       module: modId,
       project: parentProjId || prev.project
     }));
+  };
+
+  useEffect(() => {
+    loadData();
+
+    const handleOpenModal = () => {
+      if (modules.length > 0 && !formData.module) {
+        handleModuleSelect(modules[0]._id);
+      }
+      setShowModal(true);
+    };
+    window.addEventListener('open-create-task-modal', handleOpenModal);
+    return () => window.removeEventListener('open-create-task-modal', handleOpenModal);
+  }, [modules, formData.module]);
+
+  const handleDeleteTask = async (taskId, title) => {
+    if (!window.confirm(`Are you sure you want to delete task '${title}'? This cannot be undone.`)) return;
+    try {
+      await fetchApi(`/tasks/${taskId}`, { method: 'DELETE' });
+      loadData();
+    } catch (err) {
+      alert(`Failed to delete task: ${err.message}`);
+    }
   };
 
   const handleCreateTask = async (e) => {
@@ -172,7 +183,7 @@ export default function TaskManagement({ currentUser }) {
               }
               setShowModal(true);
             }}
-            className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#169e63]"
+            className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#009e91]"
           >
             + Create & Assign Task
           </button>
@@ -196,7 +207,7 @@ export default function TaskManagement({ currentUser }) {
             {displayedTasks.map((task, idx) => {
               const taskBadgeStyle = getKeyBadgeColor(task.taskId, idx);
               return (
-                <div key={task._id} className="bg-white rounded-xl border border-gray-100 p-2.5 shadow-sm space-y-2">
+                <div key={task._id} className="bg-white rounded-xl border border-gray-100 p-2.5 space-y-2">
                   {/* Header: Task ID + Priority + Status */}
                   <div className="flex items-center justify-between border-b border-gray-100 pb-1.5 gap-1.5">
                     <div className="flex items-center gap-1">
@@ -212,7 +223,7 @@ export default function TaskManagement({ currentUser }) {
                     </div>
 
                     <span className={`px-1.5 py-0.5 rounded-full text-[8px] font-extrabold uppercase shrink-0 ${
-                      task.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                      task.status === 'Approved' ? 'bg-teal-100 text-teal-800' :
                       task.status === 'Submitted for Review' ? 'bg-amber-100 text-amber-800' :
                       task.status === 'In Progress' ? 'bg-blue-100 text-blue-800' :
                       task.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-700'
@@ -223,7 +234,7 @@ export default function TaskManagement({ currentUser }) {
 
                   {/* Task Title & Parent Module */}
                   <div className="space-y-0.5">
-                    <h4 className="text-[11px] font-black text-[#09233d]">{task.title}</h4>
+                    <h4 className="text-[11px] font-black text-[#071c46]">{task.title}</h4>
                     <p className="text-[9.5px] text-gray-500 font-medium">
                       Module: <strong className="text-gray-700">{task.module?.name || 'General'}</strong>
                       {task.project?.name && <span className="text-gray-400"> • {task.project.name}</span>}
@@ -246,7 +257,7 @@ export default function TaskManagement({ currentUser }) {
                     </div>
                     <div className="flex justify-between items-center text-[9.5px] pt-1 border-t border-gray-100">
                       <span className="text-gray-400 font-medium">Logged Hours:</span>
-                      <span className="font-bold text-gray-700">{task.estimatedHours || 0}h Est / <strong className="text-[#20b875]">{task.actualHours || 0}h Act</strong></span>
+                      <span className="font-bold text-gray-700">{task.estimatedHours || 0}h Est / <strong className="text-[#00c5b5]">{task.actualHours || 0}h Act</strong></span>
                     </div>
                   </div>
 
@@ -261,6 +272,16 @@ export default function TaskManagement({ currentUser }) {
                         className="py-1 px-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-[9px] font-bold border border-indigo-200 flex items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-95"
                       >
                         <Icon name="activity" className="w-2.5 h-2.5 text-indigo-600" /> Re-assign Task
+                      </button>
+                    )}
+
+                    {isSuperAdmin && (
+                      <button
+                        onClick={() => handleDeleteTask(task._id, task.title)}
+                        aria-label="Delete task"
+                        className="py-1 px-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-[9px] font-bold border border-red-200 flex items-center justify-center active:scale-95"
+                      >
+                        <Icon name="trash" className="w-2.5 h-2.5" />
                       </button>
                     )}
 
@@ -284,7 +305,7 @@ export default function TaskManagement({ currentUser }) {
                             </button>
                             <button
                               onClick={() => updateStatus(task._id, 'Submitted for Review')}
-                              className="py-1 px-2 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 rounded-lg text-[9px] font-bold border border-emerald-200 active:scale-95"
+                              className="py-1 px-2 bg-teal-50 text-teal-600 hover:bg-teal-100 rounded-lg text-[9px] font-bold border border-teal-200 active:scale-95"
                             >
                               Submit
                             </button>
@@ -307,7 +328,7 @@ export default function TaskManagement({ currentUser }) {
           </div>
 
           {/* DESKTOP TABLE VIEW (>= md) */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -330,10 +351,10 @@ export default function TaskManagement({ currentUser }) {
                           <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-lg border mr-1 ${taskBadgeStyle}`}>
                             {task.taskId || 'TSK'}
                           </span>
-                          <strong className="text-[#09233d] font-bold">{task.title}</strong>
+                          <strong className="text-[#071c46] font-bold">{task.title}</strong>
                         </td>
                         <td className="p-4 font-medium text-gray-700">
-                          <strong className="text-[#09233d] block">{task.module?.name || 'General Module'}</strong>
+                          <strong className="text-[#071c46] block">{task.module?.name || 'General Module'}</strong>
                           <small className="text-[10px] text-gray-400">Project: {task.project?.name || 'N/A'}</small>
                         </td>
                         <td className="p-4 space-y-1">
@@ -353,11 +374,11 @@ export default function TaskManagement({ currentUser }) {
                           </span>
                         </td>
                         <td className="p-4 font-semibold text-gray-700">
-                          {task.estimatedHours || 0}h / <span className="text-[#20b875]">{task.actualHours || 0}h</span>
+                          {task.estimatedHours || 0}h / <span className="text-[#00c5b5]">{task.actualHours || 0}h</span>
                         </td>
                         <td className="p-4">
                           <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
-                            task.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' :
+                            task.status === 'Approved' ? 'bg-teal-100 text-teal-800' :
                             task.status === 'Submitted for Review' ? 'bg-amber-100 text-amber-800' :
                             task.status === 'In Progress' ? 'bg-blue-100 text-blue-800' :
                             task.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-gray-100 text-gray-700'
@@ -376,6 +397,16 @@ export default function TaskManagement({ currentUser }) {
                               className="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-[11px] font-bold border border-indigo-200"
                             >
                               <span className="inline-flex items-center gap-1"><Icon name="activity" className="w-3.5 h-3.5" /> Re-assign</span>
+                            </button>
+                          )}
+
+                          {isSuperAdmin && (
+                            <button
+                              onClick={() => handleDeleteTask(task._id, task.title)}
+                              aria-label="Delete task"
+                              className="px-2 py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-[11px] font-bold border border-red-200"
+                            >
+                              <Icon name="trash" className="w-3.5 h-3.5" />
                             </button>
                           )}
 
@@ -399,7 +430,7 @@ export default function TaskManagement({ currentUser }) {
                                   </button>
                                   <button
                                     onClick={() => updateStatus(task._id, 'Submitted for Review')}
-                                    className="px-2 py-1 bg-emerald-50 text-emerald-600 rounded text-[11px] font-bold hover:bg-emerald-100"
+                                    className="px-2 py-1 bg-teal-50 text-teal-600 rounded text-[11px] font-bold hover:bg-teal-100"
                                   >
                                     Submit
                                   </button>
@@ -430,7 +461,7 @@ export default function TaskManagement({ currentUser }) {
       {reassigningTask && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 space-y-4">
-            <h3 className="text-base font-bold text-[#09233d]">Assign / Re-assign Task</h3>
+            <h3 className="text-base font-bold text-[#071c46]">Assign / Re-assign Task</h3>
             <p className="text-xs text-gray-500">Re-assign task <strong className="text-gray-800">{reassigningTask.title}</strong> to the next level team member</p>
 
             <form onSubmit={handleReassignSubmit} className="space-y-3">
@@ -440,7 +471,7 @@ export default function TaskManagement({ currentUser }) {
                   required
                   value={selectedAssigneeId}
                   onChange={(e) => setSelectedAssigneeId(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Select Assignee</option>
                   {employees.map((emp) => (
@@ -461,7 +492,7 @@ export default function TaskManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Confirm Assignment
                 </button>
@@ -475,7 +506,7 @@ export default function TaskManagement({ currentUser }) {
       {showModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Create Sub-module / Task</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-4">Create Sub-module / Task</h3>
             <form onSubmit={handleCreateTask} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Select Parent Module</label>
@@ -483,7 +514,7 @@ export default function TaskManagement({ currentUser }) {
                   required
                   value={formData.module}
                   onChange={(e) => handleModuleSelect(e.target.value)}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Select Parent Module</option>
                   {modules.map((m) => (
@@ -502,7 +533,7 @@ export default function TaskManagement({ currentUser }) {
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="e.g. JWT Token Validation Logic"
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -512,7 +543,7 @@ export default function TaskManagement({ currentUser }) {
                   required
                   value={formData.assignedTo}
                   onChange={(e) => setFormData({ ...formData, assignedTo: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                 >
                   <option value="">Select Assignee</option>
                   {employees.map((emp) => (
@@ -530,7 +561,7 @@ export default function TaskManagement({ currentUser }) {
                     type="number"
                     value={formData.estimatedHours}
                     onChange={(e) => setFormData({ ...formData, estimatedHours: Number(e.target.value) })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -538,7 +569,7 @@ export default function TaskManagement({ currentUser }) {
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -558,7 +589,7 @@ export default function TaskManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Create & Assign Task
                 </button>

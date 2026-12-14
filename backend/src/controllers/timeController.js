@@ -5,6 +5,7 @@ const {
   stopTracking,
   logManualTime,
   getUserActiveTimer,
+  getAllRunningTimers,
   getTaskTimeEntries
 } = require('../services/timeService');
 
@@ -149,6 +150,22 @@ const getActiveTimer = async (req, res) => {
   }
 };
 
+const getRunningTimers = async (req, res) => {
+  try {
+    const timers = await getAllRunningTimers();
+    res.status(200).json({
+      success: true,
+      data: timers,
+      message: 'Running timers retrieved'
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: { message: error.message || 'Error fetching running timers' }
+    });
+  }
+};
+
 const getTaskTimeData = async (req, res) => {
   try {
     const { taskId } = req.params;
@@ -173,5 +190,6 @@ module.exports = {
   stopTimer,
   createManualTimeLog,
   getActiveTimer,
+  getRunningTimers,
   getTaskTimeData
 };

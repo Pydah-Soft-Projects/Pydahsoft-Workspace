@@ -2,10 +2,15 @@ const Task = require('../models/Task');
 const TaskReview = require('../models/TaskReview');
 const Remark = require('../models/Remark');
 const Attachment = require('../models/Attachment');
+const WorkUpdate = require('../models/WorkUpdate');
+const Project = require('../models/Project');
+const Module = require('../models/Module');
+const Team = require('../models/Team');
 const { stopTracking } = require('../services/timeService');
 const { recalculateModuleProgress, recalculateProjectProgress } = require('../services/progressService');
 const { calculateEmployeePerformance } = require('../services/performanceService');
 const { logAudit } = require('../services/auditService');
+const { getUserAssignedProjectIds } = require('../utils/projectAccess');
 
 const submitTaskForReview = async (req, res) => {
   try {
@@ -236,17 +241,88 @@ const rejectTask = async (req, res) => {
 
 const getPendingReviews = async (req, res) => {
   try {
-    const pendingTasks = await Task.find({ status: 'Submitted for Review' })
-      .populate('assignedTo', 'name username employeeId designation')
-      .populate('createdBy', 'name username')
-      .populate('module', 'name moduleId')
-      .populate('project', 'name projectId')
-      .sort({ updatedAt: -1 });
+    const ledTeams = await Team.find({ teamLead: req.user._id }).select('_id members');
+    const isUserTeamLead = req.user.role === 'teamlead' || ledTeams.length > 0;
+    const isAdminOrLead = ['superadmin', 'superior', 'manager', 'teamlead'].includes(req.user.role) || isUserTeamLead;
+    const assignedProjectIds = isAdminOrLead ? null : await getUserAssignedProjectIds(req.user._id);
+    const ledMemberIds = ledTeams.flatMap((t) => t.members || []);
+
+    const taskFilter = { status: 'Submitted for Review' };
+    const workUpdateFilter = { submissionStatus: { $in: ['Submitted', 'TL Verified', 'Verified', 'Needs Revision', 'Rejected'] } };
+    const projectFilter = { status: { $ne: 'Cancelled' } };
+    const moduleFilter = {};
+
+    if (!isAdminOrLead) {
+      taskFilter.$or = [
+        { assignedTo: req.user._id },
+        ...(assignedProjectIds.length > 0 ? [{ project: { $in: assignedProjectIds } }] : [])
+      ];
+      workUpdateFilter.$or = [
+        { employee: req.user._id },
+        ...(assignedProjectIds.length > 0 ? [{ 'projectUpdates.project': { $in: assignedProjectIds } }] : [])
+      ];
+      projectFilter._id = { $in: assignedProjectIds };
+      moduleFilter.project = { $in: assignedProjectIds };
+    } else if (isUserTeamLead && !['superadmin', 'superior', 'manager'].includes(req.user.role)) {
+      const teamProjectIds = await getUserAssignedProjectIds(req.user._id);
+      workUpdateFilter.$or = [
+        { employee: { $in: [...ledMemberIds, req.user._id] } },
+        ...(teamProjectIds.length > 0 ? [{ 'projectUpdates.project': { $in: teamProjectIds } }] : [])
+      ];
+    }
+
+    const [pendingTasks, pendingWorkUpdates, projects, modules] = await Promise.all([
+      Task.find(taskFilter)
+        .populate('assignedTo', 'name username employeeId designation')
+        .populate('createdBy', 'name username')
+        .populate('module', 'name moduleId developmentStatus')
+        .populate('project', 'name projectId developmentStatus')
+        .sort({ updatedAt: -1 }),
+      WorkUpdate.find(workUpdateFilter)
+        .populate('employee', 'name username employeeId designation role')
+        .populate('verifiedBy', 'name username designation role')
+        .populate('projectUpdates.verifiedBy', 'name username designation role')
+        .populate('projectUpdates.project', 'name projectId developmentStatus status')
+        .populate('projectUpdates.module', 'name moduleId developmentStatus status')
+        .sort({ date: -1, updatedAt: -1 })
+        .limit(30),
+      Project.find(projectFilter)
+        .populate('assignedDeveloper', 'name username employeeId role')
+        .populate('assignedDevelopers', 'name username employeeId role')
+        .populate({
+          path: 'assignedTeam',
+          select: 'name teamLead members',
+          populate: [
+            { path: 'teamLead', select: 'name username role' },
+            { path: 'members', select: 'name username role' }
+          ]
+        })
+        .select('projectId name developmentStatus status assignedDeveloper assignedDevelopers assignedTeam updatedAt')
+        .sort({ updatedAt: -1 }),
+      Module.find(moduleFilter)
+        .populate('project', 'name projectId')
+        .populate('assignedDeveloper', 'name username employeeId role')
+        .populate('assignedDevelopers', 'name username employeeId role')
+        .populate({
+          path: 'assignedTeam',
+          select: 'name teamLead members',
+          populate: [
+            { path: 'teamLead', select: 'name username role' },
+            { path: 'members', select: 'name username role' }
+          ]
+        })
+        .select('moduleId name project developmentStatus status assignedDeveloper assignedDevelopers assignedTeam updatedAt')
+        .sort({ updatedAt: -1 })
+    ]);
 
     res.status(200).json({
       success: true,
       data: pendingTasks,
-      message: 'Pending tasks for review retrieved'
+      workUpdates: pendingWorkUpdates,
+      projects,
+      modules,
+      isUserTeamLead,
+      message: 'Pending approvals and employee statuses retrieved'
     });
   } catch (error) {
     res.status(500).json({

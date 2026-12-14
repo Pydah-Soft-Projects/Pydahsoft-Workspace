@@ -2,450 +2,347 @@ import React, { useState, useEffect, useRef } from 'react';
 import { fetchApi } from '../../config/api';
 import DirectCallModal from '../../components/Chat/DirectCallModal';
 
+/* ─────────────────────────────────────────────
+   Helpers
+───────────────────────────────────────────── */
+function formatTime(dateStr) {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function initial(name) {
+  return (name || '?').charAt(0).toUpperCase();
+}
+
+const ROLE_COLORS = {
+  superadmin: 'bg-purple-100 text-purple-700',
+  superior:   'bg-indigo-100 text-indigo-700',
+  manager:    'bg-blue-100 text-blue-700',
+  teamlead:   'bg-[#e8fbf8] text-[#009e91]',
+  employee:   'bg-gray-100 text-gray-500',
+};
+function rolePill(role) {
+  return ROLE_COLORS[(role || 'employee').toLowerCase()] || ROLE_COLORS.employee;
+}
+
+/* ─────────────────────────────────────────────
+   Icons
+───────────────────────────────────────────── */
+const BroadcastIcon = () => (
+  <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+      d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+  </svg>
+);
+const TeamIcon = () => (
+  <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+  </svg>
+);
+const VideoIcon = () => (
+  <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+      d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+  </svg>
+);
+const PhoneIcon = () => (
+  <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+      d="M3 5a2 2 0 012-2h2.28a1 1 0 01.95.684l1.1 3.3a1 1 0 01-.27 1.04L7.6 9.49a16 16 0 006.91 6.91l1.46-1.46a1 1 0 011.04-.27l3.3 1.1A1 1 0 0121 16.72V19a2 2 0 01-2 2h-1C9.16 21 3 14.84 3 7V5z" />
+  </svg>
+);
+const BackIcon = () => (
+  <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+  </svg>
+);
+const SendIcon = () => (
+  <svg className="size-4 translate-x-px" fill="currentColor" viewBox="0 0 24 24">
+    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+  </svg>
+);
+const SearchIcon = () => (
+  <svg className="size-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+  </svg>
+);
+
+/* ─────────────────────────────────────────────
+   Component
+───────────────────────────────────────────── */
 export default function TeamChatPage({ currentUser }) {
   const [staffList, setStaffList] = useState([]);
   const [teamsList, setTeamsList] = useState([]);
   const [messages, setMessages] = useState([]);
-  const [selectedRecipient, setSelectedRecipient] = useState({ type: 'all', data: null }); // type: 'all' | 'team' | 'individual'
-  const [searchQuery, setSearchQuery] = useState('');
-  const [newMessageText, setNewMessageText] = useState('');
-  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [selected, setSelected] = useState({ type: 'all', data: null });
+  const [search, setSearch] = useState('');
+  const [text, setText] = useState('');
+  const [loadingMsgs, setLoadingMsgs] = useState(false);
   const [sending, setSending] = useState(false);
-  const [mobileView, setMobileView] = useState('list'); // 'list' | 'chat'
-  const [roleFilter, setRoleFilter] = useState('all'); // 'all' | 'admin' | 'lead' | 'employee'
+  const [roleFilter, setRoleFilter] = useState('all');
+  const [mobileView, setMobileView] = useState('list');
   const [activeCall, setActiveCall] = useState(() => {
-    try {
-      const stored = sessionStorage.getItem('pydahsoft_active_direct_call');
-      return stored ? JSON.parse(stored) : null;
-    } catch (e) {
-      return null;
-    }
+    try { return JSON.parse(sessionStorage.getItem('pydahsoft_active_direct_call') || 'null'); }
+    catch { return null; }
   });
 
+  const [showInfo, setShowInfo] = useState(false);
+
+  // Reset info panel when conversation changes
+  useEffect(() => { setShowInfo(false); }, [selected.type, selected.data?._id]);
+  const prevCountRef = useRef(0);
+  const prevKeyRef = useRef('');
+  const streamRef = useRef(null);
+
   useEffect(() => {
-    if (activeCall) {
-      sessionStorage.setItem('pydahsoft_active_direct_call', JSON.stringify(activeCall));
-    } else {
-      sessionStorage.removeItem('pydahsoft_active_direct_call');
-    }
+    activeCall
+      ? sessionStorage.setItem('pydahsoft_active_direct_call', JSON.stringify(activeCall))
+      : sessionStorage.removeItem('pydahsoft_active_direct_call');
   }, [activeCall]);
 
-  const handleStartCall = (callType = 'video') => {
-    setActiveCall({ type: callType, recipient: selectedRecipient });
-  };
-
-  const messagesEndRef = useRef(null);
-  const chatStreamRef = useRef(null);
-  const previousMessageCountRef = useRef(0);
-  const previousRecipientKeyRef = useRef('');
-  const [viewportHeight, setViewportHeight] = useState(null);
-
-  // Dynamic visualViewport listener for mobile keyboard resizing
+  /* Load data */
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.visualViewport) return;
-    const updateHeight = () => {
-      setViewportHeight(window.visualViewport.height);
-    };
-    window.visualViewport.addEventListener('resize', updateHeight);
-    window.visualViewport.addEventListener('scroll', updateHeight);
-    return () => {
-      window.visualViewport.removeEventListener('resize', updateHeight);
-      window.visualViewport.removeEventListener('scroll', updateHeight);
-    };
+    fetchApi('/employees?purpose=chat').then(r => setStaffList(r.data || [])).catch(() => {});
+    fetchApi('/teams').then(r => setTeamsList(r.data || [])).catch(() => {});
   }, []);
 
-  // Fetch all staff members & teams
-  useEffect(() => {
-    fetchApi('/employees?purpose=chat')
-      .then((res) => setStaffList(res.data || []))
-      .catch((err) => console.error('Failed to load staff list for chat:', err));
-
-    fetchApi('/teams')
-      .then((res) => setTeamsList(res.data || []))
-      .catch((err) => console.error('Failed to load teams list:', err));
-  }, []);
-
-  // Fetch messages from server
   const loadMessages = async (silent = false) => {
-    if (!silent) setLoadingMessages(true);
+    if (!silent) setLoadingMsgs(true);
     try {
-      const res = await fetchApi('/chat/messages');
-      if (res.data) {
-        setMessages(res.data);
-      }
-    } catch (err) {
-      console.error('Failed to load messages:', err);
-    } finally {
-      if (!silent) setLoadingMessages(false);
-    }
+      const r = await fetchApi('/chat/messages');
+      if (r.data) setMessages(r.data);
+    } catch {}
+    finally { if (!silent) setLoadingMsgs(false); }
   };
 
-  // Initial load + live polling every 3 seconds
   useEffect(() => {
     loadMessages();
-    const interval = setInterval(() => {
-      loadMessages(true);
-    }, 3000);
-    return () => clearInterval(interval);
+    const id = setInterval(() => loadMessages(true), 3000);
+    return () => clearInterval(id);
   }, []);
 
-  // Keep the message body at the bottom without interrupting an active scroll.
+  /* Auto-scroll */
   useEffect(() => {
-    const stream = chatStreamRef.current;
-    if (!stream) return;
-
-    const recipientKey = `${selectedRecipient.type}:${selectedRecipient.data?._id || 'all'}`;
-    const conversationChanged = previousRecipientKeyRef.current !== recipientKey;
-    const newMessagesArrived = messages.length > previousMessageCountRef.current;
-    const isNearBottom = stream.scrollHeight - stream.scrollTop - stream.clientHeight < 80;
-
-    if (conversationChanged || (newMessagesArrived && isNearBottom)) {
-      stream.scrollTop = stream.scrollHeight;
+    const el = streamRef.current;
+    if (!el) return;
+    const key = `${selected.type}:${selected.data?._id || 'all'}`;
+    const changed = prevKeyRef.current !== key;
+    const isNear = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    if (changed || (messages.length > prevCountRef.current && isNear)) {
+      el.scrollTop = el.scrollHeight;
     }
+    prevCountRef.current = messages.length;
+    prevKeyRef.current = key;
+  }, [messages, selected]);
 
-    previousMessageCountRef.current = messages.length;
-    previousRecipientKeyRef.current = recipientKey;
-  }, [messages, selectedRecipient]);
-
-  // Filter messages for active selection
-  const filteredMessages = messages.filter((msg) => {
-    if (selectedRecipient.type === 'all') {
-      return msg.recipientType === 'all';
-    } else if (selectedRecipient.type === 'team' && selectedRecipient.data) {
-      return msg.recipientType === 'team' && String(msg.teamId) === String(selectedRecipient.data._id);
-    } else if (selectedRecipient.type === 'individual' && selectedRecipient.data) {
-      const targetId = String(selectedRecipient.data._id);
-      const myId = String(currentUser?._id);
-      const msgSender = String(msg.sender);
-      const msgRecipient = String(msg.recipientId);
-
-      return (
-        msg.recipientType === 'individual' &&
-        ((msgSender === myId && msgRecipient === targetId) ||
-         (msgSender === targetId && msgRecipient === myId))
-      );
+  /* Filter messages */
+  const visibleMsgs = messages.filter(msg => {
+    if (selected.type === 'all') return msg.recipientType === 'all';
+    if (selected.type === 'team' && selected.data)
+      return msg.recipientType === 'team' && String(msg.teamId) === String(selected.data._id);
+    if (selected.type === 'individual' && selected.data) {
+      const me = String(currentUser?._id);
+      const them = String(selected.data._id);
+      return msg.recipientType === 'individual' &&
+        ((String(msg.sender) === me && String(msg.recipientId) === them) ||
+         (String(msg.sender) === them && String(msg.recipientId) === me));
     }
     return false;
   });
 
-  const handleSendMessage = async (e) => {
-    e.preventDefault();
-    if (!newMessageText.trim()) return;
-
-    setSending(true);
-    try {
-      const recipientType = selectedRecipient.type;
-      const recipientId = recipientType === 'individual' ? selectedRecipient.data?._id : undefined;
-      const recipientName = recipientType === 'individual' ? selectedRecipient.data?.name : undefined;
-      const teamId = recipientType === 'team' ? selectedRecipient.data?._id : undefined;
-      const teamName = recipientType === 'team' ? selectedRecipient.data?.name : undefined;
-
-      const res = await fetchApi('/chat/send', {
-        method: 'POST',
-        body: JSON.stringify({
-          recipientType,
-          recipientId,
-          recipientName,
-          teamId,
-          teamName,
-          message: newMessageText.trim()
-        })
-      });
-
-      if (res.data) {
-        setMessages((prev) => [...prev, res.data]);
-        setNewMessageText('');
-      }
-    } catch (err) {
-      alert(err.message || 'Failed to send message');
-    } finally {
-      setSending(false);
-    }
-  };
-
-  const filteredStaff = staffList.filter((emp) => {
-    const query = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      (emp.name || '').toLowerCase().includes(query) ||
-      (emp.username || '').toLowerCase().includes(query) ||
-      (emp.employeeId || '').toLowerCase().includes(query) ||
-      (emp.role || '').toLowerCase().includes(query) ||
-      (emp.designation || '').toLowerCase().includes(query) ||
-      (emp.department || '').toLowerCase().includes(query) ||
-      (emp.email || '').toLowerCase().includes(query);
-
-    if (!matchesSearch) return false;
-    if (roleFilter === 'all') return true;
-
-    const role = (emp.role || 'employee').toLowerCase();
-    const designation = (emp.designation || '').toLowerCase();
-
-    if (roleFilter === 'admin') {
-      return role.includes('admin') || role.includes('super') || designation.includes('admin');
-    } else if (roleFilter === 'lead') {
-      return role.includes('lead') || role.includes('superior') || role.includes('manager') || designation.includes('lead') || designation.includes('manager');
-    } else if (roleFilter === 'employee') {
-      return (
-        role.includes('employee') ||
-        role === 'staff' ||
-        (!role.includes('admin') && !role.includes('super') && !role.includes('lead') && !role.includes('superior') && !role.includes('manager'))
-      );
-    }
+  /* Filter contacts */
+  const visibleStaff = staffList.filter(emp => {
+    const q = search.trim().toLowerCase();
+    const matches = !q || [emp.name, emp.username, emp.role, emp.designation, emp.department]
+      .some(v => (v || '').toLowerCase().includes(q));
+    if (!matches) return false;
+    const r = (emp.role || '').toLowerCase();
+    if (roleFilter === 'admin')    return r.includes('admin') || r.includes('super');
+    if (roleFilter === 'lead')     return r.includes('lead') || r.includes('superior') || r.includes('manager');
+    if (roleFilter === 'employee') return !r.includes('admin') && !r.includes('super') && !r.includes('lead') && !r.includes('superior') && !r.includes('manager');
     return true;
   });
 
-  const formatTime = (dateStr) => {
-    if (!dateStr) return '';
-    const date = new Date(dateStr);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  /* Send */
+  const handleSend = async (e) => {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setSending(true);
+    try {
+      const r = await fetchApi('/chat/send', {
+        method: 'POST',
+        body: JSON.stringify({
+          recipientType: selected.type,
+          recipientId:   selected.type === 'individual' ? selected.data?._id : undefined,
+          recipientName: selected.type === 'individual' ? selected.data?.name : undefined,
+          teamId:        selected.type === 'team' ? selected.data?._id : undefined,
+          teamName:      selected.type === 'team' ? selected.data?.name : undefined,
+          message: text.trim(),
+        }),
+      });
+      if (r.data) { setMessages(p => [...p, r.data]); setText(''); }
+    } catch (err) { alert(err.message || 'Failed to send'); }
+    finally { setSending(false); }
   };
 
-  const handleRoleFilterClick = (targetRole) => {
-    setRoleFilter(targetRole);
-  };
+  /* Header title */
+  const headerTitle =
+    selected.type === 'all'  ? 'Everyone' :
+    selected.type === 'team' ? selected.data?.name :
+                               selected.data?.name;
+  const headerSub =
+    selected.type === 'all'  ? 'Company broadcast' :
+    selected.type === 'team' ? `${selected.data?.name} · team broadcast` :
+                               selected.data?.role || 'Staff';
 
+  /* ── SELECT helper ── */
+  const pick = (type, data) => { setSelected({ type, data }); setMobileView('chat'); };
+
+  /* ═══════════════════════════════════════════
+     RENDER
+  ═══════════════════════════════════════════ */
   return (
-    <div className="chat-page h-[calc(100dvh-95px)] md:h-[calc(100vh-140px)] md:min-h-[550px] bg-white rounded-2xl border border-gray-200 shadow-lg flex flex-col md:flex-row overflow-hidden">
-      {/* LEFT PANEL: Persons & Group Conversations List */}
-      <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} chat-page__contacts w-full md:w-96 bg-white border-r border-gray-200 flex-col shrink-0 h-full overflow-hidden`}>
-        {/* Header (Desktop only) */}
-        <div className="hidden md:block p-3 md:p-4 border-b border-gray-200 bg-white">
+    <div className="chat-page h-[calc(100dvh-95px)] md:h-[calc(100vh-140px)] md:min-h-[550px] rounded-2xl border border-border flex flex-col md:flex-row overflow-hidden bg-background">
+
+      {/* ══════════════════════════
+          LEFT SIDEBAR
+      ══════════════════════════ */}
+      <div className={`${mobileView === 'chat' ? 'hidden md:flex' : 'flex'} flex-col w-full md:w-80 shrink-0 border-r border-border h-full overflow-hidden bg-background`}>
+
+        {/* Sidebar header */}
+        <div className="px-4 py-3 border-b border-border">
           <div className="flex items-center justify-between">
-            <h2 className="text-base md:text-lg font-black text-[#09233d] flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#20b875] animate-pulse"></span>
-              Team Messaging Hub
-            </h2>
-            <span className="text-xs font-bold text-gray-500 bg-emerald-50 text-[#20b875] border border-emerald-100 px-2 py-0.5 rounded-full">
+            <span className="text-sm font-bold text-foreground">Messages</span>
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#009e91] bg-[#00c5b5]/10 border border-[#00c5b5]/25 rounded-full px-2 py-0.5">
+              <span className="size-1.5 rounded-full bg-[#00c5b5] animate-pulse" />
               Live
             </span>
           </div>
-          <p className="text-xs text-gray-400 mt-1 font-medium">
-            Communicate across the organization in real-time
-          </p>
         </div>
 
-        {/* Everyone Broadcast Card (Desktop only) */}
-        <div className="hidden md:block p-2 md:p-3 border-b border-gray-200">
+        {/* Everyone */}
+        <div className="px-3 pt-2.5 pb-1.5 border-b border-border/60">
           <button
             type="button"
-            onClick={() => {
-              setSelectedRecipient({ type: 'all', data: null });
-              setMobileView('chat');
-            }}
-            className={`w-full p-2.5 md:p-3 rounded-xl md:rounded-2xl text-left transition-all flex items-center justify-between cursor-pointer border ${
-              selectedRecipient.type === 'all'
-                ? 'bg-emerald-50 text-[#09233d] border-[#20b875] shadow-xs'
-                : 'bg-white hover:bg-emerald-50/50 text-[#09233d] border-gray-100'
+            onClick={() => pick('all', null)}
+            className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+              selected.type === 'all'
+                ? 'bg-[#00c5b5]/10 text-foreground'
+                : 'hover:bg-muted/60 text-foreground'
             }`}
           >
-            <div className="flex items-center gap-2.5 md:gap-3 truncate">
-              <div className="w-8 md:w-10 h-8 md:h-10 rounded-xl bg-emerald-100 text-[#20b875] flex items-center justify-center font-bold text-base shrink-0 shadow-2xs">
-                <svg className="w-5 h-5 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-                </svg>
-              </div>
-              <div className="truncate">
-                <span className="block text-xs md:text-sm font-extrabold truncate text-[#09233d]">
-                  Everyone
-                </span>
-                <span className="block text-xs text-gray-500 font-medium truncate">
-                  Company broadcast channel
-                </span>
-              </div>
-            </div>
-            <span className="text-xs font-black px-2 py-0.5 rounded-full bg-emerald-100 text-[#20b875] shrink-0">
-              ALL
+            <span className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${
+              selected.type === 'all' ? 'bg-[#00c5b5] text-white' : 'bg-muted text-muted-foreground'
+            }`}>
+              <BroadcastIcon />
             </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-foreground truncate">Everyone</p>
+              <p className="text-[11px] text-muted-foreground truncate">Company broadcast</p>
+            </div>
+            {selected.type === 'all' && (
+              <span className="size-2 rounded-full bg-[#00c5b5] shrink-0" />
+            )}
           </button>
         </div>
 
-        {/* Teams & Departments horizontal list */}
-        <div className="p-2 md:p-3 border-b border-gray-200">
-          <div className="flex items-center justify-between mb-1.5 md:mb-2 px-1">
-            <span className="text-xs font-extrabold text-gray-400 uppercase tracking-wider">
-              Teams & Departments
-            </span>
-            <span className="text-xs font-bold text-gray-400">
-              {teamsList.length}
-            </span>
-          </div>
-
-          <div className="flex md:flex-wrap gap-1.5 overflow-x-auto no-scrollbar md:overflow-x-visible pb-1 md:pb-0">
-            {/* Mobile-only "Everyone" broadcast pill */}
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedRecipient({ type: 'all', data: null });
-                setMobileView('chat');
-              }}
-              className={`md:hidden px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 border ${
-                selectedRecipient.type === 'all'
-                  ? 'bg-[#20b875] text-white border-[#20b875] shadow-2xs'
-                  : 'bg-white text-[#09233d] border-gray-200 hover:border-[#20b875]'
-              }`}
-            >
-              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-              </svg>
-              Everyone
-            </button>
-
-            {teamsList.length === 0 ? (
-              <span className="text-xs text-gray-400 italic px-1">No specific teams created</span>
-            ) : (
-              teamsList.map((team) => {
-                const isSelected =
-                  selectedRecipient.type === 'team' &&
-                  selectedRecipient.data?._id === team._id;
-
+        {/* Teams */}
+        {teamsList.length > 0 && (
+          <div className="px-3 pt-2.5 pb-1.5 border-b border-border/60">
+            <p className="px-1 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Teams</p>
+            <div className="flex flex-wrap gap-1.5">
+              {teamsList.map(team => {
+                const active = selected.type === 'team' && selected.data?._id === team._id;
                 return (
                   <button
                     key={team._id}
                     type="button"
-                    onClick={() => {
-                      setSelectedRecipient({ type: 'team', data: team });
-                      setMobileView('chat');
-                    }}
-                    className={`px-2.5 md:px-3 py-1.5 rounded-lg md:rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 border ${
-                      isSelected
-                        ? 'bg-[#20b875] text-white border-[#20b875] shadow-2xs'
-                        : 'bg-white text-[#09233d] border-gray-200 hover:border-[#20b875]'
+                    onClick={() => pick('team', team)}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition-colors border ${
+                      active
+                        ? 'bg-[#00c5b5] text-white border-[#00c5b5]'
+                        : 'bg-background text-foreground border-border hover:border-[#00c5b5]/60 hover:bg-muted/50'
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
+                    <TeamIcon />
                     {team.name}
                   </button>
                 );
-              })
-            )}
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Role filter */}
+        <div className="px-3 pt-2 pb-2 border-b border-border/60">
+          <div className="flex gap-1">
+            {[
+              { key: 'all',      label: 'All' },
+              { key: 'admin',    label: 'Admins' },
+              { key: 'lead',     label: 'Leads' },
+              { key: 'employee', label: 'Staff' },
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setRoleFilter(key)}
+                className={`flex-1 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
+                  roleFilter === key
+                    ? 'bg-foreground text-background'
+                    : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Role Filters Grid */}
-        <div className="grid grid-cols-4 w-full gap-1 p-2 md:p-2.5 border-b border-gray-200 bg-gray-50/50">
-          <button
-            type="button"
-            onClick={() => handleRoleFilterClick('all')}
-            className={`w-full py-1.5 px-0.5 md:px-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-extrabold text-center transition-all cursor-pointer truncate ${
-              roleFilter === 'all'
-                ? 'bg-[#09233d] text-white shadow-2xs'
-                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
-            }`}
-          >
-            All
-          </button>
-          <button
-            type="button"
-            onClick={() => handleRoleFilterClick('admin')}
-            className={`w-full py-1.5 px-0.5 md:px-1.5 rounded-lg md:rounded-xl text-[11px] md:text-xs font-extrabold text-center transition-all cursor-pointer truncate ${
-              roleFilter === 'admin'
-                ? 'bg-rose-600 text-white shadow-2xs'
-                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
-            }`}
-          >
-            Admins
-          </button>
-          <button
-            type="button"
-            onClick={() => handleRoleFilterClick('lead')}
-            className={`w-full py-1.5 px-0.5 md:px-1 rounded-lg md:rounded-xl text-[10.5px] md:text-[11px] lg:text-xs font-extrabold text-center transition-all cursor-pointer whitespace-nowrap overflow-hidden ${
-              roleFilter === 'lead'
-                ? 'bg-purple-600 text-white shadow-2xs'
-                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
-            }`}
-          >
-            Team Leads
-          </button>
-          <button
-            type="button"
-            onClick={() => handleRoleFilterClick('employee')}
-            className={`w-full py-1.5 px-0.5 md:px-1 rounded-lg md:rounded-xl text-[10.5px] md:text-[11px] lg:text-xs font-extrabold text-center transition-all cursor-pointer whitespace-nowrap overflow-hidden ${
-              roleFilter === 'employee'
-                ? 'bg-[#20b875] text-white shadow-2xs'
-                : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
-            }`}
-          >
-            Employees
-          </button>
-        </div>
-
-        {/* Search Input Box */}
-        <div className="p-2 md:p-3 border-b border-gray-200 bg-white">
+        {/* Search */}
+        <div className="px-3 pt-2.5 pb-2">
           <div className="relative">
+            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground">
+              <SearchIcon />
+            </span>
             <input
               type="text"
-              placeholder="Search staff, leads, or superadmin..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              inputMode="search"
-              autoComplete="off"
-              aria-label="Search contacts"
-              className="w-full pl-7 md:pl-8 pr-3 py-2 md:py-2.5 bg-gray-50 border border-gray-200 rounded-lg md:rounded-xl text-xs md:text-sm text-[#09233d] font-medium focus:bg-white focus:border-[#20b875] outline-none"
+              placeholder="Search…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="w-full h-8 pl-7 pr-3 rounded-lg border border-border bg-muted/40 text-xs placeholder:text-muted-foreground focus:border-[#00c5b5] focus:bg-background focus:outline-none transition-colors"
             />
-            <svg className="w-3.5 md:w-4 h-3.5 md:h-4 text-gray-400 absolute left-2 md:left-2.5 top-2.5 md:top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
           </div>
         </div>
 
-        {/* Individual Contact Directory List */}
-        <div className="chat-page__contact-list p-2 md:p-3 space-y-1 md:space-y-1.5 min-h-0 overflow-y-auto no-scrollbar md:scrollbar-thin">
-          <div className="px-1 py-0.5 md:py-1 text-xs font-extrabold text-gray-400 uppercase tracking-wider">
-            Direct 1-on-1 Contacts ({filteredStaff.length})
-          </div>
-
-          {filteredStaff.length === 0 ? (
-            <div className="p-3 md:p-4 text-center text-xs md:text-sm text-gray-500 bg-white rounded-lg md:rounded-xl border border-gray-100 font-medium">
-              {searchQuery.trim()
-                ? `No staff found matching "${searchQuery}"`
-                : 'No contacts found'}
-            </div>
+        {/* Contact list */}
+        <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-0.5 min-h-0">
+          {visibleStaff.length === 0 ? (
+            <p className="py-6 text-center text-xs text-muted-foreground">No contacts found</p>
           ) : (
-            filteredStaff.map((emp) => {
-              const isSelected =
-                selectedRecipient.type === 'individual' &&
-                selectedRecipient.data?._id === emp._id;
+            visibleStaff.map(emp => {
+              const active = selected.type === 'individual' && selected.data?._id === emp._id;
               const isMe = emp._id === currentUser?._id;
-
               return (
                 <button
                   key={emp._id}
                   type="button"
-                  onClick={() => {
-                    setSelectedRecipient({ type: 'individual', data: emp });
-                    setMobileView('chat');
-                  }}
-                  className={`w-full p-2 md:p-3 rounded-lg md:rounded-xl text-left text-xs md:text-sm font-bold transition-all flex items-center justify-between cursor-pointer ${
-                    isSelected
-                      ? 'bg-emerald-50 text-[#09233d] border-[#20b875] shadow-xs'
-                      : 'bg-white hover:bg-emerald-50/40 text-[#09233d] border border-gray-100'
+                  onClick={() => pick('individual', emp)}
+                  className={`w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                    active ? 'bg-[#00c5b5]/10' : 'hover:bg-muted/60'
                   }`}
                 >
-                  <div className="flex items-center gap-2 md:gap-3 truncate">
-                    <div className="w-7 md:w-9 h-7 md:h-9 rounded-full flex items-center justify-center font-bold text-xs md:text-sm shrink-0 bg-emerald-100 text-[#20b875]">
-                      {emp.name ? emp.name.charAt(0).toUpperCase() : 'E'}
-                    </div>
-                    <div className="truncate">
-                      <span className="block text-xs md:text-sm font-bold truncate text-[#09233d]">
-                        {emp.name} {isMe && '(You)'}
-                      </span>
-                      <span className="block text-xs font-medium truncate text-gray-400 mt-0.5">
-                        @{emp.username || emp.employeeId || 'staff'}
-                      </span>
-                    </div>
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#071c46] text-xs font-bold text-white">
+                    {initial(emp.name)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-foreground truncate">
+                      {emp.name}{isMe ? ' (You)' : ''}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate">@{emp.username || emp.employeeId}</p>
                   </div>
-
-                  <span
-                    className={`text-xs font-extrabold px-1.5 md:px-2 py-0.5 md:py-1 rounded-md uppercase shrink-0 ${
-                      emp.role === 'superadmin' || emp.role === 'admin'
-                        ? 'bg-rose-100 text-rose-700'
-                        : emp.role === 'superior' || emp.role === 'teamlead'
-                        ? 'bg-purple-100 text-purple-700'
-                        : 'bg-emerald-50 text-[#20b875]'
-                    }`}
-                  >
-                    {emp.role || 'EMPLOYEE'}
+                  <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${rolePill(emp.role)}`}>
+                    {emp.role || 'staff'}
                   </span>
                 </button>
               );
@@ -454,57 +351,36 @@ export default function TeamChatPage({ currentUser }) {
         </div>
       </div>
 
-      {/* RIGHT PANEL: Chat Stream & Message Input - Fullscreen on Mobile with Virtual Keyboard Support */}
-      <div
-        style={viewportHeight && mobileView === 'chat' && typeof window !== 'undefined' && window.innerWidth < 768 ? { height: `${viewportHeight}px`, top: `${window.visualViewport?.offsetTop || 0}px`, bottom: 'auto' } : {}}
-        className={`${mobileView === 'list' ? 'hidden md:flex md:flex-1' : 'fixed inset-0 z-50 bg-white flex flex-col h-full w-full md:static md:z-auto md:flex-1'} flex-col bg-white h-full overflow-hidden w-full`}
-      >
-        {/* 1. HEADER SECTION - Fixed at Top */}
-        <div className="p-3 md:p-4 bg-white border-b border-gray-200 flex items-center justify-between shrink-0 shadow-sm">
-          <div className="flex items-center gap-2.5 md:gap-3 truncate">
-            {/* Mobile Back Button */}
+      {/* ══════════════════════════
+          RIGHT PANEL
+      ══════════════════════════ */}
+      <div className={`${mobileView === 'list' ? 'hidden md:flex' : 'flex'} flex-col flex-1 h-full overflow-hidden bg-background`}>
+
+        {/* Chat header */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-border shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            {/* Mobile back */}
             <button
               type="button"
               onClick={() => setMobileView('list')}
-              className="md:hidden p-2 text-gray-600 hover:text-[#09233d] hover:bg-gray-100 rounded-xl transition-all shrink-0 cursor-pointer flex items-center justify-center border border-gray-200"
-              title="Back to contacts list"
-              aria-label="Back to contacts list"
+              className="md:hidden flex size-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:text-foreground transition-colors shrink-0"
             >
-              <svg className="w-4 h-4 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
-              </svg>
+              <BackIcon />
             </button>
 
-            <div className="w-9 h-9 md:w-10 md:h-10 rounded-full bg-emerald-50 text-[#20b875] border border-emerald-100 flex items-center justify-center font-black text-sm md:text-base shrink-0 shadow-sm">
-              {selectedRecipient.type === 'all' ? (
-                <svg className="w-5 h-5 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-                </svg>
-              ) : selectedRecipient.type === 'team' ? (
-                <svg className="w-5 h-5 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-              )}
-            </div>
-            <div className="truncate">
-              <h3 className="text-sm md:text-base font-black text-[#09233d] truncate">
-                {selectedRecipient.type === 'all'
-                  ? 'Everyone (Company Broadcast Channel)'
-                  : selectedRecipient.type === 'team'
-                  ? `Team Broadcast: ${selectedRecipient.data?.name}`
-                  : `Direct 1-on-1 Chat: ${selectedRecipient.data?.name}`}
-              </h3>
-              <p className="text-xs md:text-sm text-gray-500 font-medium truncate">
-                {selectedRecipient.type === 'all'
-                  ? 'All company staff receive and view messages in this channel'
-                  : selectedRecipient.type === 'team'
-                  ? `Broadcast to all members of ${selectedRecipient.data?.name}`
-                  : `Private conversation with ${selectedRecipient.data?.name} (${selectedRecipient.data?.role || 'Staff'})`}
-              </p>
+            <span className={`hidden md:flex size-9 shrink-0 items-center justify-center rounded-xl ${
+              selected.type === 'individual'
+                ? 'bg-[#071c46] text-white text-sm font-bold'
+                : 'bg-[#00c5b5]/12 text-[#009e91]'
+            }`}>
+              {selected.type === 'individual'
+                ? initial(selected.data?.name)
+                : selected.type === 'team' ? <TeamIcon /> : <BroadcastIcon />}
+            </span>
+
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-foreground truncate">{headerTitle}</p>
+              <p className="text-[11px] text-muted-foreground truncate">{headerSub}</p>
             </div>
           </div>
 
@@ -512,223 +388,222 @@ export default function TeamChatPage({ currentUser }) {
             <button
               type="button"
               disabled={!!activeCall}
-              onClick={() => handleStartCall('video')}
-              className="px-2.5 py-1.5 bg-emerald-50 hover:bg-[#20b875] text-[#20b875] hover:text-white border border-emerald-200 rounded-full transition-all duration-200 shadow-xs flex items-center gap-1.5 font-bold text-xs cursor-pointer active:scale-95 disabled:opacity-50"
-              title="Start instant video call"
-              aria-label="Start instant video call"
+              onClick={() => setActiveCall({ type: 'video', recipient: selected })}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors"
             >
-              {activeCall?.type === 'video' ? (
-                <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-              )}
-              <span className="hidden sm:inline">Video Call</span>
+              <VideoIcon /> <span className="hidden sm:inline">Video</span>
             </button>
             <button
               type="button"
               disabled={!!activeCall}
-              onClick={() => handleStartCall('voice')}
-              className="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white border border-indigo-200 rounded-full transition-all duration-200 shadow-xs flex items-center gap-1.5 font-bold text-xs cursor-pointer active:scale-95 disabled:opacity-50"
-              title="Start instant voice call"
-              aria-label="Start instant voice call"
+              onClick={() => setActiveCall({ type: 'voice', recipient: selected })}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-2.5 py-1.5 text-xs font-semibold text-foreground hover:bg-muted/60 disabled:opacity-40 transition-colors"
             >
-              {activeCall?.type === 'voice' ? (
-                <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h2.28a1 1 0 01.95.684l1.1 3.3a1 1 0 01-.27 1.04L7.6 9.49a16 16 0 006.91 6.91l1.46-1.46a1 1 0 011.04-.27l3.3 1.1A1 1 0 0121 16.72V19a2 2 0 01-2 2h-1C9.16 21 3 14.84 3 7V5z" />
+              <PhoneIcon /> <span className="hidden sm:inline">Voice</span>
+            </button>
+            {selected.type === 'individual' && selected.data && (
+              <button
+                type="button"
+                onClick={() => setShowInfo(v => !v)}
+                title="View profile"
+                className={`flex size-8 items-center justify-center rounded-lg border transition-colors ${
+                  showInfo
+                    ? 'border-[#00c5b5] bg-[#00c5b5]/10 text-[#009e91]'
+                    : 'border-border text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+                }`}
+              >
+                <svg className="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-              )}
-              <span className="hidden sm:inline">Voice Call</span>
-            </button>
-            <button
-              type="button"
-              className="p-2 text-gray-500 hover:text-[#20b875] hover:bg-emerald-50 rounded-full transition-colors cursor-pointer"
-              title="Chat options"
-              aria-label="Chat options"
-            >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <circle cx="12" cy="5" r="1.5" />
-                <circle cx="12" cy="12" r="1.5" />
-                <circle cx="12" cy="19" r="1.5" />
-              </svg>
-            </button>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* 2. MESSAGES SECTION */}
-        <div ref={chatStreamRef} className="chat-page__stream flex-1 p-3 sm:p-4 overflow-y-auto bg-gray-50 min-h-0">
-          {loadingMessages && messages.length === 0 ? (
-            <div className="flex items-center justify-center h-full text-sm text-gray-400 font-medium">
-              Loading chat history...
+        {/* Body: messages + optional info panel */}
+        <div className="flex flex-1 min-h-0 overflow-hidden">
+
+        {/* Messages stream */}
+        <div ref={streamRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3 min-h-0 bg-muted/20">
+          {loadingMsgs && visibleMsgs.length === 0 ? (
+            <div className="flex items-center justify-center h-full text-xs text-muted-foreground">
+              Loading…
             </div>
-          ) : filteredMessages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-center p-8 text-gray-400">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-[#20b875] flex items-center justify-center mb-4 shadow-sm border border-emerald-100">
-                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+          ) : visibleMsgs.length === 0 ? (
+            <div className="flex flex-col items-center justify-center h-full gap-2 text-center">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+                <svg className="size-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
-              </div>
-              <p className="text-base font-bold text-gray-700">No messages in this conversation yet</p>
-              <p className="text-sm text-gray-400 mt-2">
-                Type a message below to start chatting!
-              </p>
+              </span>
+              <p className="text-sm font-semibold text-foreground">No messages yet</p>
+              <p className="text-xs text-muted-foreground">Send the first message below</p>
             </div>
           ) : (
-            <div className="space-y-4">
-              {/* Today Divider */}
-              <div className="flex items-center justify-center my-4">
-                <div className="bg-white px-3.5 py-1 rounded-full shadow-2xs border border-gray-200 text-xs font-semibold text-gray-600">
-                  Today
-                </div>
+            <>
+              {/* Date divider */}
+              <div className="flex items-center gap-3 my-2">
+                <div className="flex-1 h-px bg-border" />
+                <span className="text-[10px] font-semibold text-muted-foreground px-1">Today</span>
+                <div className="flex-1 h-px bg-border" />
               </div>
-              
-              {filteredMessages.map((msg) => {
+
+              {visibleMsgs.map((msg) => {
                 const isMe = String(msg.sender) === String(currentUser?._id);
 
-                if (msg.message && msg.message.startsWith('CALL_LOG|')) {
-                  const parts = msg.message.split('|');
-                  const logType = parts[1] || 'video';
-                  const logStatus = parts[2] || 'Call ended';
-                  const isVideo = logType === 'video';
-
+                /* Call log bubble */
+                if (msg.message?.startsWith('CALL_LOG|')) {
+                  const [, logType, logStatus] = msg.message.split('|');
                   return (
-                    <div key={msg._id || msg.createdAt} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} my-2`}>
-                      <div className={`p-3 rounded-2xl flex items-center gap-3 max-w-[280px] shadow-2xs border ${
-                        isMe
-                          ? 'bg-emerald-100/90 text-emerald-950 border-emerald-300/80'
-                          : 'bg-white text-slate-900 border-gray-200'
-                      }`}>
-                        <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center text-emerald-600 shadow-2xs shrink-0 border border-emerald-100">
-                          {isVideo ? (
-                            <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                            </svg>
-                          ) : (
-                            <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h2.28a1 1 0 01.95.684l1.1 3.3a1 1 0 01-.27 1.04L7.6 9.49a16 16 0 006.91 6.91l1.46-1.46a1 1 0 011.04-.27l3.3 1.1A1 1 0 0121 16.72V19a2 2 0 01-2 2h-1C9.16 21 3 14.84 3 7V5z" />
-                            </svg>
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h5 className="font-extrabold text-xs text-slate-900 capitalize leading-tight">
-                            {isVideo ? 'Video call' : 'Voice call'}
-                          </h5>
-                          <p className="text-[11px] font-semibold text-slate-600 truncate mt-0.5">
-                            {logStatus}
-                          </p>
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-400 self-end ml-1 shrink-0">
-                          {formatTime(msg.createdAt)}
-                        </span>
+                    <div key={msg._id || msg.createdAt} className="flex justify-center">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-[11px] text-muted-foreground">
+                        {logType === 'video' ? <VideoIcon /> : <PhoneIcon />}
+                        <span>{logStatus || 'Call ended'}</span>
+                        <span className="text-[10px]">{formatTime(msg.createdAt)}</span>
                       </div>
                     </div>
                   );
                 }
 
                 return (
-                  <div key={msg._id || msg.createdAt} className="space-y-1">
-                    {isMe ? (
-                      // My Messages - Right Side
-                      <div className="flex flex-col items-end">
-                        <div className="flex items-center gap-1.5 mb-1 text-xs">
-                          {/* Show name+role only in group/all/team chat on mobile */}
-                          <span className={`font-extrabold text-[#09233d] ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}>{msg.senderName || currentUser?.name || 'Me'}</span>
-                          <span className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-100 text-[#20b875] uppercase ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}>
-                            {msg.senderRole || currentUser?.role || 'EMPLOYEE'}
+                  <div key={msg._id || msg.createdAt} className={`flex items-end gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
+                    {/* Avatar */}
+                    <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold mb-0.5 ${
+                      isMe ? 'bg-[#00c5b5] text-white' : 'bg-[#071c46] text-white'
+                    }`}>
+                      {initial(msg.senderName || (isMe ? currentUser?.name : 'S'))}
+                    </span>
+
+                    <div className={`flex flex-col gap-0.5 max-w-[70%] ${isMe ? 'items-end' : 'items-start'}`}>
+                      {/* Name + time — only in group/broadcast */}
+                      {selected.type !== 'individual' && (
+                        <div className={`flex items-center gap-1.5 px-1 ${isMe ? 'flex-row-reverse' : 'flex-row'}`}>
+                          <span className="text-[11px] font-semibold text-foreground">
+                            {isMe ? 'You' : (msg.senderName || 'Staff')}
                           </span>
-                          <span className="text-[11px] text-gray-400 font-medium">
-                            {formatTime(msg.createdAt)}
-                          </span>
+                          {msg.senderRole && (
+                            <span className={`rounded px-1 py-px text-[9px] font-bold uppercase ${rolePill(msg.senderRole)}`}>
+                              {msg.senderRole}
+                            </span>
+                          )}
+                          <span className="text-[10px] text-muted-foreground">{formatTime(msg.createdAt)}</span>
                         </div>
-                        <div className="max-w-[80%] md:max-w-[65%]">
-                          <div className="bg-[#20b875] text-white rounded-2xl px-4 py-2.5 shadow-xs text-xs md:text-sm leading-relaxed break-words font-medium">
-                            {msg.message}
-                          </div>
-                        </div>
+                      )}
+
+                      {/* Bubble */}
+                      <div className={`rounded-2xl px-3.5 py-2 text-xs leading-relaxed break-words ${
+                        isMe
+                          ? 'bg-[#00c5b5] text-white rounded-br-sm'
+                          : 'bg-background border border-border text-foreground rounded-bl-sm'
+                      }`}>
+                        {msg.message}
                       </div>
-                    ) : (
-                      // Other Messages - Left Side
-                      <div className="flex flex-col items-start">
-                        <div className="flex items-center gap-1.5 mb-1 text-xs">
-                          {/* Show name+role only in group/all/team chat on mobile */}
-                          <span className={`font-extrabold text-[#09233d] ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}>{msg.senderName || 'Staff'}</span>
-                          <span className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-100 text-[#20b875] uppercase ${selectedRecipient.type === 'individual' ? 'hidden md:inline' : ''}`}>
-                            {msg.senderRole || 'EMPLOYEE'}
-                          </span>
-                          <span className="text-[11px] text-gray-400 font-medium">
-                            {formatTime(msg.createdAt)}
-                          </span>
-                        </div>
-                        <div className="max-w-[80%] md:max-w-[65%]">
-                          <div className="bg-white border border-gray-200 text-gray-800 rounded-2xl px-4 py-2.5 shadow-xs text-xs md:text-sm leading-relaxed break-words font-medium">
-                            {msg.message}
-                          </div>
-                        </div>
-                      </div>
-                    )}
+
+                      {/* Time for DM */}
+                      {selected.type === 'individual' && (
+                        <span className="text-[10px] text-muted-foreground px-1">
+                          {formatTime(msg.createdAt)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 );
               })}
-            </div>
+            </>
           )}
-          <div ref={messagesEndRef} />
         </div>
 
-        {/* 3. INPUT SECTION */}
-        <div className="p-3 bg-white border-t border-gray-200 flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            className="p-2 text-gray-400 hover:text-[#20b875] hover:bg-emerald-50 rounded-full transition-colors shrink-0 cursor-pointer"
-            title="Attach a file"
-            aria-label="Attach a file"
-          >
-            <svg className="w-5 h-5 md:w-6 md:h-6 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.586-6.586a4 4 0 00-5.656-5.656l-6.586 6.586a6 6 0 108.485 8.485L20.5 13.5" />
-            </svg>
-          </button>
-          
-          <input
-            type="text"
-            value={newMessageText}
-            inputMode="text"
-            enterKeyHint="send"
-            autoComplete="off"
-            aria-label="Message"
-            onChange={(e) => setNewMessageText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                handleSendMessage(e);
-              }
-            }}
-            placeholder={
-              selectedRecipient.type === 'all'
-                ? 'Type a broadcast message to everyone...'
-                : selectedRecipient.type === 'team'
-                ? `Type a team message to ${selectedRecipient.data?.name || 'team'}...`
-                : `Type a direct message to ${selectedRecipient.data?.name || 'staff'}...`
-            }
-            className="flex-1 px-4 py-2.5 bg-white border border-gray-300 focus:border-[#20b875] rounded-xl text-xs md:text-sm text-[#09233d] font-medium outline-none placeholder:text-gray-400 transition-colors"
-          />
+        {/* Info panel */}
+        {showInfo && selected.type === 'individual' && selected.data && (() => {
+          const p = selected.data;
+          const ROLE_LABEL = {
+            superadmin: 'Super Admin', superior: 'Superior', manager: 'Manager',
+            teamlead: 'Team Lead', employee: 'Employee',
+          };
+          const rows = [
+            { label: 'Role',        value: ROLE_LABEL[p.role?.toLowerCase()] || p.role || 'Employee', highlight: true },
+            { label: 'Designation', value: p.designation || '—' },
+            { label: 'Department',  value: p.department  || '—' },
+            { label: 'Employee ID', value: p.employeeId  || '—', mono: true },
+            { label: 'Username',    value: `@${p.username || p.employeeId || '—'}` },
+            { label: 'Email',       value: p.email  || '—' },
+            { label: 'Phone',       value: p.phone  || '—' },
+            { label: 'Status',      value: p.status || 'Active', status: true },
+          ];
+          return (
+            <div className="hidden lg:flex flex-col w-64 shrink-0 border-l border-border bg-background overflow-y-auto">
+              {/* Profile hero */}
+              <div className="flex flex-col items-center gap-2 px-5 py-5 border-b border-border">
+                <span className="flex size-14 items-center justify-center rounded-full bg-[#071c46] text-xl font-bold text-white">
+                  {initial(p.name)}
+                </span>
+                <div className="text-center">
+                  <p className="text-sm font-bold text-foreground leading-tight">{p.name}</p>
+                  <span className={`mt-1 inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${rolePill(p.role)}`}>
+                    {ROLE_LABEL[p.role?.toLowerCase()] || p.role || 'Employee'}
+                  </span>
+                </div>
+              </div>
 
-          <button
-            type="submit"
-            disabled={sending || !newMessageText.trim()}
-            onClick={handleSendMessage}
-            className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#20b875] hover:bg-[#18995e] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center shrink-0 shadow-sm transition-all cursor-pointer"
-            title="Send Message"
-          >
-            {sending ? (
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <svg className="w-5 h-5 text-white pl-0.5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-              </svg>
-            )}
-          </button>
+              {/* Detail rows */}
+              <div className="px-4 py-3 space-y-3">
+                {rows.slice(1).map(({ label, value, mono, status }) => (
+                  <div key={label}>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-0.5">{label}</p>
+                    {status ? (
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                        (value || '').toLowerCase() === 'active'
+                          ? 'text-[#009e91]' : 'text-rose-500'
+                      }`}>
+                        <span className={`size-1.5 rounded-full ${
+                          (value || '').toLowerCase() === 'active'
+                            ? 'bg-[#00c5b5]' : 'bg-rose-500'
+                        }`} />
+                        {value}
+                      </span>
+                    ) : (
+                      <p className={`text-xs text-foreground ${mono ? 'font-mono' : 'font-medium'} break-all`}>
+                        {value}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
+        </div>{/* end body flex */}
+
+        {/* Input bar */}
+        <div className="shrink-0 px-4 py-3 border-t border-border bg-background">
+          <form onSubmit={handleSend} className="flex items-center gap-2.5">
+            <input
+              type="text"
+              value={text}
+              onChange={e => setText(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(e); }}}
+              inputMode="text"
+              enterKeyHint="send"
+              autoComplete="off"
+              placeholder={
+                selected.type === 'all'  ? 'Message everyone…' :
+                selected.type === 'team' ? `Message ${selected.data?.name}…` :
+                                           `Message ${selected.data?.name}…`
+              }
+              className="flex-1 h-9 rounded-xl border border-border bg-muted/40 px-3.5 text-xs placeholder:text-muted-foreground focus:border-[#00c5b5] focus:bg-background focus:outline-none transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={sending || !text.trim()}
+              className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#00c5b5] text-white hover:bg-[#009e91] disabled:opacity-40 transition-colors"
+            >
+              {sending
+                ? <div className="size-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                : <SendIcon />}
+            </button>
+          </form>
         </div>
       </div>
 

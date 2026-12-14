@@ -140,7 +140,7 @@ export default function DailyWorkPlans({ currentUser }) {
               }
               setShowModal(true);
             }}
-            className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#169e63]"
+            className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#009e91]"
           >
             + Create Daily Work Plan
           </button>
@@ -159,10 +159,10 @@ export default function DailyWorkPlans({ currentUser }) {
             <div key={plan._id} className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm space-y-3">
               <div className="flex justify-between items-center border-b pb-2 border-gray-100 text-xs">
                 <div>
-                  <span className="font-bold text-[#09233d]">Employee: {plan.employee?.name}</span>
+                  <span className="font-bold text-[#071c46]">Employee: {plan.employee?.name}</span>
                   <small className="text-gray-400 block">Date: {new Date(plan.date).toLocaleDateString()}</small>
                 </div>
-                <span className="text-[10px] font-bold text-[#20b875] bg-emerald-50 px-2 py-0.5 rounded">
+                <span className="text-[10px] font-bold text-[#00c5b5] bg-teal-50 px-2 py-0.5 rounded">
                   Plan ID: {plan.planId || 'DPL'}
                 </span>
               </div>
@@ -171,12 +171,12 @@ export default function DailyWorkPlans({ currentUser }) {
                 {plan.tasks?.map((item, idx) => (
                   <div key={idx} className="p-3 bg-gray-50 rounded-xl flex justify-between items-center text-xs">
                     <div>
-                      <strong className="text-[#09233d] font-bold">{item.task?.title || 'Daily Planned Task'}</strong>
+                      <strong className="text-[#071c46] font-bold">{item.task?.title || 'Daily Planned Task'}</strong>
                       <span className="text-[11px] text-gray-500 block">
                         Planned Target: {item.plannedHours}h | Priority: {item.priority}
                       </span>
                     </div>
-                    <span className="px-2.5 py-1 bg-emerald-50 text-emerald-700 font-bold rounded-full text-[10px] uppercase">
+                    <span className="px-2.5 py-1 bg-teal-50 text-teal-700 font-bold rounded-full text-[10px] uppercase">
                       {item.task?.status || item.status || 'Assigned & Scheduled'}
                     </span>
                   </div>
@@ -191,7 +191,7 @@ export default function DailyWorkPlans({ currentUser }) {
       {showModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 space-y-4">
-            <h3 className="text-base font-bold text-[#09233d]">Create Daily Work Plan</h3>
+            <h3 className="text-base font-bold text-[#071c46]">Create Daily Work Plan</h3>
 
             <form onSubmit={handleCreatePlan} className="space-y-3">
               <div className="grid grid-cols-2 gap-2">
@@ -202,7 +202,7 @@ export default function DailyWorkPlans({ currentUser }) {
                     required
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -211,7 +211,7 @@ export default function DailyWorkPlans({ currentUser }) {
                     required
                     value={formData.employee}
                     onChange={(e) => setFormData({ ...formData, employee: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     <option value="">Select Employee</option>
                     {employees.map((emp) => (
@@ -227,7 +227,7 @@ export default function DailyWorkPlans({ currentUser }) {
                   type="button"
                   onClick={() => setCreateMode('existing')}
                   className={`flex-1 py-1.5 rounded-lg transition-all ${
-                    createMode === 'existing' ? 'bg-white text-[#09233d] shadow-sm' : 'text-gray-500'
+                    createMode === 'existing' ? 'bg-white text-[#071c46] shadow-sm' : 'text-gray-500'
                   }`}
                 >
                   Select Existing Task
@@ -236,7 +236,7 @@ export default function DailyWorkPlans({ currentUser }) {
                   type="button"
                   onClick={() => setCreateMode('new')}
                   className={`flex-1 py-1.5 rounded-lg transition-all ${
-                    createMode === 'new' ? 'bg-white text-[#09233d] shadow-sm' : 'text-gray-500'
+                    createMode === 'new' ? 'bg-white text-[#071c46] shadow-sm' : 'text-gray-500'
                   }`}
                 >
                   + Create New Task
@@ -250,7 +250,7 @@ export default function DailyWorkPlans({ currentUser }) {
                     required
                     value={formData.selectedTaskId}
                     onChange={(e) => setFormData({ ...formData, selectedTaskId: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     <option value="">Select Task from Project List</option>
                     {tasks.map((t) => (
@@ -270,7 +270,7 @@ export default function DailyWorkPlans({ currentUser }) {
                       placeholder="e.g. Daily Standup API Integration"
                       value={formData.newTaskTitle}
                       onChange={(e) => setFormData({ ...formData, newTaskTitle: e.target.value })}
-                      className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                      className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                     />
                   </div>
                   <div>
@@ -279,7 +279,7 @@ export default function DailyWorkPlans({ currentUser }) {
                       required
                       value={formData.parentModuleId}
                       onChange={(e) => setFormData({ ...formData, parentModuleId: e.target.value })}
-                      className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                      className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                     >
                       <option value="">Select Parent Module</option>
                       {modules.map((m) => (
@@ -297,7 +297,7 @@ export default function DailyWorkPlans({ currentUser }) {
                     type="number"
                     value={formData.plannedHours}
                     onChange={(e) => setFormData({ ...formData, plannedHours: Number(e.target.value) })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -305,7 +305,7 @@ export default function DailyWorkPlans({ currentUser }) {
                   <select
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
@@ -325,7 +325,7 @@ export default function DailyWorkPlans({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Save & Assign Daily Plan
                 </button>

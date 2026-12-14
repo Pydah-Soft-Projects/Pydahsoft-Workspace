@@ -2,6 +2,7 @@ const Team = require('../models/Team');
 const User = require('../models/User');
 const { getTeamPerformance } = require('../services/performanceService');
 const { logAudit } = require('../services/auditService');
+const { generateNextId } = require('../utils/idGenerator');
 
 const createTeam = async (req, res) => {
   try {
@@ -22,8 +23,17 @@ const createTeam = async (req, res) => {
       });
     }
 
-    const count = await Team.countDocuments();
-    const generatedTeamId = teamId || `TEAM-${String(count + 1).padStart(3, '0')}`;
+    const existingTeam = await Team.findOne({
+      name: { $regex: `^${name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' }
+    });
+    if (existingTeam) {
+      return res.status(400).json({
+        success: false,
+        error: { message: `A team named '${name.trim()}' already exists` }
+      });
+    }
+
+    const generatedTeamId = teamId || (await generateNextId(Team, 'teamId', 'TEAM', 3, '-'));
 
     const team = await Team.create({
       teamId: generatedTeamId,

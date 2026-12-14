@@ -3,7 +3,7 @@ import { fetchApi } from '../../config/api';
 import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 
 const EMPLOYEE_NAME_COLORS = [
-  'text-emerald-800 bg-emerald-100/90 border-emerald-300',
+  'text-[#071c46] bg-[#071c46]/10 border-[#071c46]/25',
   'text-blue-800 bg-blue-100/90 border-blue-300',
   'text-purple-800 bg-purple-100/90 border-purple-300',
   'text-amber-800 bg-amber-100/90 border-amber-300',
@@ -72,7 +72,7 @@ export default function PerformanceAnalytics({ currentUser }) {
       {loading ? (
         <LoadingSpinner message="Loading performance data..." />
       ) : displayedRecords.length === 0 ? (
-        <div className="p-8 bg-white rounded-2xl border border-gray-100 shadow-sm text-center text-xs font-medium text-gray-500">
+        <div className="p-8 bg-white rounded-2xl border border-gray-100 text-center text-xs font-medium text-gray-500">
           No performance records found for your employee profile.
         </div>
       ) : (
@@ -80,18 +80,18 @@ export default function PerformanceAnalytics({ currentUser }) {
           {/* MOBILE CARDS VIEW (< md) */}
           <div className="grid grid-cols-1 gap-2.5 md:hidden">
             {displayedRecords.map((rec, idx) => (
-              <div key={rec._id} className="bg-white rounded-xl border border-gray-100 p-3 shadow-sm space-y-2">
+              <div key={rec._id} className="bg-white rounded-xl border border-gray-100 p-3 space-y-2">
                 {/* Employee Header Row */}
                 <div className="flex justify-between items-center border-b border-gray-100 pb-2">
                   <div>
-                    <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block shadow-2xs ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
+                    <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
                       {rec.employee?.name || rec.employee?.username || 'Employee'}
                     </span>
                     <span className="text-[10px] text-gray-400 font-medium block mt-0.5">@{rec.employee?.username}</span>
                   </div>
                   <div className="text-right">
                     <span className="text-[8px] font-bold text-gray-400 uppercase block">Score</span>
-                    <span className="px-2 py-0.5 bg-emerald-50 text-[#20b875] font-black rounded-full text-xs inline-block">
+                    <span className="px-2 py-0.5 bg-teal-50 text-[#00c5b5] font-black rounded-full text-xs inline-block">
                       {rec.performanceScore || 100}
                     </span>
                   </div>
@@ -129,7 +129,7 @@ export default function PerformanceAnalytics({ currentUser }) {
           </div>
 
           {/* DESKTOP TABLE VIEW (>= md) */}
-          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <div className="hidden md:block bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -148,7 +148,7 @@ export default function PerformanceAnalytics({ currentUser }) {
                   {displayedRecords.map((rec, idx) => (
                     <tr key={rec._id} className="hover:bg-gray-50/60">
                       <td className="p-4">
-                        <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block shadow-2xs ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
+                        <span className={`px-2.5 py-1 rounded-lg text-xs font-black border inline-block ${getEmployeeColor(rec.employee?.name || rec.employee?.username, idx)}`}>
                           {rec.employee?.name || rec.employee?.username || 'Employee'}
                         </span>
                         <span className="text-[11px] text-gray-400 block mt-0.5">@{rec.employee?.username}</span>
@@ -162,7 +162,7 @@ export default function PerformanceAnalytics({ currentUser }) {
                       <td className="p-4 font-bold text-amber-600">{rec.efficiencyPercentage || 100}%</td>
                       <td className="p-4 font-semibold text-rose-600">{rec.rejectionsCount || 0}</td>
                       <td className="p-4 text-right">
-                        <span className="px-3 py-1 bg-emerald-50 text-[#20b875] font-black rounded-full text-sm">
+                        <span className="px-3 py-1 bg-teal-50 text-[#00c5b5] font-black rounded-full text-sm">
                           {rec.performanceScore || 100}
                         </span>
                       </td>

@@ -3,78 +3,9 @@ import { fetchApi } from '../../config/api';
 import Icon from '../../components/Icon';
 import LoadingSpinner from '../../components/Loader/LoadingSpinner';
 
-const PrivilegeIcon = ({ icon, className = "w-3.5 h-3.5 text-[#20b875]" }) => {
-  switch (icon) {
-    case 'overview':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-        </svg>
-      );
-    case 'users':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-        </svg>
-      );
-    case 'employees':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-      );
-    case 'projects':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-        </svg>
-      );
-    case 'teams':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-        </svg>
-      );
-    case 'time-tracker':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      );
-    case 'reviews':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      );
-    case 'daily-plans':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-      );
-    case 'analytics':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      );
-    case 'audit-logs':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      );
-    case 'settings':
-      return (
-        <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-        </svg>
-      );
-    default:
-      return null;
-  }
-};
+const PrivilegeIcon = ({ icon, className = "w-3.5 h-3.5 text-[#00c5b5]" }) => (
+  <Icon name={icon} className={className} />
+);
 
 const PAGE_PRIVILEGES_LIST = [
   { key: 'canViewOverview', label: 'Dashboard Overview Page', icon: 'overview', path: '/dashboard/overview' },
@@ -82,16 +13,15 @@ const PAGE_PRIVILEGES_LIST = [
   { key: 'canViewEmployees', label: 'Employee Directory & Staff Profiles Page', icon: 'employees', path: '/dashboard/employees' },
   { key: 'canViewProjects', label: 'Projects & Modules Page', icon: 'projects', path: '/dashboard/projects' },
   { key: 'canViewTeams', label: 'Teams & Tasks Management Page', icon: 'teams', path: '/dashboard/teams' },
-  { key: 'canViewTimeTracker', label: 'Interactive Time Tracker Page', icon: 'time-tracker', path: '/dashboard/time-tracker' },
   { key: 'canViewReviews', label: 'Task Approvals & Reviews Queue Page', icon: 'reviews', path: '/dashboard/reviews' },
-  { key: 'canViewDailyPlans', label: 'Daily Work Plans Page', icon: 'daily-plans', path: '/dashboard/daily-plans' },
+  { key: 'canViewWorkUpdates', label: 'Work Updates Page', icon: 'work-updates', path: '/dashboard/work-updates' },
   { key: 'canViewAnalytics', label: 'Performance Analytics & Reports Page', icon: 'analytics', path: '/dashboard/analytics' },
   { key: 'canViewAuditLogs', label: 'System Audit Trail Logs Page', icon: 'audit-logs', path: '/dashboard/audit-logs' },
   { key: 'canViewSettings', label: 'System Settings & Role Privileges Page', icon: 'settings', path: '/dashboard/settings' }
 ];
 
 const EMP_ID_COLOR_VARIANTS = [
-  'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'bg-sky-50 text-sky-700 border-sky-200',
   'bg-blue-50 text-blue-700 border-blue-200',
   'bg-purple-50 text-purple-700 border-purple-200',
   'bg-amber-50 text-amber-800 border-amber-200',
@@ -336,7 +266,7 @@ export default function UserManagement({ currentUser }) {
           </button>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#169e63] transition-all flex items-center gap-1.5"
+            className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#009e91] transition-all flex items-center gap-1.5"
           >
             + Create User Account
           </button>
@@ -368,7 +298,7 @@ export default function UserManagement({ currentUser }) {
                       {u.employeeId || 'EMP-000'}
                     </span>
                     <span className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase ${
-                      !isInactive ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'
+                      !isInactive ? 'bg-teal-50 text-teal-700 border border-teal-200' : 'bg-red-50 text-red-600 border border-red-200'
                     }`}>
                       {u.status || 'Active'}
                     </span>
@@ -381,11 +311,11 @@ export default function UserManagement({ currentUser }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1">
-                        <h4 className="text-[11px] font-black text-[#09233d] truncate">{u.name}</h4>
+                        <h4 className="text-[11px] font-black text-[#071c46] truncate">{u.name}</h4>
                         <span className={`px-1.5 py-0.5 rounded text-[8px] font-extrabold uppercase shrink-0 ${
                           u.role === 'superior' ? 'bg-purple-100 text-purple-800' :
                           u.role === 'teamlead' ? 'bg-blue-100 text-blue-800' :
-                          isSuperAdmin ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                          isSuperAdmin ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'
                         }`}>
                           {u.role}
                         </span>
@@ -395,7 +325,7 @@ export default function UserManagement({ currentUser }) {
                       <div className="mt-1.5 text-[9.5px] font-semibold text-gray-700 flex flex-col gap-0.5 bg-gray-50/80 p-2 rounded-lg border border-gray-100">
                         <div className="flex justify-between items-center text-[9.5px]">
                           <span className="font-bold text-gray-500">Department:</span>
-                          <span className="font-bold text-[#09233d]">{u.department || 'Engineering'}</span>
+                          <span className="font-bold text-[#071c46]">{u.department || 'Engineering'}</span>
                         </div>
                         <div className="flex justify-between items-center text-[9px] pt-0.5 border-t border-gray-100">
                           <span className="font-bold text-gray-500">Allowed Pages:</span>
@@ -436,9 +366,9 @@ export default function UserManagement({ currentUser }) {
                       isInactive ? (
                         <button
                           onClick={() => handleToggleStatus(u)}
-                          className="flex-1 py-1 px-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg font-bold border border-emerald-200 flex items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-95 text-[9px] truncate"
+                          className="flex-1 py-1 px-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg font-bold border border-teal-200 flex items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-95 text-[9px] truncate"
                         >
-                          <Icon name="check" className="w-3 h-3 text-emerald-600 shrink-0" /> Active
+                          <Icon name="check" className="w-3 h-3 text-teal-600 shrink-0" /> Active
                         </button>
                       ) : (
                         <button
@@ -485,7 +415,7 @@ export default function UserManagement({ currentUser }) {
                           </span>
                         </td>
                         <td className="p-4">
-                          <strong className="block text-[#09233d] font-bold">{u.name}</strong>
+                          <strong className="block text-[#071c46] font-bold">{u.name}</strong>
                           <span className="text-[11px] text-gray-400">@{u.username}</span>
                         </td>
                         <td className="p-4">
@@ -493,7 +423,7 @@ export default function UserManagement({ currentUser }) {
                           <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase mt-0.5 inline-block ${
                             u.role === 'superior' ? 'bg-purple-100 text-purple-800' :
                             u.role === 'teamlead' ? 'bg-blue-100 text-blue-800' :
-                            isSuperAdmin ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'
+                            isSuperAdmin ? 'bg-amber-100 text-amber-800' : 'bg-teal-100 text-teal-800'
                           }`}>
                             {u.role}
                           </span>
@@ -505,7 +435,7 @@ export default function UserManagement({ currentUser }) {
                         </td>
                         <td className="p-4">
                           <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                            !isInactive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
+                            !isInactive ? 'bg-teal-50 text-teal-700' : 'bg-red-50 text-red-600'
                           }`}>
                             {u.status || 'Active'}
                           </span>
@@ -541,7 +471,7 @@ export default function UserManagement({ currentUser }) {
                             isInactive ? (
                               <button
                                 onClick={() => handleToggleStatus(u)}
-                                className="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-[11px] font-bold border border-emerald-200"
+                                className="px-2.5 py-1 bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg text-[11px] font-bold border border-teal-200"
                               >
                                 <span className="inline-flex items-center gap-1"><Icon name="check" className="w-3.5 h-3.5" /> Activate</span>
                               </button>
@@ -571,7 +501,7 @@ export default function UserManagement({ currentUser }) {
           <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-gray-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center border-b pb-3">
               <div>
-                <h3 className="text-base font-bold text-[#09233d]">Sidebar Page Access: {selectedUserPrivileges.name}</h3>
+                <h3 className="text-base font-bold text-[#071c46]">Sidebar Page Access: {selectedUserPrivileges.name}</h3>
                 <p className="text-[11px] text-gray-500">Configure Read vs Write permission levels for @{selectedUserPrivileges.username}</p>
               </div>
               <button onClick={() => setSelectedUserPrivileges(null)} className="text-xs font-bold text-gray-400 hover:text-gray-600" aria-label="Close"><Icon name="close" className="w-4 h-4" /></button>
@@ -598,7 +528,7 @@ export default function UserManagement({ currentUser }) {
                     <button
                       type="button"
                       onClick={() => setBulkUserPermissions('write')}
-                      className="flex-1 sm:flex-none justify-center px-2 sm:px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-[10px] font-bold border border-emerald-200 inline-flex items-center gap-1 whitespace-nowrap transition-all"
+                      className="flex-1 sm:flex-none justify-center px-2 sm:px-2.5 py-1 bg-teal-50 hover:bg-teal-100 text-teal-700 rounded-lg text-[10px] font-bold border border-teal-200 inline-flex items-center gap-1 whitespace-nowrap transition-all"
                     >
                       <span className="inline-flex items-center gap-1"><Icon name="edit" className="w-3 h-3 shrink-0" /> Select All Write</span>
                     </button>
@@ -646,7 +576,7 @@ export default function UserManagement({ currentUser }) {
                             type="button"
                             onClick={() => setUserPermissionLevel(page.key, 'write')}
                             className={`px-2 py-1 rounded text-[10px] font-bold transition-all ${
-                              currentLevel === 'write' ? 'bg-[#20b875] text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                              currentLevel === 'write' ? 'bg-[#00c5b5] text-white shadow-sm' : 'bg-teal-50 text-teal-700 hover:bg-teal-100'
                             }`}
                           >
                             Write
@@ -671,7 +601,7 @@ export default function UserManagement({ currentUser }) {
                 <button
                   type="button"
                   onClick={() => handleSavePermissions(selectedUserPrivileges._id, selectedUserPrivileges.permissions)}
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Save Page Access Privileges
                 </button>
@@ -686,15 +616,15 @@ export default function UserManagement({ currentUser }) {
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-xl w-full shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto space-y-4">
             <div className="flex justify-between items-center border-b pb-3">
-              <h3 className="text-base font-bold text-[#09233d]">Create Custom Role</h3>
+              <h3 className="text-base font-bold text-[#071c46]">Create Custom Role</h3>
               <button onClick={() => setShowRoleModal(false)} className="text-xs font-bold text-gray-400 hover:text-gray-600" aria-label="Close"><Icon name="close" className="w-4 h-4" /></button>
             </div>
 
             {/* Existing Roles Section */}
             <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#09233d] uppercase tracking-wider flex items-center gap-1.5">
-                  <svg className="w-4 h-4 text-[#20b875]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <span className="text-xs font-bold text-[#071c46] uppercase tracking-wider flex items-center gap-1.5">
+                  <svg className="w-4 h-4 text-[#00c5b5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                   Existing Roles ({roles.length})
@@ -707,7 +637,7 @@ export default function UserManagement({ currentUser }) {
                     <span className="font-bold text-gray-800">{r.label || r.name}</span>
                     <span className="text-[10px] text-gray-400 font-mono">({r.name})</span>
                     <span className={`px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded-full ${
-                      r.isSystem ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                      r.isSystem ? 'bg-purple-100 text-purple-700 border border-purple-200' : 'bg-teal-100 text-teal-700 border border-teal-200'
                     }`}>
                       {r.isSystem ? 'System' : 'Custom'}
                     </span>
@@ -725,7 +655,7 @@ export default function UserManagement({ currentUser }) {
                   placeholder="e.g. qa_engineer"
                   value={roleForm.name}
                   onChange={(e) => setRoleForm({ ...roleForm, name: e.target.value.toLowerCase().replace(/\s+/g, '_') })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -737,7 +667,7 @@ export default function UserManagement({ currentUser }) {
                   placeholder="e.g. QA & Test Engineer"
                   value={roleForm.label}
                   onChange={(e) => setRoleForm({ ...roleForm, label: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
 
@@ -791,7 +721,7 @@ export default function UserManagement({ currentUser }) {
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-lg w-full shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Create New User Account</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-4">Create New User Account</h3>
             <form onSubmit={handleCreateUser} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -801,7 +731,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.employeeId}
                     onChange={(e) => setCreateForm({ ...createForm, employeeId: e.target.value })}
                     placeholder="e.g. EMP005 (Auto if blank)"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -812,7 +742,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.name}
                     onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
                     placeholder="e.g. John Doe"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -826,7 +756,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.username}
                     onChange={(e) => setCreateForm({ ...createForm, username: e.target.value })}
                     placeholder="e.g. johndoe"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -836,7 +766,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.email}
                     onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
                     placeholder="john@pydahsoft.com"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -849,7 +779,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.phone}
                     onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })}
                     placeholder="+1234567890"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -859,7 +789,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.department}
                     onChange={(e) => setCreateForm({ ...createForm, department: e.target.value })}
                     placeholder="Engineering"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -872,7 +802,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.designation}
                     onChange={(e) => setCreateForm({ ...createForm, designation: e.target.value })}
                     placeholder="Software Engineer"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -881,7 +811,7 @@ export default function UserManagement({ currentUser }) {
                     type="date"
                     value={createForm.joiningDate}
                     onChange={(e) => setCreateForm({ ...createForm, joiningDate: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -892,7 +822,7 @@ export default function UserManagement({ currentUser }) {
                   <select
                     value={createForm.role}
                     onChange={(e) => setCreateForm({ ...createForm, role: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     {roles.map((r) => (
                       <option key={r.name} value={r.name}>{r.label || r.name}</option>
@@ -907,7 +837,7 @@ export default function UserManagement({ currentUser }) {
                     value={createForm.password}
                     onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
                     placeholder="••••••••"
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -915,7 +845,7 @@ export default function UserManagement({ currentUser }) {
                   <select
                     value={createForm.status}
                     onChange={(e) => setCreateForm({ ...createForm, status: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -933,7 +863,7 @@ export default function UserManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-5 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Create User Account
                 </button>
@@ -948,11 +878,11 @@ export default function UserManagement({ currentUser }) {
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 space-y-4">
             <div className="flex justify-between items-center border-b pb-3">
-              <h3 className="text-base font-bold text-[#09233d]">User Details: {viewingUser.name}</h3>
+              <h3 className="text-base font-bold text-[#071c46]">User Details: {viewingUser.name}</h3>
               <button onClick={() => setViewingUser(null)} className="text-xs font-bold text-gray-400 hover:text-gray-600" aria-label="Close"><Icon name="close" className="w-4 h-4" /></button>
             </div>
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">Employee ID:</span><strong className="text-[#20b875]">{viewingUser.employeeId || 'N/A'}</strong></div>
+              <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">Employee ID:</span><strong className="text-[#00c5b5]">{viewingUser.employeeId || 'N/A'}</strong></div>
               <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">Username:</span><strong className="text-gray-800">@{viewingUser.username}</strong></div>
               <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">Email:</span><strong className="text-gray-800">{viewingUser.email || 'N/A'}</strong></div>
               <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">Phone:</span><strong className="text-gray-800">{viewingUser.phone || 'N/A'}</strong></div>
@@ -960,7 +890,7 @@ export default function UserManagement({ currentUser }) {
               <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">Designation:</span><strong className="text-gray-800">{viewingUser.designation}</strong></div>
               <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">Joining Date:</span><strong className="text-gray-800">{new Date(viewingUser.joiningDate || viewingUser.createdAt).toLocaleDateString()}</strong></div>
               <div className="flex justify-between py-1 border-b"><span className="text-gray-500 font-medium">System Role:</span><span className="font-bold text-purple-700 uppercase">{viewingUser.role}</span></div>
-              <div className="flex justify-between py-1"><span className="text-gray-500 font-medium">Account Status:</span><span className="font-bold text-emerald-700">{viewingUser.status || 'Active'}</span></div>
+              <div className="flex justify-between py-1"><span className="text-gray-500 font-medium">Account Status:</span><span className="font-bold text-teal-700">{viewingUser.status || 'Active'}</span></div>
             </div>
             <button onClick={() => setViewingUser(null)} className="w-full py-2 bg-gray-100 text-gray-700 font-bold rounded-xl text-xs">Close</button>
           </div>
@@ -971,7 +901,7 @@ export default function UserManagement({ currentUser }) {
       {editingUser && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-base font-bold text-[#09233d] mb-4">Edit User Account</h3>
+            <h3 className="text-base font-bold text-[#071c46] mb-4">Edit User Account</h3>
             <form onSubmit={handleUpdateUser} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Full Name</label>
@@ -980,7 +910,7 @@ export default function UserManagement({ currentUser }) {
                   required
                   value={editingUser.name}
                   onChange={(e) => setEditingUser({ ...editingUser, name: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -990,7 +920,7 @@ export default function UserManagement({ currentUser }) {
                     type="email"
                     value={editingUser.email || ''}
                     onChange={(e) => setEditingUser({ ...editingUser, email: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -999,7 +929,7 @@ export default function UserManagement({ currentUser }) {
                     type="text"
                     value={editingUser.phone || ''}
                     onChange={(e) => setEditingUser({ ...editingUser, phone: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1010,7 +940,7 @@ export default function UserManagement({ currentUser }) {
                     type="text"
                     value={editingUser.department || ''}
                     onChange={(e) => setEditingUser({ ...editingUser, department: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -1019,7 +949,7 @@ export default function UserManagement({ currentUser }) {
                     type="text"
                     value={editingUser.designation || ''}
                     onChange={(e) => setEditingUser({ ...editingUser, designation: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
                   />
                 </div>
               </div>
@@ -1029,7 +959,7 @@ export default function UserManagement({ currentUser }) {
                   <select
                     value={editingUser.role}
                     onChange={(e) => setEditingUser({ ...editingUser, role: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     {roles.map((r) => (
                       <option key={r.name} value={r.name}>{r.label || r.name}</option>
@@ -1041,7 +971,7 @@ export default function UserManagement({ currentUser }) {
                   <select
                     value={editingUser.status || 'Active'}
                     onChange={(e) => setEditingUser({ ...editingUser, status: e.target.value })}
-                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#20b875] focus:outline-none bg-white"
+                    className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -1097,7 +1027,7 @@ export default function UserManagement({ currentUser }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#20b875] text-white rounded-xl text-xs font-bold hover:bg-[#169e63]"
+                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
                 >
                   Save Changes
                 </button>

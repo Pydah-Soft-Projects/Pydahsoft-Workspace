@@ -1,44 +1,208 @@
 @import 'tailwindcss';
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
 
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-campo-navy: #071c46;
+  --color-campo-deep: #061638;
+  --color-campo-secondary: #0b2452;
+  --color-campo-teal: #00c5b5;
+  --color-campo-teal-dark: #009e91;
+  --color-campo-teal-bright: #19d6c6;
+  --color-campo-ink: #14213d;
+  --color-campo-muted: #64748b;
+  --color-campo-surface: #f4f7fb;
+  --color-campo-light: #f7f9fc;
+}
+
+/* ==========================================================================
+   WHITE THEME (:root) — Clean Campo Light + Navy & Teal
+   ========================================================================== */
 :root {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #09233d;
-  background: #f1f5f9;
+  --campo-navy: #071c46;
+  --campo-deep: #061638;
+  --campo-secondary: #0b2452;
+  --campo-teal: #00c5b5;
+  --campo-teal-dark: #009e91;
+  --campo-teal-bright: #19d6c6;
+  --campo-ink: #14213d;
+  --campo-muted: #64748b;
+  --campo-surface: #f4f7fb;
+  --campo-light: #f7f9fc;
+
+  --background: #f4f7fb;
+  --foreground: #071c46;
+  --card: #ffffff;
+  --card-foreground: #071c46;
+  --popover: #ffffff;
+  --popover-foreground: #071c46;
+  --primary: #00c5b5;
+  --primary-foreground: #061638;
+  --secondary: #e9eff8;
+  --secondary-foreground: #071c46;
+  --muted: #eef3f9;
+  --muted-foreground: #64748b;
+  --accent: #e6faf8;
+  --accent-foreground: #071c46;
+  --destructive: #e11d48;
+  --border: #dce5f2;
+  --input: #d6e1f0;
+  --ring: #00c5b5;
+
+  --chart-1: #00c5b5;
+  --chart-2: #071c46;
+  --chart-3: #009e91;
+  --chart-4: #38bdf8;
+  --chart-5: #f59e0b;
+
+  --radius: 0.625rem;
+
+  /* Campo Royal Institutional Navy Sidebar in White Theme */
+  --sidebar: #071c46;
+  --sidebar-foreground: #f1f5f9;
+  --sidebar-primary: #00c5b5;
+  --sidebar-primary-foreground: #061638;
+  --sidebar-accent: #0b2452;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-ring: #00c5b5;
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-body, html, #root, .dashboard-shell, .dashboard-main {
-  background-color: #f1f5f9 !important;
+/* ==========================================================================
+   BLACK THEME (.dark) — Sleek Obsidian Black + Campo Teal Accents
+   ========================================================================== */
+.dark {
+  --background: #0b0e14;
+  --foreground: #f1f5f9;
+  --card: #121722;
+  --card-foreground: #f8fafc;
+  --popover: #121722;
+  --popover-foreground: #f8fafc;
+  --primary: #00c5b5;
+  --primary-foreground: #061638;
+  --secondary: #192030;
+  --secondary-foreground: #e2e8f0;
+  --muted: #171d2b;
+  --muted-foreground: #94a3b8;
+  --accent: rgba(0, 197, 181, 0.14);
+  --accent-foreground: #19d6c6;
+  --destructive: #f43f5e;
+  --border: rgba(255, 255, 255, 0.09);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #00c5b5;
+
+  --chart-1: #00c5b5;
+  --chart-2: #38bdf8;
+  --chart-3: #19d6c6;
+  --chart-4: #818cf8;
+  --chart-5: #fbbf24;
+
+  --sidebar: #07090e;
+  --sidebar-foreground: #e2e8f0;
+  --sidebar-primary: #00c5b5;
+  --sidebar-primary-foreground: #061638;
+  --sidebar-accent: rgba(0, 197, 181, 0.14);
+  --sidebar-accent-foreground: #19d6c6;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #00c5b5;
 }
 
-*,
-*::before,
-*::after,
-body,
-button,
-input,
-select,
-textarea {
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+@theme inline {
+  --font-heading: 'Plus Jakarta Sans', 'Geist Variable', 'Inter', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Geist Variable', 'Inter', system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-body {
-  margin: 0;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-size: 16px;
+  }
+  @media (min-width: 640px) {
+    html {
+      font-size: 16.75px;
+    }
+  }
+  body {
+    @apply bg-background text-foreground;
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
-.dashboard-section-hover {
-  transition: background-color 180ms ease, box-shadow 180ms ease;
+::selection {
+  background-color: rgba(0, 197, 181, 0.22);
+  color: #071c46;
 }
 
-.dashboard-section-hover:hover {
-  background-color: #dff7e9;
+.dark ::selection {
+  background-color: rgba(0, 197, 181, 0.3);
+  color: #ffffff;
 }
 
 #root {
   min-height: 100svh;
+}
+
+.dashboard-section-hover {
+  transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.dashboard-section-hover:hover {
+  border-color: rgba(0, 197, 181, 0.45);
 }
 
 @keyframes fade-up {
@@ -46,10 +210,148 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Universal Custom Scrollbar Theme - Visible across all views and browsers */
+/* ==========================================================================
+   BLACK THEME COMPATIBILITY FOR LEGACY UTILITY SURFACES ACROSS ALL PAGES
+   ========================================================================== */
+html.dark .bg-white,
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: #121722 !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-gray-50,
+html.dark .bg-\[\#f4f7fb\],
+html.dark .bg-\[\#f7f9fc\] {
+  background-color: #0e131d !important;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/90,
+html.dark .bg-gray-100 {
+  background-color: #182030 !important;
+}
+
+html.dark .bg-slate-200,
+html.dark .bg-gray-200 {
+  background-color: #222c40 !important;
+}
+
+html.dark .bg-teal-50,
+html.dark .bg-teal-50\/40,
+html.dark .bg-teal-50\/50,
+html.dark .bg-teal-50\/60,
+html.dark .bg-teal-50\/70,
+html.dark .bg-\[\#f0fdfa\],
+html.dark .bg-\[\#e6faf8\] {
+  background-color: rgba(0, 197, 181, 0.12) !important;
+}
+
+html.dark .bg-teal-100,
+html.dark .bg-teal-100\/80,
+html.dark .bg-teal-100\/90,
+html.dark .bg-\[\#ccfbf1\] {
+  background-color: rgba(0, 197, 181, 0.18) !important;
+}
+
+html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, 0.14) !important; }
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50 { background-color: rgba(245, 158, 11, 0.14) !important; }
+html.dark .bg-rose-50,
+html.dark .bg-red-50 { background-color: rgba(244, 63, 94, 0.14) !important; }
+html.dark .bg-indigo-50 { background-color: rgba(99, 102, 241, 0.14) !important; }
+html.dark .bg-purple-50 { background-color: rgba(168, 85, 247, 0.14) !important; }
+html.dark .bg-sky-50,
+html.dark .bg-cyan-50 { background-color: rgba(14, 165, 233, 0.14) !important; }
+
+html.dark .text-\[\#071c46\],
+html.dark .text-\[\#14213d\],
+html.dark .text-gray-900,
+html.dark .text-slate-900,
+html.dark .text-gray-800,
+html.dark .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+
+html.dark .text-gray-700,
+html.dark .text-slate-700,
+html.dark .text-gray-600,
+html.dark .text-slate-600,
+html.dark .text-\[\#64748b\] {
+  color: #94a3b8 !important;
+}
+
+html.dark .text-gray-500,
+html.dark .text-slate-500,
+html.dark .text-gray-400,
+html.dark .text-slate-400 {
+  color: #64748b !important;
+}
+
+html.dark .text-teal-700,
+html.dark .text-teal-800,
+html.dark .text-teal-900,
+html.dark .text-\[\#009e91\] {
+  color: #19d6c6 !important;
+}
+
+html.dark .text-blue-700,
+html.dark .text-blue-800 { color: #60a5fa !important; }
+html.dark .text-amber-700,
+html.dark .text-amber-800 { color: #fbbf24 !important; }
+html.dark .text-rose-700,
+html.dark .text-red-700,
+html.dark .text-red-600 { color: #fb7185 !important; }
+html.dark .text-indigo-700,
+html.dark .text-indigo-800 { color: #a5b4fc !important; }
+html.dark .text-purple-700,
+html.dark .text-purple-800 { color: #d8b4fe !important; }
+html.dark .text-sky-700,
+html.dark .text-cyan-700 { color: #38bdf8 !important; }
+
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/60,
+html.dark .border-slate-200\/90,
+html.dark .border-slate-300,
+html.dark .border-\[\#e2e8f0\],
+html.dark .border-\[\#dbe4f0\],
+html.dark .divide-gray-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-gray-200 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+html.dark .border-teal-100,
+html.dark .border-teal-200,
+html.dark .border-teal-300,
+html.dark .border-\[\#99f6e4\],
+html.dark .border-\[\#b2efe9\] {
+  border-color: rgba(0, 197, 181, 0.25) !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea {
+  color: #f1f5f9;
+}
+
+/* ==========================================================================
+   SCROLLBARS — White & Black Theme Aware
+   ========================================================================== */
 * {
   scrollbar-width: thin !important;
-  scrollbar-color: #cbd5e1 #f1f5f9 !important;
+  scrollbar-color: #cbd5e1 transparent !important;
+}
+
+html.dark * {
+  scrollbar-color: #273248 transparent !important;
 }
 
 ::-webkit-scrollbar-button,
@@ -59,106 +361,33 @@ body {
   height: 0 !important;
 }
 
-::-webkit-scrollbar-corner,
-*::-webkit-scrollbar-corner {
-  background: transparent !important;
-}
-
-/* Chrome, Edge, Safari Global Scrollbar */
 ::-webkit-scrollbar,
 *::-webkit-scrollbar {
-  width: 8px !important;
-  height: 8px !important;
-  display: block !important;
+  width: 7px !important;
+  height: 7px !important;
 }
 
 ::-webkit-scrollbar-track,
 *::-webkit-scrollbar-track {
-  background: #f1f5f9 !important;
-  border-radius: 6px !important;
+  background: transparent !important;
 }
 
 ::-webkit-scrollbar-thumb,
 *::-webkit-scrollbar-thumb {
   background: #cbd5e1 !important;
   border-radius: 6px !important;
-  border: 1.5px solid #f1f5f9 !important;
-  min-height: 36px !important;
-  transition: background-color 0.2s ease;
+}
+
+html.dark ::-webkit-scrollbar-thumb,
+html.dark *::-webkit-scrollbar-thumb {
+  background: #273248 !important;
 }
 
 ::-webkit-scrollbar-thumb:hover,
 *::-webkit-scrollbar-thumb:hover {
-  background: #20b875 !important;
+  background: #00c5b5 !important;
 }
 
-::-webkit-scrollbar-thumb:active,
-*::-webkit-scrollbar-thumb:active {
-  background: #169e63 !important;
-}
-
-/* Sidebar Specific Scrollbar */
-aside::-webkit-scrollbar,
-aside *::-webkit-scrollbar {
-  width: 6px !important;
-  height: 6px !important;
-}
-
-aside::-webkit-scrollbar-track,
-aside *::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.1) !important;
-}
-
-aside::-webkit-scrollbar-thumb,
-aside *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25) !important;
-  border-radius: 6px !important;
-}
-
-aside::-webkit-scrollbar-thumb:hover,
-aside *::-webkit-scrollbar-thumb:hover {
-  background: #20b875 !important;
-}
-
-aside,
-aside * {
-  scrollbar-width: thin !important;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent !important;
-}
-
-/* Chat and Page Containers - Smooth & Guaranteed Visible Scrollbars */
-.chat-page,
-.chat-page__stream,
-.dashboard-content,
-.dashboard-main {
-  scrollbar-width: thin !important;
-  scrollbar-color: #cbd5e1 #f1f5f9 !important;
-}
-
-.chat-page::-webkit-scrollbar,
-.chat-page__stream::-webkit-scrollbar {
-  width: 8px !important;
-  height: 8px !important;
-  display: block !important;
-}
-
-/* Dark theme compatibility */
-@media (prefers-color-scheme: dark) {
-  *::-webkit-scrollbar-track {
-    background: rgba(241, 245, 249, 0.1) !important;
-  }
-  
-  *::-webkit-scrollbar-thumb {
-    background: rgba(203, 213, 225, 0.35) !important;
-    border: 1.5px solid transparent !important;
-  }
-  
-  *::-webkit-scrollbar-thumb:hover {
-    background: #20b875 !important;
-  }
-}
-
-/* Utility to hide scrollbar while maintaining smooth touch swipe & scroll */
 .no-scrollbar::-webkit-scrollbar,
 *.no-scrollbar::-webkit-scrollbar {
   display: none !important;
@@ -171,6 +400,3 @@ aside * {
   -ms-overflow-style: none !important;
   scrollbar-width: none !important;
 }
-
-
-

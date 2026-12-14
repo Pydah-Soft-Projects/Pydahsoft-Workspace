@@ -4,9 +4,11 @@ const Team = require('../models/Team');
 const Remark = require('../models/Remark');
 const Attachment = require('../models/Attachment');
 const TaskReview = require('../models/TaskReview');
+const Project = require('../models/Project');
 const { recalculateModuleProgress, recalculateProjectProgress } = require('../services/progressService');
 const { getTaskTimeEntries } = require('../services/timeService');
 const { logAudit } = require('../services/auditService');
+const { generateNextId } = require('../utils/idGenerator');
 
 const VALID_STATUSES = [
   'Not Started',
@@ -36,6 +38,7 @@ const createTask = async (req, res) => {
       title,
       description,
       module: moduleId,
+      project: projectId,
       assignedTo,
       priority,
       startDate,
@@ -44,14 +47,41 @@ const createTask = async (req, res) => {
       taskId
     } = req.body;
 
-    if (!title || !assignedTo || !moduleId) {
+    if (!title || !assignedTo || (!moduleId && !projectId)) {
       return res.status(400).json({
         success: false,
-        error: { message: 'Task title, parent module, and assigned employee are required' }
+        error: { message: 'Task title, project or parent module, and assigned employee are required' }
       });
     }
 
-    const parentModule = await Module.findById(moduleId).populate('assignedTeam');
+    let parentModule = null;
+    if (moduleId && moduleId !== '__AUTO__') {
+      parentModule = await Module.findById(moduleId).populate('assignedTeam');
+    } else if (projectId) {
+      parentModule = await Module.findOne({ project: projectId }).populate('assignedTeam');
+      if (!parentModule) {
+        const projDoc = await Project.findById(projectId);
+        if (!projDoc) {
+          return res.status(404).json({
+            success: false,
+            error: { message: 'Selected project not found' }
+          });
+        }
+        const newModId = await generateNextId(Module, 'moduleId', 'MOD', 3, '-');
+        const createdMod = await Module.create({
+          moduleId: newModId,
+          name: `${projDoc.name} Core`,
+          description: `Core functional module for ${projDoc.name}`,
+          project: projDoc._id,
+          assignedTeam: projDoc.assignedTeam || null,
+          createdBy: req.user._id,
+          estimatedHours: Number(estimatedHours) || 8,
+          status: 'In Progress'
+        });
+        parentModule = await Module.findById(createdMod._id).populate('assignedTeam');
+      }
+    }
+
     if (!parentModule) {
       return res.status(404).json({
         success: false,
@@ -61,8 +91,7 @@ const createTask = async (req, res) => {
 
     const assignedTeamDoc = parentModule.assignedTeam;
 
-    const count = await Task.countDocuments();
-    const generatedTaskId = taskId || `TSK-${String(count + 1).padStart(4, '0')}`;
+    const generatedTaskId = taskId || (await generateNextId(Task, 'taskId', 'TSK', 4, '-'));
 
     const task = await Task.create({
       taskId: generatedTaskId,

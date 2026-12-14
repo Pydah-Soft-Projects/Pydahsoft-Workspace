@@ -7,6 +7,7 @@ const {
   stopTimer,
   createManualTimeLog,
   getActiveTimer,
+  getRunningTimers,
   getTaskTimeData
 } = require('../controllers/timeController');
 const { protect } = require('../middleware/authMiddleware');
@@ -19,6 +20,7 @@ router.post('/resume', resumeTimer);
 router.post('/stop', stopTimer);
 router.post('/manual', createManualTimeLog);
 router.get('/my-active', getActiveTimer);
+router.get('/running', getRunningTimers);
 router.get('/task/:taskId', getTaskTimeData);
 
 module.exports = router;

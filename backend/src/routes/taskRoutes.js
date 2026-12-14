@@ -9,7 +9,7 @@ const {
   deleteTask
 } = require('../controllers/taskController');
 const { protect } = require('../middleware/authMiddleware');
-const { authorizePermission } = require('../middleware/roleMiddleware');
+const { authorize, authorizePermission } = require('../middleware/roleMiddleware');
 
 router.use(protect);
 
@@ -18,6 +18,6 @@ router.get('/:id', getTaskById);
 router.post('/', authorizePermission('canCreateTasks'), createTask);
 router.put('/:id', authorizePermission('canCreateTasks'), updateTask);
 router.patch('/:id/status', updateTaskStatus);
-router.delete('/:id', authorizePermission('canCreateTasks'), deleteTask);
+router.delete('/:id', authorize('superadmin'), deleteTask);
 
 module.exports = router;
