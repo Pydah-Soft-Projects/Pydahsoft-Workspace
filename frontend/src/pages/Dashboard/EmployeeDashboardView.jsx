@@ -453,43 +453,26 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
   const metrics = data?.metrics || {};
   const statusOverview = data?.taskStatusOverview || {};
 
-  const defaultDailyTrend = [
-    { shortDate: 'Mon', date: 'Mon', completed: 3, pending: 1 },
-    { shortDate: 'Tue', date: 'Tue', completed: 5, pending: 2 },
-    { shortDate: 'Wed', date: 'Wed', completed: 4, pending: 1 },
-    { shortDate: 'Thu', date: 'Thu', completed: 6, pending: 3 },
-    { shortDate: 'Fri', date: 'Fri', completed: 2, pending: 1 },
-    { shortDate: 'Sat', date: 'Sat', completed: 1, pending: 0 },
+  const emptyDailyTrend = [
+    { shortDate: 'Mon', date: 'Mon', completed: 0, pending: 0 },
+    { shortDate: 'Tue', date: 'Tue', completed: 0, pending: 0 },
+    { shortDate: 'Wed', date: 'Wed', completed: 0, pending: 0 },
+    { shortDate: 'Thu', date: 'Thu', completed: 0, pending: 0 },
+    { shortDate: 'Fri', date: 'Fri', completed: 0, pending: 0 },
+    { shortDate: 'Sat', date: 'Sat', completed: 0, pending: 0 },
     { shortDate: 'Sun', date: 'Sun', completed: 0, pending: 0 }
   ];
 
-  const defaultProjectBreakdown = [
-    { name: 'EMS Core Module', count: 3, percentage: 50, color: '#00c5b5' },
-    { name: 'SAMS Portal', count: 2, percentage: 33, color: '#3b82f6' },
-    { name: 'Internal Tools', count: 1, percentage: 17, color: '#f59e0b' }
-  ];
-
-  const defaultRecentTasks = [
-    { title: 'Frontend Component Optimization', project: 'EMS Core', priority: 'High', dueDate: new Date().toISOString(), status: 'In Progress' },
-    { title: 'API Integration Testing', project: 'SAMS Portal', priority: 'Medium', dueDate: new Date().toISOString(), status: 'Completed' },
-    { title: 'Database Schema Verification', project: 'EMS Core', priority: 'Critical', dueDate: new Date().toISOString(), status: 'Approved' }
-  ];
-
-  const defaultUpcomingTasks = [
-    { title: 'Security Audit Verification', project: 'Internal Tools', priority: 'High', dueDate: new Date(Date.now() + 86400000).toISOString(), status: 'Pending' },
-    { title: 'User Access Control Review', project: 'EMS Core', priority: 'Medium', dueDate: new Date(Date.now() + 172800000).toISOString(), status: 'Pending' }
-  ];
-
-  const dailyTrend = data?.dailyTrend && data.dailyTrend.length > 0 ? data.dailyTrend : defaultDailyTrend;
-  const projectBreakdown = data?.projectBreakdown && data.projectBreakdown.length > 0 ? data.projectBreakdown : defaultProjectBreakdown;
-  const recentTasks = data?.recentTasks && data.recentTasks.length > 0 ? data.recentTasks : defaultRecentTasks;
-  const upcomingTasks = data?.upcomingTasks && data.upcomingTasks.length > 0 ? data.upcomingTasks : defaultUpcomingTasks;
+  const dailyTrend = data?.dailyTrend && data.dailyTrend.length > 0 ? data.dailyTrend : emptyDailyTrend;
+  const projectBreakdown = data?.projectBreakdown && data.projectBreakdown.length > 0 ? data.projectBreakdown : [];
+  const recentTasks = data?.recentTasks && data.recentTasks.length > 0 ? data.recentTasks : [];
+  const upcomingTasks = data?.upcomingTasks && data.upcomingTasks.length > 0 ? data.upcomingTasks : [];
 
   // Donut chart status segments array
   const donutData = [
-    statusOverview.completed || { count: 3, percentage: 40, color: '#00c5b5', label: 'Completed' },
-    statusOverview.inProgress || { count: 1, percentage: 20, color: '#3b82f6', label: 'In Progress' },
-    statusOverview.pending || { count: 1, percentage: 20, color: '#f59e0b', label: 'Pending' }
+    statusOverview.completed || { count: 0, percentage: 0, color: '#00c5b5', label: 'Completed' },
+    statusOverview.inProgress || { count: 0, percentage: 0, color: '#3b82f6', label: 'In Progress' },
+    statusOverview.pending || { count: 0, percentage: 0, color: '#f59e0b', label: 'Pending' }
   ];
 
   // Quick submit manual log time
@@ -557,10 +540,10 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
           <div className="min-w-0">
             <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none">My Tasks</span>
             <span className="text-base sm:text-2xl font-black text-[#00c5b5] block mt-0.5 sm:mt-1.5 leading-none">
-              {metrics.myTasksCount || 1}
+              {metrics.myTasksCount ?? 0}
             </span>
             <span className="text-[9px] sm:text-xs font-bold text-rose-500 mt-0.5 sm:mt-1.5 block">
-              {metrics.overdueTasksCount || 2} Overdue
+              {metrics.overdueTasksCount ?? 0} Overdue
             </span>
           </div>
 
@@ -581,16 +564,16 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
             <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Hours Logged</span>
             <div className="flex items-baseline gap-0.5 mt-0.5 sm:mt-2 leading-none">
               <span className="text-base sm:text-2xl font-black text-[#071c46]">
-                {metrics.hoursLoggedToday || '6.5'}
+                {metrics.hoursLoggedToday ?? 0}
               </span>
-              <span className="text-[8px] sm:text-xs font-bold text-gray-400">/ {metrics.targetHours || 8}</span>
+              <span className="text-[8px] sm:text-xs font-bold text-gray-400">/ {metrics.targetHours ?? 8}</span>
             </div>
           </div>
           {/* Progress bar */}
           <div className="w-full bg-gray-100 h-1 sm:h-1.5 rounded-full overflow-hidden mt-1 sm:mt-3">
             <div
               className="bg-[#00c5b5] h-full rounded-full transition-all duration-500"
-              style={{ width: `${metrics.hoursProgress || 81}%` }}
+              style={{ width: `${metrics.hoursProgress ?? 0}%` }}
             />
           </div>
         </div>
@@ -606,7 +589,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
           <div>
             <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Projects</span>
             <span className="text-base sm:text-2xl font-black text-[#071c46] block mt-0.5 sm:mt-2 leading-none">
-              {metrics.assignedProjectsCount || 1}
+              {metrics.assignedProjectsCount ?? 0}
             </span>
             <span className="text-[9px] sm:text-xs font-bold text-blue-500 mt-0.5 sm:mt-1 block">Active</span>
           </div>
@@ -623,7 +606,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
           <div>
             <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Performance</span>
             <span className="text-base sm:text-2xl font-black text-[#071c46] block mt-0.5 sm:mt-2 leading-none">
-              {metrics.performanceScore || 94}
+              {metrics.performanceScore ?? 0}
             </span>
             <span className="text-[9px] sm:text-xs font-bold text-amber-500 mt-0.5 sm:mt-1 block">/ 100</span>
           </div>
@@ -637,7 +620,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
           <div>
             <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Status</span>
             <span className="text-base sm:text-2xl font-black text-[#071c46] block mt-0.5 sm:mt-2 leading-none">
-              {metrics.hoursProgress || 81}%
+              {metrics.hoursProgress ?? 0}%
             </span>
             <span className="text-[9px] sm:text-xs font-bold text-[#00c5b5] mt-0.5 sm:mt-1 block">On track</span>
           </div>
@@ -662,7 +645,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
             <div className="scale-90 sm:scale-100 transform origin-center">
               <DonutChart
                 data={donutData}
-                centerCount={statusOverview.total || 5}
+                centerCount={statusOverview.total ?? 0}
                 totalLabel="Total Tasks"
               />
             </div>
@@ -783,14 +766,20 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50 text-[11px] sm:text-xs">
-                {recentTasks.map((t, idx) => {
+                {recentTasks.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-6 text-center text-xs text-gray-400">
+                      No recent tasks assigned yet.
+                    </td>
+                  </tr>
+                ) : recentTasks.map((t, idx) => {
                   const dueFormatted = t.dueDate
                     ? new Intl.DateTimeFormat('en-US', {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric'
                       }).format(new Date(t.dueDate))
-                    : 'Aug 28, 2025';
+                    : '—';
 
                   return (
                     <tr
@@ -859,7 +848,11 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
             </div>
 
             <div className="space-y-2 sm:space-y-3">
-              {upcomingTasks.map((task, idx) => {
+              {upcomingTasks.length === 0 ? (
+                <p className="py-6 text-center text-xs text-gray-400">
+                  No upcoming deadlines scheduled.
+                </p>
+              ) : upcomingTasks.map((task, idx) => {
                 const dateObj = task.dueDate ? new Date(task.dueDate) : new Date();
                 const dayNum = dateObj.getDate();
                 const monthName = dateObj.toLocaleDateString('en-US', { month: 'short' });
@@ -930,7 +923,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
               <div className="flex items-center gap-2.5 truncate">
                 <Icon name="mail" className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                 <span className="truncate text-[11px]">
-                  {profile.email || `${user?.username || 'vamsi'}@pydahsoft.com`}
+                  {profile.email || `${user?.username || 'staff'}@pydahsoft.com`}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -1225,7 +1218,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
               <div className="flex justify-between py-1 border-b border-gray-50">
                 <span className="text-gray-400 font-medium">Email:</span>
                 <span className="font-bold text-[#071c46]">
-                  {profile.email || `${user?.username || 'vamsi'}@pydahsoft.com`}
+                  {profile.email || `${user?.username || 'staff'}@pydahsoft.com`}
                 </span>
               </div>
               <div className="flex justify-between py-1 border-b border-gray-50">

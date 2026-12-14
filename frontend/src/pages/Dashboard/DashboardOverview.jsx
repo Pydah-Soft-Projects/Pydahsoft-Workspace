@@ -2,8 +2,28 @@ import { useState, useEffect } from 'react';
 import { fetchApi } from '../../config/api';
 import EmployeeDashboardView from './EmployeeDashboardView';
 import DashboardChatBox from '../../components/Chat/DashboardChatBox';
-import Icon from '../../components/Icon';
 import LoadingSpinner from '../../components/Loader/LoadingSpinner';
+import { SectionCards } from '@/components/section-cards';
+import { ChartAreaInteractive } from '@/components/chart-area-interactive';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { ArrowLeftIcon, ArrowRightIcon, ClockIcon, FolderKanbanIcon, VideoIcon } from 'lucide-react';
 
 export default function DashboardOverview({
   user,
@@ -18,7 +38,8 @@ export default function DashboardOverview({
   const [localViewAsEmployeeId, setLocalViewAsEmployeeId] = useState(null);
   const [localEmployeeList, setLocalEmployeeList] = useState([]);
 
-  const viewAsEmployeeId = propViewAsEmployeeId !== undefined ? propViewAsEmployeeId : localViewAsEmployeeId;
+  const viewAsEmployeeId =
+    propViewAsEmployeeId !== undefined ? propViewAsEmployeeId : localViewAsEmployeeId;
   const setViewAsEmployeeId = propSetViewAsEmployeeId || setLocalViewAsEmployeeId;
   const employeeList = propEmployeeList || localEmployeeList;
 
@@ -59,41 +80,42 @@ export default function DashboardOverview({
   };
 
   if (loading && !data) {
-    return <LoadingSpinner fullScreen message="Loading workspace dashboard..." />;
+    return <LoadingSpinner fullScreen message="Loading workspace..." />;
   }
 
   if (error) {
     return (
-      <div className="p-6 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-sm font-medium">
-        {error}
-        <button
-          onClick={loadDashboard}
-          className="ml-4 px-3 py-1 bg-red-600 text-white rounded-lg text-xs font-bold hover:bg-red-700"
-        >
-          Retry
-        </button>
-      </div>
+      <Card className="border-destructive/40">
+        <CardContent className="flex items-center justify-between py-4 text-sm text-destructive">
+          <span>{error}</span>
+          <Button variant="outline" size="sm" onClick={loadDashboard}>
+            Retry
+          </Button>
+        </CardContent>
+      </Card>
     );
   }
 
-  // The overview selector lets managers inspect the same employee dashboard.
   if (user.role === 'employee' || viewAsEmployeeId) {
     return (
       <div className="space-y-4">
         {viewAsEmployeeId && (
-          <div className="p-3 bg-teal-50 border border-teal-200 rounded-2xl flex items-center justify-between text-xs font-bold text-[#071c46]">
-            <span>
-              Inspecting Individual Employee Dashboard for:{' '}
-              <strong className="text-[#00c5b5]">
-                {data?.employeeProfile?.name || 'Selected Employee'}
+          <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-2.5 text-xs">
+            <span className="font-medium text-muted-foreground">
+              Viewing staff workspace:{' '}
+              <strong className="text-foreground">
+                {data?.employeeProfile?.name || 'Staff Member'}
               </strong>
             </span>
-            <button
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 gap-1.5 text-xs"
               onClick={() => setViewAsEmployeeId(null)}
-              className="px-3 py-1.5 bg-[#061638] text-white rounded-xl hover:bg-[#0b2452] transition-colors"
             >
-              <span className="inline-flex items-center gap-1.5"><Icon name="arrowLeft" className="w-3.5 h-3.5" /> Back to Overview</span>
-            </button>
+              <ArrowLeftIcon className="size-3.5" />
+              All Organization
+            </Button>
           </div>
         )}
         <EmployeeDashboardView
@@ -106,425 +128,293 @@ export default function DashboardOverview({
     );
   }
 
-  // Superior / Super Admin Dashboard
+  // Superior / Super Admin Overview (powered by dashboard-01 SectionCards + ChartAreaInteractive + shadcn Table)
   if (user.role === 'superior' || user.role === 'superadmin') {
     const summary = data?.summary || {};
     const timeData = data?.timeUtilization || {};
     const activeProjects = data?.activeProjects || [];
 
-    // Calculate project statuses for Pie / Donut Chart
     const totalProj = activeProjects.length || summary.totalProjects || 0;
     const completedProj = activeProjects.filter((p) => (p.progress || 0) >= 100).length;
-    const inProgressProj = activeProjects.filter((p) => (p.progress || 0) > 0 && (p.progress || 0) < 100).length;
-    const notStartedProj = activeProjects.filter((p) => (p.progress || 0) === 0).length;
     const atRiskProj = summary.projectsAtRisk || 0;
 
-    // Donut chart calculations
-    const donutData = [
-      { label: 'In Progress', count: inProgressProj, color: '#00c5b5' },
-      { label: 'Completed', count: completedProj, color: '#071c46' },
-      { label: 'Not Started', count: notStartedProj, color: '#94a3b8' },
-      { label: 'At Risk', count: atRiskProj, color: '#e11d48' },
-    ];
-    const validDonutTotal = donutData.reduce((acc, curr) => acc + curr.count, 0) || 1;
-
-    // SVG Donut Path calculations
-    let cumulativePercent = 0;
-    const donutSlices = donutData.map((item) => {
-      const percent = item.count / validDonutTotal;
-      const startPercent = cumulativePercent;
-      cumulativePercent += percent;
-      return {
-        ...item,
-        percent,
-        dashArray: `${percent * 283} 283`,
-        dashOffset: -startPercent * 283,
-      };
-    });
-
-    // Fix Org Efficiency display calculation
     const estHours = timeData.totalEstimatedHours || 0;
     const actHours = timeData.totalActualHours || 0;
     let safeEfficiency = 100;
     if (actHours > 0 && estHours > 0) {
-      if (actHours <= estHours) {
-        safeEfficiency = 100;
-      } else {
-        safeEfficiency = Math.max(0, Math.round((estHours / actHours) * 100));
-      }
+      safeEfficiency =
+        actHours <= estHours
+          ? 100
+          : Math.max(0, Math.round((estHours / actHours) * 100));
     }
 
+    const overviewCards = [
+      {
+        title: 'Active Projects',
+        value: totalProj,
+        badge: `${completedProj} Completed`,
+        footerTitle: 'View all projects & modules',
+        footerSubtitle: 'Track milestones across lifecycle stages',
+        onClick: () => setActiveTab('projects'),
+      },
+      {
+        title: 'Teams & Staff',
+        value: `${summary.totalTeams || 0} Teams`,
+        badge: `${summary.totalEmployees || 0} Staff`,
+        footerTitle: 'Manage teams & assignments',
+        footerSubtitle: 'Active roster across departments',
+        onClick: () => setActiveTab('teams'),
+      },
+      {
+        title: 'Projects At Risk',
+        value: atRiskProj,
+        tone: atRiskProj > 0 ? 'alert' : 'normal',
+        badge: `${summary.delayedTasksCount || 0} Delayed`,
+        footerTitle:
+          atRiskProj > 0 ? 'Requires schedule review' : 'All timelines healthy',
+        footerSubtitle: `${summary.blockedTasksCount || 0} blocked tasks reported`,
+        onClick: () => setActiveTab('reviews'),
+      },
+      {
+        title: 'Time Efficiency',
+        value: `${safeEfficiency}%`,
+        badge: `${actHours}h / ${estHours}h`,
+        footerTitle:
+          actHours <= estHours ? 'Within allocated hours' : 'Exceeding estimate',
+        footerSubtitle: 'Logged vs. estimated effort',
+        onClick: () => setActiveTab('analytics'),
+      },
+    ];
+
     return (
-      <div className="space-y-3 sm:space-y-6">
-        {/* Teams Video Meeting Banner */}
-        <div className="bg-gradient-to-r from-[#071c46] to-[#061638] p-4 sm:p-5 rounded-2xl border border-teal-500/30 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-500 text-white font-black flex items-center justify-center text-lg shadow-md shrink-0">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </div>
+      <div className="flex flex-col gap-5">
+        {/* Campo Royal Navy Executive Workspace Header */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#061638] via-[#071c46] to-[#0b2452] p-4 sm:p-5 text-white border border-[#00c5b5]/30 shadow-md">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#00c5b5]/20 blur-2xl"
+          />
+          <div className="relative z-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-xs sm:text-sm font-extrabold text-white">Need a Quick Video Conference?</h3>
-              <p className="text-[11px] text-gray-300 font-medium">
-                Launch instant video calls, share room links, and collaborate with your team like MS Teams.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setActiveTab('meetings')}
-            className="w-full sm:w-auto bg-[#00c5b5] hover:bg-[#009e91] text-white font-extrabold px-4 py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md shrink-0 transition-all cursor-pointer"
-          >
-            <span>Open Meetings Hub</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </button>
-        </div>
-
-        {/* KPI Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-4">
-          {/* Active Projects Card */}
-          <div className="dashboard-section-hover bg-white p-1.5 sm:p-5 rounded-md sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex justify-between items-center">
-              <span className="text-[8px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider">Active Projects</span>
-              <div className="w-4 h-4 sm:w-8 sm:h-8 rounded-sm sm:rounded-lg bg-teal-50 text-[#00c5b5] flex items-center justify-center font-bold text-[9px] sm:text-sm">
-                <svg className="w-2.5 h-2.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-1 sm:mt-3 flex items-baseline justify-between">
-              <span className="text-sm sm:text-3xl font-black text-[#071c46]">{totalProj}</span>
-              <button
-                onClick={() => setActiveTab('projects')}
-                className="text-[8px] sm:text-xs font-bold text-[#00c5b5] hover:underline flex items-center gap-0.5 sm:gap-1"
-              >
-                <span className="inline-flex items-center gap-0.5 sm:gap-1">View All <Icon name="arrowRight" className="w-2 h-2 sm:w-3.5 sm:h-3.5" /></span>
-              </button>
-            </div>
-            <div className="w-full bg-gray-100 h-0.5 sm:h-1.5 rounded-full mt-1 sm:mt-3 overflow-hidden">
-              <div className="bg-[#00c5b5] h-full rounded-full" style={{ width: '100%' }}></div>
-            </div>
-          </div>
-
-          {/* Total Teams & Staff Card */}
-          <div className="dashboard-section-hover bg-white p-1.5 sm:p-5 rounded-md sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex justify-between items-center">
-              <span className="text-[8px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider">Teams & Members</span>
-              <div className="w-4 h-4 sm:w-8 sm:h-8 rounded-sm sm:rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-[9px] sm:text-sm">
-                <svg className="w-2.5 h-2.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-1 sm:mt-3 flex flex-wrap items-baseline justify-between gap-0.5 sm:gap-1">
-              <span className="text-sm sm:text-3xl font-black text-[#071c46]">
-                {summary.totalTeams || 0}{' '}
-                <small className="text-[8px] sm:text-xs font-semibold text-gray-400">Teams</small>
-              </span>
-              <span className="text-[7.5px] sm:text-xs font-bold text-teal-600 bg-teal-50 px-1 sm:px-2.5 py-0.5 sm:py-1 rounded-full">
-                {summary.totalEmployees || 0} Members
-              </span>
-            </div>
-            <div className="w-full bg-gray-100 h-0.5 sm:h-1.5 rounded-full mt-1 sm:mt-3 overflow-hidden">
-              <div className="bg-blue-500 h-full rounded-full" style={{ width: '85%' }}></div>
-            </div>
-          </div>
-
-          {/* Projects At Risk Card */}
-          <div className="dashboard-section-hover bg-white p-1.5 sm:p-5 rounded-md sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex justify-between items-center">
-              <span className="text-[8px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider">Projects At Risk</span>
-              <div className="w-4 h-4 sm:w-8 sm:h-8 rounded-sm sm:rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-[9px] sm:text-sm">
-                <svg className="w-2.5 h-2.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-1 sm:mt-3 flex items-baseline justify-between">
-              <span className="text-sm sm:text-3xl font-black text-rose-600">{summary.projectsAtRisk || 0}</span>
-              <span className="text-[7.5px] sm:text-xs font-medium text-gray-500 bg-slate-100 px-1 sm:px-2 py-0.5 rounded-md">
-                {summary.delayedTasksCount || 0} Del / {summary.blockedTasksCount || 0} Blk
-              </span>
-            </div>
-            <div className="w-full bg-gray-100 h-0.5 sm:h-1.5 rounded-full mt-1 sm:mt-3 overflow-hidden">
-              <div
-                className={`h-full rounded-full ${summary.projectsAtRisk > 0 ? 'bg-rose-500' : 'bg-teal-500'}`}
-                style={{ width: summary.projectsAtRisk > 0 ? '100%' : '0%' }}
-              ></div>
-            </div>
-          </div>
-
-          {/* Org Efficiency Card */}
-          <div className="dashboard-section-hover bg-white p-1.5 sm:p-5 rounded-md sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex justify-between items-center">
-              <span className="text-[8px] sm:text-xs font-bold text-gray-500 uppercase tracking-wider">Org Efficiency</span>
-              <div className="w-4 h-4 sm:w-8 sm:h-8 rounded-sm sm:rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-[9px] sm:text-sm">
-                <svg className="w-2.5 h-2.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-            </div>
-            <div className="mt-1 sm:mt-3 flex items-baseline justify-between">
-              <span className="text-sm sm:text-3xl font-black text-teal-600">{safeEfficiency}%</span>
-              <span className="text-[7.5px] sm:text-xs font-medium text-gray-500">
-                {estHours}h / {actHours}h
-              </span>
-            </div>
-            <div className="w-full bg-gray-100 h-0.5 sm:h-1.5 rounded-full mt-1 sm:mt-3 overflow-hidden">
-              <div
-                className="bg-teal-500 h-full rounded-full transition-all duration-500"
-                style={{ width: `${Math.min(100, safeEfficiency)}%` }}
-              ></div>
-            </div>
-          </div>
-        </div>
-
-        {/* Visual Graphical Analytics Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-6">
-          {/* Chart 1: Project Status & Risk Allocation Donut Chart */}
-          <div className="dashboard-section-hover bg-white p-2.5 sm:p-6 rounded-lg sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
-            <div className="flex justify-between items-center mb-2 sm:mb-4">
-              <div>
-                <h2 className="text-xs sm:text-base font-bold text-[#071c46]">Project Status & Risk Breakdown</h2>
-                <p className="text-[9px] sm:text-xs text-gray-400">Distribution of projects across lifecycle stages</p>
-              </div>
-              <span className="text-[9px] sm:text-xs font-bold text-[#00c5b5] bg-teal-50 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg">
-                Pie / Donut Graph
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-center justify-around py-1.5 sm:py-4 gap-2 sm:gap-6">
-              {/* SVG Donut Chart */}
-              <div className="relative w-24 h-24 sm:w-44 sm:h-44 flex items-center justify-center shrink-0">
-                <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="45" fill="transparent" stroke="#f4f7fb" strokeWidth="10" />
-                  {donutSlices.map((slice, i) => (
-                    <circle
-                      key={i}
-                      cx="50"
-                      cy="50"
-                      r="45"
-                      fill="transparent"
-                      stroke={slice.color}
-                      strokeWidth="10"
-                      strokeDasharray={slice.dashArray}
-                      strokeDashoffset={slice.dashOffset}
-                      className="transition-all duration-700 ease-out hover:opacity-90"
-                    />
-                  ))}
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-base sm:text-2xl font-black text-[#071c46]">{totalProj}</span>
-                  <span className="text-[7px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-wider">Total Projects</span>
-                </div>
-              </div>
-
-              {/* Legend & Breakdown Stats */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-col gap-1 sm:gap-3 w-full sm:w-auto">
-                {donutData.map((item, idx) => {
-                  const pct = Math.round((item.count / validDonutTotal) * 100);
-                  return (
-                    <div key={idx} className="flex items-center justify-between gap-1 sm:gap-4 p-1 sm:p-2 rounded-lg bg-gray-50 border border-gray-100 min-w-0 sm:min-w-[170px]">
-                      <div className="flex items-center gap-1 sm:gap-2">
-                        <span className="w-2 h-2 sm:w-3 sm:h-3 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                        <span className="text-[9px] sm:text-xs font-bold text-gray-700 truncate">{item.label}</span>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <span className="text-[9px] sm:text-xs font-black text-[#071c46] block">{item.count}</span>
-                        <span className="text-[8px] sm:text-[10px] font-medium text-gray-400">{pct}%</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Chart 2: Resource Time Utilization Bar Graph */}
-          <div className="dashboard-section-hover bg-white p-2.5 sm:p-6 rounded-lg sm:rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between">
-            <div className="flex justify-between items-center mb-2 sm:mb-4">
-              <div>
-                <h2 className="text-xs sm:text-base font-bold text-[#071c46]">Resource Time Allocation Graph</h2>
-                <p className="text-[9px] sm:text-xs text-gray-400">Comparison of Estimated vs Actual logged hours</p>
-              </div>
-              <span className="text-[9px] sm:text-xs font-bold text-blue-600 bg-blue-50 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-lg">
-                Bar Chart
-              </span>
-            </div>
-
-            <div className="py-1 sm:py-2 space-y-2 sm:space-y-6">
-              {/* Estimated Hours Bar */}
-              <div>
-                <div className="flex justify-between items-center text-[9px] sm:text-xs font-bold mb-0.5 sm:mb-1">
-                  <span className="text-gray-600 flex items-center gap-1 sm:gap-1.5">
-                    <span className="w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-sm bg-blue-500 inline-block"></span> Total Estimated Hours
-                  </span>
-                  <span className="text-[#071c46] font-black">{estHours} Hours</span>
-                </div>
-                <div className="w-full bg-gray-100 h-3.5 sm:h-6 rounded-md sm:rounded-xl overflow-hidden p-0.5 sm:p-1 border border-gray-100 flex items-center">
-                  <div
-                    className="bg-blue-500 h-full rounded-sm sm:rounded-lg transition-all duration-700 flex items-center justify-end pr-1 sm:pr-2 text-[7px] sm:text-[10px] text-white font-bold"
-                    style={{ width: `${estHours > 0 ? 100 : 5}%` }}
-                  >
-                    {estHours}h
-                  </div>
-                </div>
-              </div>
-
-              {/* Actual Logged Hours Bar */}
-              <div>
-                <div className="flex justify-between items-center text-[9px] sm:text-xs font-bold mb-0.5 sm:mb-1">
-                  <span className="text-gray-600 flex items-center gap-1 sm:gap-1.5">
-                    <span className="w-1.5 h-1.5 sm:w-2.5 sm:h-2.5 rounded-sm bg-[#00c5b5] inline-block"></span> Total Actual Logged Hours
-                  </span>
-                  <span className="text-[#071c46] font-black">{actHours} Hours</span>
-                </div>
-                <div className="w-full bg-gray-100 h-3.5 sm:h-6 rounded-md sm:rounded-xl overflow-hidden p-0.5 sm:p-1 border border-gray-100 flex items-center">
-                  <div
-                    className="bg-[#00c5b5] h-full rounded-sm sm:rounded-lg transition-all duration-700 flex items-center justify-end pr-1 sm:pr-2 text-[7px] sm:text-[10px] text-white font-bold"
-                    style={{
-                      width: `${estHours > 0 ? Math.min(100, Math.max(5, (actHours / estHours) * 100)) : 5}%`,
-                    }}
-                  >
-                    {actHours}h
-                  </div>
-                </div>
-              </div>
-
-              {/* Summary Indicator Card */}
-              <div className="p-2 sm:p-3.5 bg-teal-50/60 rounded-md sm:rounded-xl border border-teal-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2">
-                <div className="flex items-center gap-1.5 sm:gap-2.5">
-                  <div className="w-4 h-4 sm:w-7 sm:h-7 rounded-md sm:rounded-lg bg-teal-100/80 text-teal-700 flex items-center justify-center shrink-0">
-                    <svg className="w-2.5 h-2.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <strong className="text-[9px] sm:text-xs font-bold text-teal-900 block">Execution Status</strong>
-                    <span className="text-[8px] sm:text-[11px] text-teal-700">
-                      {actHours <= estHours ? 'Project work is within allocated budget limits.' : 'Actual hours exceed estimated allocation.'}
-                    </span>
-                  </div>
-                </div>
-                <span className="text-[9px] sm:text-xs font-black text-teal-700 bg-white px-1.5 sm:px-3 py-0.5 sm:py-1 rounded-md sm:rounded-lg border border-teal-200 shadow-2xs">
-                  {safeEfficiency}% Efficiency
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-[#00c5b5]/20 border border-[#00c5b5]/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#19d6c6]">
+                  {user.role === 'superadmin' ? 'Super Admin' : 'Executive Scope'}
                 </span>
               </div>
+              <h2 className="mt-1.5 text-base sm:text-lg font-extrabold tracking-tight text-white">
+                Welcome back, <span className="text-[#19d6c6]">{user.name}</span>
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                onClick={() => setActiveTab('projects')}
+                className="h-8 bg-[#00c5b5] text-[#061638] hover:bg-[#19d6c6] font-bold gap-1.5 text-xs shadow-sm"
+              >
+                <FolderKanbanIcon className="size-3.5" />
+                Projects
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setActiveTab('time-tracker')}
+                className="h-8 bg-white/10 text-white hover:bg-white/20 border border-white/15 gap-1.5 text-xs font-semibold"
+              >
+                <ClockIcon className="size-3.5 text-[#19d6c6]" />
+                Time Tracker
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setActiveTab('meetings')}
+                className="h-8 bg-white/10 text-white hover:bg-white/20 border border-white/15 gap-1.5 text-xs font-semibold"
+              >
+                <VideoIcon className="size-3.5 text-[#19d6c6]" />
+                Meetings
+              </Button>
             </div>
           </div>
         </div>
 
-        {/* Live Project Lifecycle Progress Section */}
-        <div className="dashboard-section-hover bg-white p-2.5 sm:p-6 rounded-lg sm:rounded-2xl border border-gray-100 shadow-sm">
-          <div className="flex justify-between items-center mb-2 sm:mb-4">
-            <div>
-              <h2 className="text-xs sm:text-base font-bold text-[#071c46]">Live Project Lifecycle Progress</h2>
-              <p className="text-[9px] sm:text-xs text-gray-400">Visual progress indicators for active company projects</p>
-            </div>
-            <button
-              onClick={() => setActiveTab('projects')}
-              className="text-[9px] sm:text-xs font-bold text-[#00c5b5] hover:underline"
-            >
-              <span className="inline-flex items-center gap-0.5 sm:gap-1">Manage Projects <Icon name="arrowRight" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /></span>
-            </button>
-          </div>
+        <SectionCards cards={overviewCards} />
 
-          <div className="space-y-2 sm:space-y-4">
+        <ChartAreaInteractive
+          activeProjects={activeProjects}
+          timeUtilization={timeData}
+        />
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-semibold">
+              Active Projects
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Real-time completion rollup across active workspace projects
+            </CardDescription>
+            <CardAction>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1.5 text-xs"
+                onClick={() => setActiveTab('projects')}
+              >
+                Manage Projects
+                <ArrowRightIcon className="size-3.5" />
+              </Button>
+            </CardAction>
+          </CardHeader>
+          <CardContent>
             {activeProjects.length === 0 ? (
-              <p className="text-xs text-gray-500 py-6 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
+              <div className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
                 No active projects created yet.
-              </p>
+              </div>
             ) : (
-              activeProjects.map((proj) => {
-                const prog = proj.progress || 0;
-                return (
-                  <div key={proj._id} className="p-2 sm:p-4 bg-gray-50 rounded-md sm:rounded-xl border border-gray-100 hover:border-teal-200 transition-colors">
-                    <div className="flex justify-between items-center mb-1 sm:mb-2">
-                      <div className="flex items-center gap-1 sm:gap-2">
-                        <span className="text-[9px] sm:text-xs font-bold text-[#00c5b5] bg-teal-50 px-1 sm:px-2.5 py-0.5 rounded-md border border-teal-100">
-                          {proj.projectId || 'PRJ'}
-                        </span>
-                        <strong className="text-[11px] sm:text-sm font-bold text-[#071c46]">{proj.name}</strong>
-                      </div>
-                      <span className="text-[9px] sm:text-xs font-extrabold text-slate-700 bg-white px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-gray-200 shadow-2xs">
-                        {prog}% Completed
-                      </span>
-                    </div>
-                    <div className="w-full bg-gray-200 h-1.5 sm:h-3 rounded-full overflow-hidden p-0.5">
-                      <div
-                        className="bg-gradient-to-r from-[#00c5b5] to-teal-400 h-full transition-all duration-700 rounded-full"
-                        style={{ width: `${prog}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-28">Code</TableHead>
+                    <TableHead>Project</TableHead>
+                    <TableHead className="hidden sm:table-cell">Status</TableHead>
+                    <TableHead className="w-48 text-right">Progress</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {activeProjects.map((proj) => {
+                    const prog = Math.min(100, Math.max(0, Number(proj.progress) || 0));
+                    return (
+                      <TableRow key={proj._id}>
+                        <TableCell>
+                          <Badge variant="outline" className="font-mono text-[11px]">
+                            {proj.projectId || 'PRJ'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-medium">{proj.name}</TableCell>
+                        <TableCell className="hidden sm:table-cell">
+                          <Badge
+                            variant="secondary"
+                            className="text-[11px] font-medium"
+                          >
+                            {proj.status || (prog >= 100 ? 'Completed' : 'In Progress')}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-2.5">
+                            <div className="h-2 w-24 overflow-hidden rounded-full bg-muted">
+                              <div
+                                className="h-full rounded-full bg-[#00c5b5] transition-all duration-500"
+                                style={{ width: `${prog}%` }}
+                              />
+                            </div>
+                            <span className="w-9 text-xs font-semibold tabular-nums">
+                              {prog}%
+                            </span>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
             )}
-          </div>
-        </div>
-    </div>
-  );
-}
-
-  // Team Lead Dashboard
-  if (user.role === 'teamlead') {
-    const stats = data?.taskStats || {};
-    return (
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">Total Tasks</span>
-            <p className="text-3xl font-black text-[#071c46] mt-2">{stats.totalTasks || 0}</p>
-          </div>
-          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">Pending Approvals</span>
-            <p className="text-3xl font-black text-amber-600 mt-2">{stats.pendingReviewsCount || 0}</p>
-          </div>
-          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider">In Progress</span>
-            <p className="text-3xl font-black text-blue-600 mt-2">{stats.inProgressCount || 0}</p>
-          </div>
-          <div className="dashboard-section-hover bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <span className="text-xs font-bold text-teal-600 uppercase tracking-wider">Approved Tasks</span>
-            <p className="text-3xl font-black text-teal-600 mt-2">{stats.approvedCount || 0}</p>
-          </div>
-        </div>
-
-        <div className="dashboard-section-hover bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-          <h2 className="text-base font-bold text-[#071c46] mb-4">Pending Task Review Queue</h2>
-          {data?.pendingReviewQueue?.length === 0 ? (
-            <p className="text-xs text-gray-500 py-4">No tasks waiting for review.</p>
-          ) : (
-            <div className="space-y-3">
-              {data?.pendingReviewQueue?.map((t) => (
-                <div key={t._id} className="flex justify-between items-center p-3.5 bg-amber-50/50 rounded-xl border border-amber-100">
-                  <div>
-                    <strong className="text-xs font-bold text-[#071c46] block">{t.title}</strong>
-                    <span className="text-[11px] text-gray-500">Assigned To: {t.assignedTo?.name}</span>
-                  </div>
-                  <button
-                    onClick={() => setActiveTab('reviews')}
-                    className="px-3 py-1.5 bg-[#00c5b5] text-white text-xs font-bold rounded-lg hover:bg-[#009e91]"
-                  >
-                    <span className="inline-flex items-center gap-1">Review Task <Icon name="arrowRight" className="w-3.5 h-3.5" /></span>
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="mt-6">
-          <DashboardChatBox currentUser={user} employeeList={employeeList} />
-        </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
-  // Fallback to Employee Dashboard
+  // Team Lead Overview
+  if (user.role === 'teamlead') {
+    const stats = data?.taskStats || {};
+    const leadCards = [
+      {
+        title: 'Total Tasks',
+        value: stats.totalTasks || 0,
+        badge: 'Assigned',
+        footerTitle: 'Manage team tasks',
+        footerSubtitle: 'All tasks under your modules',
+        onClick: () => setActiveTab('teams'),
+      },
+      {
+        title: 'Pending Approvals',
+        value: stats.pendingReviewsCount || 0,
+        tone: (stats.pendingReviewsCount || 0) > 0 ? 'alert' : 'normal',
+        badge: 'Review Queue',
+        footerTitle: 'Approve or request rework',
+        footerSubtitle: 'Submitted by team members',
+        onClick: () => setActiveTab('reviews'),
+      },
+      {
+        title: 'In Progress',
+        value: stats.inProgressCount || 0,
+        badge: 'Active',
+        footerTitle: 'Daily work execution',
+        footerSubtitle: 'Currently tracked tasks',
+        onClick: () => setActiveTab('daily-plans'),
+      },
+      {
+        title: 'Approved Tasks',
+        value: stats.approvedCount || 0,
+        badge: 'Verified',
+        footerTitle: 'View analytics',
+        footerSubtitle: 'Quality-verified deliverables',
+        onClick: () => setActiveTab('analytics'),
+      },
+    ];
+
+    return (
+      <div className="flex flex-col gap-5">
+        <SectionCards cards={leadCards} />
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base font-semibold">
+              Pending Task Approvals
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Submitted work awaiting quality review
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {!data?.pendingReviewQueue || data.pendingReviewQueue.length === 0 ? (
+              <p className="py-4 text-xs text-muted-foreground">
+                No tasks waiting for review.
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {data.pendingReviewQueue.map((t) => (
+                  <div
+                    key={t._id}
+                    className="flex items-center justify-between rounded-xl border border-border bg-muted/40 p-3"
+                  >
+                    <div>
+                      <strong className="block text-xs font-semibold text-foreground">
+                        {t.title}
+                      </strong>
+                      <span className="text-[11px] text-muted-foreground">
+                        Assigned to {t.assignedTo?.name || 'Member'}
+                      </span>
+                    </div>
+                    <Button
+                      size="sm"
+                      className="h-8 gap-1 text-xs"
+                      onClick={() => setActiveTab('reviews')}
+                    >
+                      Review
+                      <ArrowRightIcon className="size-3.5" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <DashboardChatBox currentUser={user} employeeList={employeeList} />
+      </div>
+    );
+  }
+
   return (
     <EmployeeDashboardView
       user={user}
