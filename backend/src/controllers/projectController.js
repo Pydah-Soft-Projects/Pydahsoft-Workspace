@@ -16,12 +16,13 @@ const populateProjectQuery = (query) =>
       path: 'assignedTeam',
       select: 'name teamLead members',
       populate: [
-        { path: 'teamLead', select: 'name username employeeId' },
-        { path: 'members', select: 'name username employeeId' }
+        { path: 'teamLead', select: 'name username employeeId designation role' },
+        { path: 'members', select: 'name username employeeId designation role' }
       ]
     })
-    .populate('assignedDeveloper', 'name username employeeId designation')
-    .populate('assignedDevelopers', 'name username employeeId designation')
+    .populate('assignedDeveloper', 'name username employeeId designation role')
+    .populate('assignedDevelopers', 'name username employeeId designation role')
+    .populate('memberStatuses.user', 'name username employeeId designation role')
     .populate('createdBy', 'name username');
 
 const createProject = async (req, res) => {
@@ -143,12 +144,12 @@ const getProjectById = async (req, res) => {
       .populate({
         path: 'assignedTeam',
         populate: [
-          { path: 'teamLead', select: 'name username email employeeId' },
-          { path: 'members', select: 'name username email employeeId' }
+          { path: 'teamLead', select: 'name username email employeeId designation role' },
+          { path: 'members', select: 'name username email employeeId designation role' }
         ]
       })
-      .populate('assignedDeveloper', 'name username employeeId designation')
-      .populate('assignedDevelopers', 'name username employeeId designation')
+      .populate('assignedDeveloper', 'name username employeeId designation role')
+      .populate('assignedDevelopers', 'name username employeeId designation role')
       .populate('createdBy', 'name username');
 
     if (!project) {

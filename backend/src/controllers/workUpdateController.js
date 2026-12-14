@@ -10,8 +10,33 @@ const {
   isUserAssignedToModule
 } = require('../utils/projectAccess');
 
+// Helper to update overall developmentStatus and upsert the user's individual status in memberStatuses
+const upsertMemberStatus = async (Model, docId, userId, nextStatus) => {
+  const doc = await Model.findById(docId);
+  if (!doc) return null;
+  doc.developmentStatus = nextStatus;
+  if (!Array.isArray(doc.memberStatuses)) {
+    doc.memberStatuses = [];
+  }
+  const idx = doc.memberStatuses.findIndex(
+    (entry) => entry && String(entry.user) === String(userId)
+  );
+  if (idx >= 0) {
+    doc.memberStatuses[idx].status = nextStatus;
+    doc.memberStatuses[idx].updatedAt = new Date();
+  } else {
+    doc.memberStatuses.push({
+      user: userId,
+      status: nextStatus,
+      updatedAt: new Date()
+    });
+  }
+  await doc.save();
+  return doc;
+};
+
 // Helper to generate guaranteed unique updateId (e.g. WUP-0001, WUP-0002) avoiding duplicate key collisions
-const generateUniqueUpdateId = async () => {
+const generateUniqueUpdateId = async (offset = 0) => {
   const records = await WorkUpdate.find({}, { updateId: 1 }).lean();
   let maxNum = 0;
   for (const r of records) {
@@ -26,7 +51,7 @@ const generateUniqueUpdateId = async () => {
     }
   }
 
-  let nextNum = maxNum + 1;
+  let nextNum = maxNum + 1 + offset;
   while (true) {
     const candidateId = `WUP-${String(nextNum).padStart(4, '0')}`;
     const exists = await WorkUpdate.exists({ updateId: candidateId });
@@ -95,9 +120,12 @@ const submitWorkUpdate = async (req, res) => {
             error: { message: 'Only developers or team members assigned to this project can update its status.' }
           });
         }
-        await Project.findByIdAndUpdate(pUpdate.project, {
-          developmentStatus: pUpdate.developmentStatus.trim().slice(0, 60)
-        });
+        await upsertMemberStatus(
+          Project,
+          pUpdate.project,
+          req.user._id,
+          pUpdate.developmentStatus.trim().slice(0, 60)
+        );
       }
 
       if (pUpdate.module && typeof pUpdate.moduleDevelopmentStatus === 'string' && pUpdate.moduleDevelopmentStatus.trim()) {
@@ -110,9 +138,12 @@ const submitWorkUpdate = async (req, res) => {
               error: { message: 'Only developers or team members assigned to this project can update module status.' }
             });
           }
-          await Module.findByIdAndUpdate(pUpdate.module, {
-            developmentStatus: pUpdate.moduleDevelopmentStatus.trim().slice(0, 60)
-          });
+          await upsertMemberStatus(
+            Module,
+            pUpdate.module,
+            req.user._id,
+            pUpdate.moduleDevelopmentStatus.trim().slice(0, 60)
+          );
         }
       }
 
@@ -169,16 +200,12 @@ const submitWorkUpdate = async (req, res) => {
 
     let mergedProjectUpdates = [];
     if (existingRecord) {
-      if (action === 'draft') {
-        // Merge with existing project blocks: replace blocks for updated projects, keep others intact
-        const updatedProjIds = sanitizedProjectUpdates.map(p => p.project.toString());
-        const retainedExisting = existingRecord.projectUpdates.filter(
-          pu => pu.project && !updatedProjIds.includes(pu.project._id ? pu.project._id.toString() : pu.project.toString())
-        );
-        mergedProjectUpdates = [...retainedExisting, ...sanitizedProjectUpdates];
-      } else {
-        mergedProjectUpdates = sanitizedProjectUpdates;
-      }
+      // Merge with existing project blocks: replace blocks for updated projects, keep others intact
+      const updatedProjIds = sanitizedProjectUpdates.map(p => p.project.toString());
+      const retainedExisting = existingRecord.projectUpdates.filter(
+        pu => pu.project && !updatedProjIds.includes(pu.project._id ? pu.project._id.toString() : pu.project.toString())
+      );
+      mergedProjectUpdates = [...retainedExisting, ...sanitizedProjectUpdates];
     } else {
       mergedProjectUpdates = sanitizedProjectUpdates;
     }
@@ -235,9 +262,13 @@ const submitWorkUpdate = async (req, res) => {
       savedRecord = await existingRecord.save();
     } else {
       let attempts = 0;
-      while (attempts < 5) {
+      while (attempts < 8) {
         try {
-          const generatedUpdateId = await generateUniqueUpdateId();
+          const baseId = await generateUniqueUpdateId(attempts);
+          const generatedUpdateId =
+            attempts >= 5
+              ? `${baseId}-${Date.now().toString(36).slice(-3).toUpperCase()}`
+              : baseId;
 
           savedRecord = await WorkUpdate.create({
             updateId: generatedUpdateId,
@@ -254,7 +285,7 @@ const submitWorkUpdate = async (req, res) => {
         } catch (err) {
           if (err.code === 11000) {
             attempts++;
-            if (attempts >= 5) throw err;
+            if (attempts >= 8) throw err;
           } else {
             throw err;
           }
@@ -402,9 +433,18 @@ const getGroupedWorkUpdates = async (req, res) => {
     const isTeamLeadOfAnyTeam = ledTeams.length > 0;
     const isSuperiorOrAdmin = ['superadmin', 'superior', 'manager'].includes(req.user.role);
 
+    // Determine assigned projects for current user
+    const userAssignedProjectIds = await getUserAssignedProjectIds(req.user._id);
+    const assignedProjectIdSet = new Set(userAssignedProjectIds.map(String));
+
     if (isEmployee) {
-      // Regular employee sees ONLY their own work updates
-      filter.employee = req.user._id;
+      // Employees see their own updates + submitted (non-Draft) updates on their assigned projects so teammates can see each other's approval status
+      filter.$or = [
+        { employee: req.user._id },
+        ...(userAssignedProjectIds.length > 0
+          ? [{ 'projectUpdates.project': { $in: userAssignedProjectIds }, submissionStatus: { $ne: 'Draft' } }]
+          : [])
+      ];
     } else if (!isSuperiorOrAdmin && !employee) {
       if (isTeamLeadOfAnyTeam) {
         const teamMemberIds = [];
@@ -437,14 +477,12 @@ const getGroupedWorkUpdates = async (req, res) => {
       .populate('employee', 'name username employeeId designation department')
       .populate('verifiedBy', 'name username designation')
       .populate('projectUpdates.verifiedBy', 'name username designation')
+      .populate('projectUpdates.tlVerifiedBy', 'name username designation')
+      .populate('projectUpdates.managerVerifiedBy', 'name username designation')
       .populate('team', 'name teamId teamLead')
       .populate('projectUpdates.project', 'name projectId priority status developmentStatus assignedDeveloper assignedDevelopers assignedTeam')
       .populate('projectUpdates.module', 'name moduleId developmentStatus')
       .sort({ createdAt: -1 });
-
-    // Determine assigned projects for current user (enforces status update authorization)
-    const userAssignedProjectIds = await getUserAssignedProjectIds(req.user._id);
-    const assignedProjectIdSet = new Set(userAssignedProjectIds.map(String));
 
     // Fetch projects to display (Assigned-only for regular employees; all active for managers/leads)
     let allProjects = [];
@@ -521,6 +559,10 @@ const getGroupedWorkUpdates = async (req, res) => {
         }
 
         const itemStatus = pu.submissionStatus || record.submissionStatus || 'Submitted';
+        const isOwnRecord = record.employee && String(record.employee._id || record.employee) === String(req.user._id);
+        if (itemStatus === 'Draft' && !isOwnRecord) return;
+        if (isEmployee && !isOwnRecord && !assignedProjectIdSet.has(projIdStr)) return;
+
         const itemVerifiedBy = pu.verifiedBy || record.verifiedBy;
         const itemRemarks = (pu.verificationRemarks !== undefined && pu.verificationRemarks !== '') ? pu.verificationRemarks : (record.verificationRemarks || '');
         const itemVerifiedAt = pu.verifiedAt || record.verifiedAt;
@@ -654,8 +696,6 @@ const verifyWorkUpdate = async (req, res) => {
     const blocksToVerify = targetBlock ? [targetBlock] : record.projectUpdates;
 
     for (const block of blocksToVerify) {
-      const currentBlockStatus = block.submissionStatus || 'Submitted';
-
       if (status === 'Verified') {
         if (isTeamLeadRole && !isManagerRole) {
           // TL verifying -> Sets to 'TL Verified'
@@ -666,34 +706,12 @@ const verifyWorkUpdate = async (req, res) => {
           block.verifiedBy = req.user._id;
           block.verificationRemarks = remarks || '';
           block.verifiedAt = new Date();
-        } else if (isManagerRole && !isAssignedTeamLead) {
-          // Manager verifying -> MUST check if TL has verified first!
-          if (currentBlockStatus !== 'TL Verified' && currentBlockStatus !== 'Verified') {
-            return res.status(400).json({
-              success: false,
-              error: { message: 'Manager can only verify after Team Lead verification. Waiting for Team Lead to verify first.' }
-            });
-          }
+        } else {
+          // Manager / Superior / Superadmin verifying -> Sets directly to 'Verified'
           block.submissionStatus = 'Verified';
           block.managerVerifiedBy = req.user._id;
           block.managerVerificationRemarks = remarks || '';
           block.managerVerifiedAt = new Date();
-          block.verifiedBy = req.user._id;
-          block.verificationRemarks = remarks || '';
-          block.verifiedAt = new Date();
-        } else {
-          // User has both TL & Manager capabilities -> If 'Submitted', mark 'TL Verified', if 'TL Verified', mark 'Verified'
-          if (currentBlockStatus === 'TL Verified') {
-            block.submissionStatus = 'Verified';
-            block.managerVerifiedBy = req.user._id;
-            block.managerVerificationRemarks = remarks || '';
-            block.managerVerifiedAt = new Date();
-          } else {
-            block.submissionStatus = 'TL Verified';
-            block.tlVerifiedBy = req.user._id;
-            block.tlVerificationRemarks = remarks || '';
-            block.tlVerifiedAt = new Date();
-          }
           block.verifiedBy = req.user._id;
           block.verificationRemarks = remarks || '';
           block.verifiedAt = new Date();
@@ -770,11 +788,14 @@ const deleteWorkUpdate = async (req, res) => {
       });
     }
 
-    // Permission check: only author or superadmin/superior/TL can delete
-    if (
-      record.employee.toString() !== req.user._id.toString() &&
-      !['superadmin', 'superior', 'teamlead'].includes(req.user.role)
-    ) {
+    // Permission check: author, superadmin/superior/manager/teamlead, or assigned Team Lead of a team
+    const isAuthor = record.employee.toString() === req.user._id.toString();
+    const isAdminOrLeadRole = ['superadmin', 'superior', 'manager', 'teamlead'].includes(req.user.role);
+    const isTeamLeadOfAnyTeam = !isAuthor && !isAdminOrLeadRole
+      ? Boolean(await Team.exists({ teamLead: req.user._id }))
+      : false;
+
+    if (!isAuthor && !isAdminOrLeadRole && !isTeamLeadOfAnyTeam) {
       return res.status(403).json({
         success: false,
         error: { message: 'Not authorized to delete this work update' }
@@ -870,14 +891,12 @@ const updateProjectStatusFromWorkUpdate = async (req, res) => {
     }
 
     const nextStatus = developmentStatus.trim().slice(0, 60);
-    const updated = await Project.findByIdAndUpdate(
-      projectId,
-      { developmentStatus: nextStatus },
-      { new: true }
-    )
+    await upsertMemberStatus(Project, projectId, req.user._id, nextStatus);
+    const updated = await Project.findById(projectId)
       .populate('assignedTeam', 'name teamLead members')
-      .populate('assignedDeveloper', 'name username employeeId designation')
-      .populate('assignedDevelopers', 'name username employeeId designation');
+      .populate('assignedDeveloper', 'name username employeeId designation role')
+      .populate('assignedDevelopers', 'name username employeeId designation role')
+      .populate('memberStatuses.user', 'name username employeeId designation role');
 
     await logAudit({
       entityType: 'Project',
@@ -930,14 +949,12 @@ const updateModuleStatusFromWorkUpdate = async (req, res) => {
     }
 
     const nextStatus = developmentStatus.trim().slice(0, 60);
-    const updated = await Module.findByIdAndUpdate(
-      moduleId,
-      { developmentStatus: nextStatus },
-      { new: true }
-    )
+    await upsertMemberStatus(Module, moduleId, req.user._id, nextStatus);
+    const updated = await Module.findById(moduleId)
       .populate('project', 'name projectId status developmentStatus')
-      .populate('assignedDeveloper', 'name username employeeId designation')
-      .populate('assignedDevelopers', 'name username employeeId designation')
+      .populate('assignedDeveloper', 'name username employeeId designation role')
+      .populate('assignedDevelopers', 'name username employeeId designation role')
+      .populate('memberStatuses.user', 'name username employeeId designation role')
       .populate('assignedTeam', 'name teamId teamLead members');
 
     await logAudit({

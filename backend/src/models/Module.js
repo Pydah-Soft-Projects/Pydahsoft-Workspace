@@ -66,6 +66,24 @@ const moduleSchema = new mongoose.Schema(
       trim: true,
       default: 'Started'
     },
+    memberStatuses: [
+      {
+        user: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'User',
+          required: true
+        },
+        status: {
+          type: String,
+          trim: true,
+          required: true
+        },
+        updatedAt: {
+          type: Date,
+          default: Date.now
+        }
+      }
+    ],
     progress: {
       type: Number,
       min: 0,

@@ -6,7 +6,9 @@ const AuditLog = require('../models/AuditLog');
 const Module = require('../models/Module');
 const TimeEntry = require('../models/TimeEntry');
 const DailyPlan = require('../models/DailyPlan');
+const WorkUpdate = require('../models/WorkUpdate');
 const { calculateEmployeePerformance } = require('./performanceService');
+const { getUserAssignedProjectIds } = require('../utils/projectAccess');
 
 const getSuperiorDashboard = async () => {
   const [
@@ -21,7 +23,12 @@ const getSuperiorDashboard = async () => {
     recentAuditLogs
   ] = await Promise.all([
     Project.countDocuments(),
-    Project.find().populate('assignedTeam', 'name').sort({ updatedAt: -1 }).limit(10),
+    Project.find()
+      .populate('assignedTeam', 'name')
+      .populate('assignedDeveloper', 'name')
+      .populate('assignedDevelopers', 'name')
+      .sort({ updatedAt: -1 })
+      .limit(20),
     Team.countDocuments(),
     User.countDocuments({ role: { $in: ['employee', 'teamlead'] } }),
     Task.countDocuments({ status: 'Submitted for Review' }),
@@ -123,7 +130,9 @@ const getEmployeeDashboard = async (employeeId) => {
   const tomorrow = new Date(today);
   tomorrow.setDate(tomorrow.getDate() + 1);
 
-  const [employee, allTasks, performance, activeTimer, todayPlan, timeEntries] = await Promise.all([
+  const assignedProjectIds = await getUserAssignedProjectIds(employeeId);
+
+  const [employee, allTasks, performance, activeTimer, todayPlan, timeEntries, assignedProjects, recentWorkUpdates] = await Promise.all([
     User.findById(employeeId).select('-password'),
     Task.find({ assignedTo: employeeId })
       .populate('project', 'name projectId')
@@ -142,7 +151,16 @@ const getEmployeeDashboard = async (employeeId) => {
     TimeEntry.find({
       employee: employeeId,
       startTime: { $gte: today, $lt: tomorrow }
-    })
+    }),
+    assignedProjectIds.length > 0
+      ? Project.find({ _id: { $in: assignedProjectIds }, status: { $ne: 'Cancelled' } })
+          .select('projectId name developmentStatus status priority deadline')
+          .sort({ updatedAt: -1 })
+      : Promise.resolve([]),
+    WorkUpdate.find({ employee: employeeId })
+      .select('updateId date submissionStatus totalHours projectUpdates')
+      .sort({ date: -1 })
+      .limit(5)
   ]);
 
   if (!employee) {
@@ -163,30 +181,26 @@ const getEmployeeDashboard = async (employeeId) => {
     (t) => t.status !== 'Approved' && t.dueDate && new Date(t.dueDate) < now
   );
 
-  // Time logging for today
-  let hoursLoggedToday = (timeEntries || []).reduce(
+  // Time logging for today (real entries only)
+  const rawHoursToday = (timeEntries || []).reduce(
     (sum, e) => sum + (e.durationSeconds || 0) / 3600,
     0
   );
-  if (hoursLoggedToday === 0 && performance && performance.actualHours > 0) {
-    hoursLoggedToday = Math.min(8, Number(performance.actualHours.toFixed(1)));
-  }
-  // Default to 6.5 if no entries yet so initial view is visually complete
-  hoursLoggedToday = Number((hoursLoggedToday > 0 ? hoursLoggedToday : 6.5).toFixed(1));
+  const hoursLoggedToday = Number(rawHoursToday.toFixed(1));
   const targetHours = 8;
   const hoursProgress = Math.min(100, Math.round((hoursLoggedToday / targetHours) * 100));
 
-  // Distinct projects assigned
+  // Distinct projects from real tasks + assigned projects
   const projectMap = {};
   allTasks.forEach((t) => {
-    const pName = t.project?.name || 'General Project';
+    const pName = t.project?.name || 'Unassigned Project';
     projectMap[pName] = (projectMap[pName] || 0) + 1;
   });
 
-  const assignedProjectsCount = Object.keys(projectMap).length || 1;
+  const assignedProjectsCount = assignedProjects.length;
 
-  // Project breakdown for pie chart
-  const projectPalette = ['#10b981', '#3b82f6', '#a855f7', '#f59e0b', '#ec4899', '#06b6d4'];
+  // Project breakdown for pie chart (real tasks only)
+  const projectPalette = ['#00c5b5', '#071c46', '#38bdf8', '#f59e0b', '#10b981', '#6366f1'];
   const projectBreakdown = Object.entries(projectMap).map(([name, count], idx) => ({
     name,
     count,
@@ -194,7 +208,7 @@ const getEmployeeDashboard = async (employeeId) => {
     color: projectPalette[idx % projectPalette.length]
   }));
 
-  // Daily Completion Trend (Past 7 days)
+  // Daily Completion Trend (Past 7 days, real data only)
   const dailyTrend = [];
   for (let i = 6; i >= 0; i--) {
     const d = new Date();
@@ -215,31 +229,34 @@ const getEmployeeDashboard = async (employeeId) => {
         t.updatedAt <= dEnd
     ).length;
 
-    // Provide trend data
-    const completedCount = dayCompleted > 0 ? dayCompleted : [3, 4, 4, 5, 7, 4, 3][(6 - i) % 7];
-    const pendingCount = [2, 2, 2, 2, 2, 2, 2][(6 - i) % 7];
+    const dayPending = allTasks.filter(
+      (t) =>
+        t.status !== 'Approved' &&
+        t.createdAt &&
+        t.createdAt <= dEnd
+    ).length;
 
     dailyTrend.push({
       date: dayLabel,
       shortDate: dayName,
-      completed: completedCount,
-      pending: pendingCount
+      completed: dayCompleted,
+      pending: dayPending
     });
   }
 
-  // Format recent tasks
+  // Format recent tasks (real tasks only)
   const recentTasks = allTasks.slice(0, 6).map((t) => ({
     _id: t._id,
     taskId: t.taskId,
     title: t.title,
-    project: t.project?.name || 'Website Development',
+    project: t.project?.name || 'General',
     priority: t.priority || 'Medium',
-    dueDate: t.dueDate || new Date(Date.now() + 86400000 * 2),
+    dueDate: t.dueDate || null,
     status: t.status === 'Approved' ? 'Completed' : t.status,
     rawStatus: t.status
   }));
 
-  // Format upcoming tasks
+  // Format upcoming tasks (real tasks only)
   const upcomingTasks = allTasks
     .filter((t) => t.status !== 'Approved')
     .slice(0, 5)
@@ -247,15 +264,15 @@ const getEmployeeDashboard = async (employeeId) => {
       _id: t._id,
       taskId: t.taskId,
       title: t.title,
-      project: t.project?.name || 'Website Development',
+      project: t.project?.name || 'General',
       priority: t.priority || 'Medium',
-      dueDate: t.dueDate || new Date(Date.now() + 86400000 * 3),
+      dueDate: t.dueDate || null,
       status: t.status
     }));
 
-  const completedPct = totalTasks > 0 ? Math.round((completedTasks.length / totalTasks) * 100) : 40;
-  const inProgressPct = totalTasks > 0 ? Math.round((inProgressTasks.length / totalTasks) * 100) : 20;
-  const pendingPct = totalTasks > 0 ? Math.max(0, 100 - completedPct - inProgressPct) : 40;
+  const completedPct = totalTasks > 0 ? Math.round((completedTasks.length / totalTasks) * 100) : 0;
+  const inProgressPct = totalTasks > 0 ? Math.round((inProgressTasks.length / totalTasks) * 100) : 0;
+  const pendingPct = totalTasks > 0 ? Math.max(0, 100 - completedPct - inProgressPct) : 0;
 
   return {
     employeeProfile: {
@@ -263,20 +280,20 @@ const getEmployeeDashboard = async (employeeId) => {
       name: employee.name,
       username: employee.username,
       role: (employee.role || 'employee').toUpperCase(),
-      email: employee.email || `${employee.username}@pydahsoft.com`,
-      department: employee.department || 'Engineering Team',
+      email: employee.email || '',
+      department: employee.department || 'Engineering',
       designation: employee.designation || 'Software Engineer',
-      location: 'Hyderabad, India',
       joiningDate: employee.joiningDate
     },
     metrics: {
-      myTasksCount: totalTasks || 5,
-      overdueTasksCount: overdueTasks.length || 2,
+      myTasksCount: totalTasks,
+      overdueTasksCount: overdueTasks.length,
       hoursLoggedToday,
       targetHours,
       hoursProgress,
-      assignedProjectsCount: assignedProjectsCount || 3,
-      performanceScore: Math.round(performance?.performanceScore || 94),
+      assignedProjectsCount,
+      workUpdatesCount: recentWorkUpdates.length,
+      performanceScore: Math.round(performance?.performanceScore || 0),
       todayDateFormatted: new Intl.DateTimeFormat('en-US', {
         day: 'numeric',
         month: 'short',
@@ -284,46 +301,32 @@ const getEmployeeDashboard = async (employeeId) => {
       }).format(new Date())
     },
     taskStatusOverview: {
-      total: totalTasks || 5,
+      total: totalTasks,
       completed: {
-        count: completedTasks.length || 3,
+        count: completedTasks.length,
         percentage: completedPct,
-        color: '#10b981',
+        color: '#00c5b5',
         label: 'Completed'
       },
       inProgress: {
-        count: inProgressTasks.length || 1,
+        count: inProgressTasks.length,
         percentage: inProgressPct,
         color: '#3b82f6',
         label: 'In Progress'
       },
       pending: {
-        count: pendingTasks.length || 1,
+        count: pendingTasks.length,
         percentage: pendingPct,
         color: '#f59e0b',
         label: 'Pending'
       }
     },
     dailyTrend,
-    projectBreakdown: projectBreakdown.length > 0 ? projectBreakdown : [
-      { name: 'Website Development', count: 2, percentage: 40, color: '#10b981' },
-      { name: 'Mobile App', count: 2, percentage: 40, color: '#3b82f6' },
-      { name: 'Backend API', count: 1, percentage: 20, color: '#a855f7' }
-    ],
-    recentTasks: recentTasks.length > 0 ? recentTasks : [
-      { _id: '1', title: 'Design UI for Dashboard', project: 'Website Development', priority: 'High', dueDate: new Date('2025-08-28'), status: 'In Progress' },
-      { _id: '2', title: 'Implement Login API', project: 'Mobile App', priority: 'Medium', dueDate: new Date('2025-08-29'), status: 'Pending' },
-      { _id: '3', title: 'Fix UI Bugs', project: 'Website Development', priority: 'Low', dueDate: new Date('2025-08-27'), status: 'Completed' },
-      { _id: '4', title: 'Write Test Cases', project: 'Backend API', priority: 'Medium', dueDate: new Date('2025-08-30'), status: 'Pending' },
-      { _id: '5', title: 'Code Review', project: 'Mobile App', priority: 'High', dueDate: new Date('2025-08-26'), status: 'Completed' }
-    ],
-    upcomingTasks: upcomingTasks.length > 0 ? upcomingTasks : [
-      { _id: '1', title: 'Design UI for Dashboard', project: 'Website Development', priority: 'High', dueDate: new Date('2025-08-28'), status: 'In Progress' },
-      { _id: '2', title: 'Implement Login API', project: 'Mobile App', priority: 'Medium', dueDate: new Date('2025-08-29'), status: 'Pending' },
-      { _id: '4', title: 'Write Test Cases', project: 'Backend API', priority: 'Low', dueDate: new Date('2025-08-30'), status: 'Pending' },
-      { _id: '6', title: 'Team Standup Meeting', project: 'General', priority: 'Medium', dueDate: new Date('2025-08-31'), status: 'Not Started' },
-      { _id: '7', title: 'Code Deployment', project: 'Website Development', priority: 'High', dueDate: new Date('2025-09-01'), status: 'Not Started' }
-    ],
+    projectBreakdown,
+    recentTasks,
+    upcomingTasks,
+    assignedProjects,
+    recentWorkUpdates,
     assignedTasks: allTasks,
     activeTimer,
     performanceProfile: performance,

@@ -58,6 +58,7 @@ import {
   SimpleTextStatus,
 } from '@/components/Projects/project-ui'
 import {
+  formatDate,
   formatDeveloperNames,
   getEffectiveDevelopers,
   getExplicitDevelopers,
@@ -101,14 +102,14 @@ function ModuleCard({
   const displayStatus = getModuleDisplayStatus(module)
 
   return (
-    <div className="group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-3.5 transition-all hover:border-[#00c5b5]/50">
+    <div className="group relative flex flex-col gap-3.5 rounded-xl border border-border bg-card p-4 transition-all hover:border-[#00c5b5]/60">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <ProjectCode code={module.moduleId} />
             <SimpleTextStatus status={displayStatus} />
           </div>
-          <h4 className="mt-1.5 line-clamp-1 text-sm font-bold text-foreground">
+          <h4 className="mt-2 line-clamp-1 text-sm font-bold text-foreground">
             {module.name}
           </h4>
         </div>
@@ -150,10 +151,10 @@ function ModuleCard({
         </p>
       ) : null}
 
-      <div className="space-y-1.5 rounded-xl border border-border/70 bg-muted/40 p-2.5 text-xs">
+      <div className="mt-auto space-y-2 rounded-lg border border-border/60 bg-muted/25 p-3 text-xs">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
-            <UserRoundIcon className="size-3.5 text-[#009e91] dark:text-[#19d6c6]" />
+            <UserRoundIcon className="size-3.5" />
             Assigned Dev
           </span>
           <strong className="truncate text-right font-semibold text-foreground">
@@ -162,23 +163,23 @@ function ModuleCard({
         </div>
 
         {team?.name ? (
-          <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center justify-between gap-2">
             <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground">
-              <UsersIcon className="size-3" /> Team
+              <UsersIcon className="size-3.5" /> Team
             </span>
             <span className="truncate font-medium text-foreground">{team.name}</span>
           </div>
         ) : null}
-      </div>
 
-      {module.expectedCompletionDate ? (
-        <div className="mt-auto flex items-center justify-end border-t border-border/60 pt-2">
-          <DeadlineMeta
-            deadline={module.expectedCompletionDate}
-            status={module.status}
-          />
-        </div>
-      ) : null}
+        {module.expectedCompletionDate ? (
+          <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2">
+            <span className="text-muted-foreground">Target date</span>
+            <span className="font-medium text-foreground">
+              {formatDate(module.expectedCompletionDate)}
+            </span>
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -851,10 +852,9 @@ export default function ModuleManagement({ currentUser }) {
             return (
               <Card
                 key={key}
-                className="border-0 gap-0 overflow-hidden py-0 ring-1 ring-border/80"
+                className="gap-0 overflow-hidden border border-border py-0 shadow-none"
               >
-                <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
-                <CardHeader className="border-b border-border/60 bg-muted/25 px-4 py-3">
+                <CardHeader className="border-b border-border/60 bg-muted/20 px-5 py-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
@@ -897,7 +897,7 @@ export default function ModuleManagement({ currentUser }) {
                   </div>
                 </CardHeader>
 
-                <CardContent className="px-4 py-3.5">
+                <CardContent className="p-5">
                   {projectModules.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border bg-muted/20 px-4 py-6 text-center text-xs font-medium text-muted-foreground">
                       No modules added to {project.name} yet.
@@ -912,7 +912,7 @@ export default function ModuleManagement({ currentUser }) {
                       ) : null}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
                       {projectModules.map((module) => (
                         <ModuleCard
                           key={module._id}

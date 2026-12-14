@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { fetchApi } from '../../config/api';
 import AppIcon from '../../components/Icon';
 
 // SVG Icons helper
@@ -193,7 +192,13 @@ function PieChart({ data }) {
   const radius = size / 2 - 4;
   const center = size / 2;
 
-  if (!data || data.length === 0) return null;
+  if (!data || data.length === 0) {
+    return (
+      <div className="flex h-[130px] w-[130px] items-center justify-center rounded-full border-2 border-dashed border-gray-200 text-center text-[11px] font-medium text-gray-400 px-3">
+        No tasks yet
+      </div>
+    );
+  }
 
   // Single project or 100% slice rendering (prevents SVG 360deg arc zero-width collapse)
   if (data.length === 1 || (data[0] && data[0].percentage >= 99.9)) {
@@ -352,8 +357,8 @@ function BarGraph({ trendData = [] }) {
         {/* Bars */}
         {trendData.map((item, idx) => {
           const groupCenterX = paddingLeft + idx * step + step / 2;
-          const completedHeight = Math.max(4, (item.completed / maxValue) * chartHeight);
-          const pendingHeight = Math.max(4, (item.pending / maxValue) * chartHeight);
+          const completedHeight = item.completed > 0 ? Math.max(4, (item.completed / maxValue) * chartHeight) : 0;
+          const pendingHeight = item.pending > 0 ? Math.max(4, (item.pending / maxValue) * chartHeight) : 0;
 
           const completedY = paddingTop + chartHeight - completedHeight;
           const pendingY = paddingTop + chartHeight - pendingHeight;
@@ -433,17 +438,10 @@ function BarGraph({ trendData = [] }) {
   );
 }
 
-export default function EmployeeDashboardView({ user, data, setActiveTab, reloadDashboard }) {
+export default function EmployeeDashboardView({ user, data, setActiveTab }) {
   // Modal states for Quick Actions
-  const [showLogTimeModal, setShowLogTimeModal] = useState(false);
   const [showRaiseIssueModal, setShowRaiseIssueModal] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
-
-  // Form states
-  const [selectedTaskForLog, setSelectedTaskForLog] = useState('');
-  const [hoursToLog, setHoursToLog] = useState('1.5');
-  const [logNotes, setLogNotes] = useState('');
-  const [submittingLog, setSubmittingLog] = useState(false);
 
   const [issueTitle, setIssueTitle] = useState('');
   const [issueDescription, setIssueDescription] = useState('');
@@ -474,33 +472,6 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
     statusOverview.inProgress || { count: 0, percentage: 0, color: '#3b82f6', label: 'In Progress' },
     statusOverview.pending || { count: 0, percentage: 0, color: '#f59e0b', label: 'Pending' }
   ];
-
-  // Quick submit manual log time
-  const handleLogTime = async (e) => {
-    e.preventDefault();
-    if (!selectedTaskForLog) return;
-    setSubmittingLog(true);
-    try {
-      const now = new Date();
-      const startTime = new Date(now.getTime() - parseFloat(hoursToLog || 1) * 3600 * 1000);
-      await fetchApi('/time/manual', {
-        method: 'POST',
-        body: JSON.stringify({
-          taskId: selectedTaskForLog,
-          startTime: startTime.toISOString(),
-          endTime: now.toISOString()
-        })
-      });
-      setShowLogTimeModal(false);
-      setSelectedTaskForLog('');
-      setLogNotes('');
-      if (reloadDashboard) reloadDashboard();
-    } catch (err) {
-      alert(err.message || 'Failed to log time');
-    } finally {
-      setSubmittingLog(false);
-    }
-  };
 
   // Helper priority pill styling
   const getPriorityBadge = (priority) => {
@@ -552,26 +523,24 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
           </div>
         </div>
 
-        {/* Card 2: Hours Logged */}
+        {/* Card 2: Work Updates */}
         <div
-          onClick={() => setShowLogTimeModal(true)}
+          onClick={() => setActiveTab('work-updates')}
           className="dashboard-section-hover bg-white p-1.5 sm:p-4 rounded-lg sm:rounded-2xl border border-gray-100 transition-all cursor-pointer flex flex-col justify-between group relative"
         >
           <div className="w-3.5 h-3.5 sm:w-6 sm:h-6 rounded bg-blue-50 text-blue-500 border border-blue-100 flex items-center justify-center absolute top-1.5 right-1.5 sm:top-3 sm:right-3 shrink-0">
-            <Icon name="clock" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
+            <Icon name="edit" className="w-2 h-2 sm:w-3.5 sm:h-3.5" />
           </div>
           <div>
-            <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Hours Logged</span>
+            <span className="text-[9px] sm:text-xs font-semibold text-gray-400 block leading-none truncate pr-3">Work Updates</span>
             <div className="flex items-baseline gap-0.5 mt-0.5 sm:mt-2 leading-none">
               <span className="text-base sm:text-2xl font-black text-[#071c46]">
-                {metrics.hoursLoggedToday ?? 0}
+                {metrics.workUpdatesCount ?? 0}
               </span>
-              <span className="text-[8px] sm:text-xs font-bold text-gray-400">/ {metrics.targetHours ?? 8}</span>
             </div>
           </div>
-          {/* Status text */}
           <span className="text-[9px] sm:text-xs font-bold text-[#00c5b5] mt-1 sm:mt-3 block">
-            On Track
+            Recent logs
           </span>
         </div>
 
@@ -941,16 +910,16 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
                 </span>
               </button>
 
-              {/* Action 2: Log Time */}
+              {/* Action 2: My Teams */}
               <button
-                onClick={() => setShowLogTimeModal(true)}
+                onClick={() => setActiveTab('teams')}
                 className="p-3 bg-gray-50 hover:bg-purple-50/70 border border-gray-100 hover:border-purple-200 rounded-xl flex flex-col items-center text-center transition-all group"
               >
                 <div className="w-7 h-7 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
-                  <Icon name="clock" className="w-4 h-4" />
+                  <Icon name="team" className="w-4 h-4" />
                 </div>
                 <span className="text-[11px] font-bold text-gray-700 group-hover:text-purple-600">
-                  Log Time
+                  Teams & Tasks
                 </span>
               </button>
 
@@ -985,90 +954,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
       </div>
 
 
-      {/* MODAL 1: Quick Log Time Modal */}
-      {showLogTimeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 animate-fade-up">
-            <div className="flex justify-between items-center mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                  <Icon name="clock" className="w-4 h-4" />
-                </div>
-                <h3 className="text-base font-black text-[#071c46]">Log Work Hours</h3>
-              </div>
-              <button
-                onClick={() => setShowLogTimeModal(false)}
-                className="text-gray-400 hover:text-gray-600 font-bold text-lg"
-              >
-                <AppIcon name="close" className="w-4 h-4" />
-              </button>
-            </div>
 
-            <form onSubmit={handleLogTime} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Select Task</label>
-                <select
-                  value={selectedTaskForLog}
-                  onChange={(e) => setSelectedTaskForLog(e.target.value)}
-                  required
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 focus:outline-hidden focus:ring-2 focus:ring-[#00c5b5]"
-                >
-                  <option value="">-- Choose Assigned Task --</option>
-                  {recentTasks.map((t) => (
-                    <option key={t._id} value={t._id}>
-                      {t.title} ({t.project})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">
-                  Hours Spent (e.g. 1.5, 2.0)
-                </label>
-                <input
-                  type="number"
-                  step="0.25"
-                  min="0.25"
-                  max="12"
-                  value={hoursToLog}
-                  onChange={(e) => setHoursToLog(e.target.value)}
-                  required
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 focus:outline-hidden focus:ring-2 focus:ring-[#00c5b5]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Work Notes / Remarks</label>
-                <textarea
-                  rows="2"
-                  value={logNotes}
-                  onChange={(e) => setLogNotes(e.target.value)}
-                  placeholder="What did you work on?"
-                  className="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-hidden focus:ring-2 focus:ring-[#00c5b5]"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowLogTimeModal(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-gray-600 hover:bg-gray-100"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingLog}
-                  className="px-4 py-2 bg-[#00c5b5] hover:bg-[#009e91] text-white rounded-xl text-xs font-bold shadow-sm transition-colors"
-                >
-                  {submittingLog ? 'Logging...' : 'Save Time Entry'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* MODAL 2: Raise Issue / Report Blocker Modal */}
       {showRaiseIssueModal && (

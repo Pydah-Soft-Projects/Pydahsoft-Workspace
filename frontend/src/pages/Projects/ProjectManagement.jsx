@@ -59,15 +59,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import {
-  DeadlineMeta,
   DeveloperMultiSelect,
   EmptyState,
   MetaLabel,
@@ -173,22 +166,12 @@ function ProjectCard({
   onDelete,
 }) {
   const displayStatus = getDisplayStatus(project)
-  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
 
   // Determine lead: prefer assignedTeam.teamLead, fall back to first effective developer
   const teamLead = project.assignedTeam?.teamLead
   const leadPerson = teamLead && typeof teamLead === 'object' && teamLead._id
     ? teamLead
     : getEffectiveDevelopers(project)[0] || null
-
-  const ROLE_STYLES = {
-    superadmin: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-400/10 dark:text-purple-300 dark:border-purple-400/25',
-    superior: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-400/10 dark:text-indigo-300 dark:border-indigo-400/25',
-    manager: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-400/10 dark:text-blue-300 dark:border-blue-400/25',
-    teamlead: 'bg-[#e8fbf8] text-[#009e91] border-[#9be9e2] dark:bg-[#00c5b5]/10 dark:text-[#19d6c6] dark:border-[#00c5b5]/25',
-    employee: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-400/10 dark:text-slate-300 dark:border-slate-500/25',
-  }
-  const roleStyle = (role) => ROLE_STYLES[role?.toLowerCase()] || ROLE_STYLES.employee
 
   return (
     <Card
@@ -201,20 +184,17 @@ function ProjectCard({
           onOpen(project)
         }
       }}
-      className="group relative flex cursor-pointer flex-col overflow-hidden border-0 gap-0 py-0 ring-1 ring-border/80 transition-all hover:ring-[#00c5b5]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00c5b5]"
+      className="group relative flex cursor-pointer flex-col justify-between overflow-hidden border border-border bg-card gap-0 py-0 transition-all hover:border-[#00c5b5]/60 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00c5b5]"
     >
-      {/* Top gradient bar */}
-      <div className="h-[3px] w-full shrink-0 bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
-
-      <CardHeader className="px-4 pt-3 pb-2.5 gap-1.5">
+      <CardHeader className="border-b border-border/60 px-5 pt-4 pb-3.5 gap-2">
         {/* Badges row + dropdown */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-2">
           <ProjectCode code={project.projectId} />
           <PriorityBadge priority={project.priority} />
           {isOverdue(project.deadline, project.status) ? (
             <Badge
               variant="outline"
-              className="h-5 gap-1 rounded-full border-rose-200 bg-rose-50 px-2 text-[10px] font-bold text-rose-600 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-300"
+              className="h-5 gap-1 rounded-md border-rose-200 bg-rose-50 px-2 text-[10px] font-semibold text-rose-600 dark:border-rose-400/30 dark:bg-rose-400/10 dark:text-rose-300"
             >
               <AlertTriangleIcon className="size-3" /> Overdue
             </Badge>
@@ -258,54 +238,86 @@ function ProjectCard({
           </CardAction>
         </div>
 
-        {/* Project name */}
-        <CardTitle className="line-clamp-1 text-sm font-bold text-foreground transition-colors group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
+        <CardTitle className="line-clamp-1 text-base font-bold text-foreground transition-colors group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
           {project.name}
         </CardTitle>
-
-        {/* One info row: client · deadline · modules */}
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Building2Icon className="size-3 text-[#009e91] dark:text-[#19d6c6]" />
-            {project.client || 'Internal'}
-          </span>
-          <span className="text-border">·</span>
-          <DeadlineMeta deadline={project.deadline} status={project.status} />
-          <span className="text-border">·</span>
-          <span className="flex items-center gap-1">
-            <LayersIcon className="size-3 text-[#009e91] dark:text-[#19d6c6]" />
-            {moduleCount} {moduleCount === 1 ? 'module' : 'modules'}
-          </span>
-        </p>
+        {project.description ? (
+          <CardDescription className="line-clamp-2 text-xs leading-relaxed">
+            {project.description}
+          </CardDescription>
+        ) : null}
       </CardHeader>
 
-      <CardContent className="px-4 pb-3 pt-0 space-y-2.5">
-        {/* Lead row */}
-        {leadPerson ? (
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-muted-foreground shrink-0">Lead</span>
-            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#071c46] text-[9px] font-bold text-white dark:bg-[#00c5b5]/20 dark:text-[#19d6c6]">
-              {(leadPerson.name || '?').charAt(0).toUpperCase()}
+      <CardContent className="space-y-3 px-5 py-4">
+        <div className="grid grid-cols-2 gap-3 rounded-lg border border-border/60 bg-muted/25 p-3">
+          <div className="space-y-1">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Status
             </span>
-            <span className="truncate text-xs font-semibold text-foreground">
-              {leadPerson.name}
-            </span>
-            {leadPerson.role ? (
-              <span
-                className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${roleStyle(leadPerson.role)}`}
-              >
-                {leadPerson.role}
-              </span>
-            ) : null}
+            <MiniStatus status={displayStatus} />
           </div>
-        ) : (
-          <div className="text-xs text-muted-foreground">No lead assigned</div>
-        )}
 
-        {/* Status only */}
-        <MiniStatus status={displayStatus} />
+          <div className="space-y-1">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Client
+            </span>
+            <span className="block truncate text-xs font-semibold text-foreground">
+              {project.client || 'Internal'}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Modules
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <LayersIcon className="size-3.5 text-muted-foreground" />
+              {moduleCount} {moduleCount === 1 ? 'module' : 'modules'}
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <span className="block text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {project.deadline ? 'Deadline' : 'Started'}
+            </span>
+            <span className="block truncate text-xs font-semibold text-foreground">
+              {project.deadline
+                ? formatDate(project.deadline)
+                : formatDate(project.startDate)}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-medium text-muted-foreground shrink-0">Lead</span>
+          {leadPerson ? (
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted border border-border text-[10px] font-bold text-foreground">
+                {(leadPerson.name || '?').charAt(0).toUpperCase()}
+              </span>
+              <span className="truncate font-semibold text-foreground">
+                {leadPerson.name}
+              </span>
+              {leadPerson.role ? (
+                <span className="shrink-0 rounded border border-border bg-muted/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-muted-foreground">
+                  {leadPerson.role}
+                </span>
+              ) : null}
+            </div>
+          ) : (
+            <span className="text-muted-foreground">Unassigned</span>
+          )}
+        </div>
       </CardContent>
 
+      <CardFooter className="justify-between gap-2 border-t border-border/60 bg-muted/15 px-5 py-2.5">
+        <span className="text-[11px] font-medium text-muted-foreground">
+          {project.assignedTeam?.name || 'Project overview'}
+        </span>
+        <span className="inline-flex items-center gap-1 text-xs font-semibold text-foreground group-hover:text-[#009e91] dark:group-hover:text-[#19d6c6]">
+          View details <ArrowUpRightIcon className="size-3.5" />
+        </span>
+      </CardFooter>
     </Card>
   )
 }
@@ -314,29 +326,33 @@ function ProjectCard({
 function ProjectDetailView({
   project,
   modules,
-  employees,
   canEdit,
   canDelete,
   onClose,
   onEdit,
   onDelete,
 }) {
-  const devList = getEffectiveDevelopers(project)
-  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
   const displayStatus = getDisplayStatus(project)
   const projectModules = modules.filter((m) => {
     const id = typeof m.project === 'object' ? m.project?._id : m.project
     return String(id || '') === String(project._id || '')
   })
 
-  const ROLE_STYLES = {
-    superadmin: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-400/10 dark:text-purple-300 dark:border-purple-400/25',
-    superior: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-400/10 dark:text-indigo-300 dark:border-indigo-400/25',
-    manager: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-400/10 dark:text-blue-300 dark:border-blue-400/25',
-    teamlead: 'bg-[#e8fbf8] text-[#009e91] border-[#9be9e2] dark:bg-[#00c5b5]/10 dark:text-[#19d6c6] dark:border-[#00c5b5]/25',
-    employee: 'bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-400/10 dark:text-slate-300 dark:border-slate-500/25',
-  }
-  const roleStyle = (role) => ROLE_STYLES[role?.toLowerCase()] || ROLE_STYLES.employee
+  // Collect all assigned people from the project, its team, and its modules
+  const devList = useMemo(() => {
+    const seen = new Set()
+    const list = []
+    const addPerson = (person) => {
+      if (!person || typeof person !== 'object') return
+      const id = String(person._id || '')
+      if (!id || seen.has(id)) return
+      seen.add(id)
+      list.push(person)
+    }
+    getEffectiveDevelopers(project).forEach(addPerson)
+    projectModules.forEach((m) => getEffectiveDevelopers(m).forEach(addPerson))
+    return list
+  }, [project, projectModules])
 
   return (
     <div className="space-y-5">
@@ -428,39 +444,29 @@ function ProjectDetailView({
                         const mDevs = getEffectiveDevelopers(m)
                         return mDevs.some((d) => String(d._id || '') === personId)
                       })
-                      const avgProgress = personModules.length === 0
-                        ? null
-                        : Math.round(
-                            personModules.reduce((sum, m) => sum + (Number(m.progress) || 0), 0) /
-                            personModules.length
-                          )
-                      const personStatus = personModules.length === 0
-                        ? null
-                        : getDisplayStatus(personModules[personModules.length - 1])
 
                       return (
                         <tr key={person._id} className="hover:bg-muted/30 border-b border-border/50">
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2">
-                              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#071c46] text-[10px] font-bold text-white dark:bg-[#00c5b5]/20 dark:text-[#19d6c6]">
+                              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted border border-border text-[10px] font-bold text-foreground">
                                 {(person.name || '?').charAt(0).toUpperCase()}
                               </span>
                               <span className="font-semibold text-foreground truncate">{person.name}</span>
                             </div>
                           </td>
                           <td className="px-3 py-2.5">
-                            {person.role ? (
-                              <span className={`rounded-md border px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${roleStyle(person.role)}`}>
-                                {person.role}
+                            {person.role || person.designation ? (
+                              <span className="rounded-md border border-border bg-muted/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                                {person.role || person.designation}
                               </span>
                             ) : (
-                              <span className="text-muted-foreground">—</span>
+                              <span className="text-muted-foreground">Member</span>
                             )}
                           </td>
                           <td className="px-3 py-2.5 text-center font-semibold text-foreground">
                             {personModules.length === 0 ? '—' : personModules.length}
                           </td>
-
                         </tr>
                       )
                     })}

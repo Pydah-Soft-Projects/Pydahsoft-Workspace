@@ -74,6 +74,7 @@ export function getRoleMenuItems(user) {
       "chat",
       "projects",
       "teams",
+      "reviews",
       "work-updates",
     ].includes(item.id)
   })
@@ -114,14 +115,14 @@ function SidebarContentInner({ activeTab, setActiveTab, user, onLogout }) {
               onClick={() => handleSelectTab("overview")}
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#00c5b5] text-[#061638] shadow-sm shadow-[#00c5b5]/30">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-accent text-sidebar-accent-foreground shadow-sm">
                 <CodeXmlIcon className="size-4 stroke-[2.5]" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
                 <span className="truncate text-sm font-extrabold tracking-tight text-white">
-                  Pydah<span className="text-[#00c5b5]">Soft</span>
+                  Pydah<span className="text-sidebar-accent-foreground">Soft</span>
                 </span>
-                <span className="truncate text-[10px] font-bold uppercase tracking-widest text-[#19d6c6]">
+                <span className="truncate text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                   Workspace
                 </span>
               </div>

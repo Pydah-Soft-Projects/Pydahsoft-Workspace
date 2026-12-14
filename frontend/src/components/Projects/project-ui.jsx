@@ -25,22 +25,18 @@ import {
   XIcon,
 } from "lucide-react"
 
-const PRIORITY_STYLES = {
-  Critical:
-    "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-400/25 dark:bg-rose-400/10 dark:text-rose-300",
-  High:
-    "border-orange-200 bg-orange-50 text-orange-700 dark:border-orange-400/25 dark:bg-orange-400/10 dark:text-orange-300",
-  Medium:
-    "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300",
-  Low:
-    "border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-500/25 dark:bg-slate-400/10 dark:text-slate-300",
+const PRIORITY_DOTS = {
+  Critical: "bg-rose-500",
+  High: "bg-amber-500",
+  Medium: "bg-[#00c5b5]",
+  Low: "bg-slate-400",
 }
 
 export function ProjectCode({ code, className }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded-md border px-1.5 font-mono text-[10px] font-bold tracking-wide uppercase",
+        "inline-flex h-5 shrink-0 items-center rounded-md border px-1.5 font-mono text-[10px] font-semibold tracking-wide uppercase",
         projectCodeClass(code),
         className
       )}
@@ -57,7 +53,7 @@ export function SimpleTextStatus({ status, className }) {
     lower === "completed" || lower === "approved" || lower === "testing"
       ? "bg-[#00c5b5]"
       : lower === "progressing" || lower === "in progress"
-        ? "bg-sky-500"
+        ? "bg-foreground/70"
         : lower === "started"
           ? "bg-amber-500"
           : lower === "cancelled" || lower === "on hold"
@@ -78,15 +74,16 @@ export function SimpleTextStatus({ status, className }) {
 }
 
 export function PriorityBadge({ priority = "Medium", className }) {
+  const dot = PRIORITY_DOTS[priority] || PRIORITY_DOTS.Medium
   return (
     <Badge
       variant="outline"
       className={cn(
-        "h-5 gap-1 rounded-full px-2 text-[10px] font-bold uppercase tracking-wide",
-        PRIORITY_STYLES[priority] || PRIORITY_STYLES.Medium,
+        "h-5 gap-1.5 rounded-md border-border bg-muted/40 px-2 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground",
         className
       )}
     >
+      <span className={cn("size-1.5 rounded-full", dot)} />
       {priority}
     </Badge>
   )

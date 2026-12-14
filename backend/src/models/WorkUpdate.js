@@ -33,7 +33,7 @@ const workUpdateItemSchema = new mongoose.Schema({
       },
       status: {
         type: String,
-        enum: ['Completed', 'In Progress', 'Blocked'],
+        enum: ['Started', 'In Progress', 'Pending', 'Completed', 'Blocked'],
         default: 'Completed'
       }
     }

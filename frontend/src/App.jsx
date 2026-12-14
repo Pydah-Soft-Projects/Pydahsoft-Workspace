@@ -203,7 +203,7 @@ function DashboardLayout({ user, onLogout, initialMeetingId, preJoinedMeeting })
               )}
               {visitedTabs.has('reviews') && (
                 <div style={{ display: activeTab === 'reviews' ? 'block' : 'none' }}>
-                  <TaskReviewQueue currentUser={user} />
+                  <TaskReviewQueue currentUser={user} isActive={activeTab === 'reviews'} />
                 </div>
               )}
               {visitedTabs.has('work-updates') && (

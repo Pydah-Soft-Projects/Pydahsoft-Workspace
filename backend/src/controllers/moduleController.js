@@ -12,8 +12,9 @@ const {
 const populateModuleQuery = (query) =>
   query
     .populate('project', 'name projectId status developmentStatus assignedTeam assignedDeveloper assignedDevelopers')
-    .populate('assignedDeveloper', 'name username employeeId designation')
-    .populate('assignedDevelopers', 'name username employeeId designation')
+    .populate('assignedDeveloper', 'name username employeeId designation role')
+    .populate('assignedDevelopers', 'name username employeeId designation role')
+    .populate('memberStatuses.user', 'name username employeeId designation role')
     .populate({
       path: 'assignedTeam',
       select: 'name teamId teamLead members',

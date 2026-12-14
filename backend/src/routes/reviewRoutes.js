@@ -12,8 +12,8 @@ const { authorize } = require('../middleware/roleMiddleware');
 router.use(protect);
 
 router.post('/submit', submitTaskForReview);
-router.post('/approve', authorize('superior', 'teamlead', 'superadmin'), approveTask);
-router.post('/reject', authorize('superior', 'teamlead', 'superadmin'), rejectTask);
-router.get('/pending', authorize('superior', 'teamlead', 'superadmin'), getPendingReviews);
+router.post('/approve', authorize('superior', 'teamlead', 'manager', 'superadmin'), approveTask);
+router.post('/reject', authorize('superior', 'teamlead', 'manager', 'superadmin'), rejectTask);
+router.get('/pending', getPendingReviews);
 
 module.exports = router;

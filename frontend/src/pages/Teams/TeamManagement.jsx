@@ -1,372 +1,530 @@
-import { useState, useEffect } from 'react';
-import { fetchApi } from '../../config/api';
-import LoadingSpinner from '../../components/Loader/LoadingSpinner';
-import Icon from '../../components/Icon';
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  PencilIcon,
+  PlusIcon,
+  SearchIcon,
+  Trash2Icon,
+  UserRoundIcon,
+  UsersIcon,
+} from 'lucide-react'
+import { toast } from 'sonner'
 
-const KEY_BADGE_COLORS = [
-  'bg-sky-50 text-sky-700 border-sky-200',
-  'bg-blue-50 text-blue-700 border-blue-200',
-  'bg-purple-50 text-purple-700 border-purple-200',
-  'bg-amber-50 text-amber-800 border-amber-200',
-  'bg-indigo-50 text-indigo-700 border-indigo-200',
-  'bg-rose-50 text-rose-700 border-rose-200',
-  'bg-teal-50 text-teal-700 border-teal-200',
-  'bg-cyan-50 text-cyan-700 border-cyan-200',
-];
+import { fetchApi } from '../../config/api'
+import LoadingSpinner from '../../components/Loader/LoadingSpinner'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import {
+  DeveloperMultiSelect,
+  EmptyState,
+  ProjectCode,
+} from '@/components/Projects/project-ui'
 
-const getKeyBadgeColor = (keyStr, index = 0) => {
-  if (!keyStr) return KEY_BADGE_COLORS[index % KEY_BADGE_COLORS.length];
-  let hash = 0;
-  for (let i = 0; i < keyStr.length; i++) {
-    hash = keyStr.charCodeAt(i) + ((hash << 5) - hash);
+function TeamForm({ team, employees, onCancel, onSaved }) {
+  const isEdit = Boolean(team)
+  const [name, setName] = useState(() => team?.name || '')
+  const [teamLead, setTeamLead] = useState(() =>
+    team ? (typeof team.teamLead === 'object' ? team.teamLead?._id || '' : team.teamLead || '') : ''
+  )
+  const [members, setMembers] = useState(() =>
+    team ? (team.members || []).map((m) => (typeof m === 'object' ? String(m._id) : String(m))) : []
+  )
+  const [submitting, setSubmitting] = useState(false)
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    if (!name.trim() || !teamLead) {
+      toast.error('Team name and Team Lead are required')
+      return
+    }
+    setSubmitting(true)
+    try {
+      const payload = {
+        name: name.trim(),
+        teamLead,
+        members,
+      }
+      if (isEdit) {
+        await fetchApi(`/teams/${team._id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Team updated', { description: payload.name })
+      } else {
+        await fetchApi('/teams', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        })
+        toast.success('Team created', { description: payload.name })
+      }
+      onSaved()
+    } catch (err) {
+      toast.error(isEdit ? 'Could not update team' : 'Could not create team', {
+        description: err.message,
+      })
+    } finally {
+      setSubmitting(false)
+    }
   }
-  const colorIndex = Math.abs(hash) % KEY_BADGE_COLORS.length;
-  return KEY_BADGE_COLORS[colorIndex];
-};
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-1.5">
+        <Label htmlFor="team-name">Team name</Label>
+        <Input
+          id="team-name"
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="e.g. Core Platform Team"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>Team Lead</Label>
+        <Select value={teamLead} onValueChange={(v) => setTeamLead(v || '')}>
+          <SelectTrigger className="w-full">
+            <SelectValue>
+              {(value) =>
+                employees.find((u) => String(u._id) === String(value))?.name ||
+                'Select Team Lead'
+              }
+            </SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            {employees.map((u) => (
+              <SelectItem key={u._id} value={u._id}>
+                {u.name} ({u.role?.toUpperCase() || 'EMPLOYEE'})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <Label>Team members</Label>
+          <span className="text-[11px] font-medium text-muted-foreground">
+            {members.length} selected
+          </span>
+        </div>
+        <DeveloperMultiSelect
+          employees={employees}
+          selectedIds={members}
+          onChange={setMembers}
+          emptyLabel="No employees available"
+        />
+      </div>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={submitting}
+          className="bg-[#00c5b5] text-[#061638] font-bold hover:bg-[#009e91] hover:text-white"
+        >
+          {submitting
+            ? isEdit
+              ? 'Saving…'
+              : 'Creating…'
+            : isEdit
+              ? 'Save changes'
+              : 'Create team'}
+        </Button>
+      </DialogFooter>
+    </form>
+  )
+}
+
+function TeamFormDialog({ open, team, employees, onOpenChange, onSaved }) {
+  const isEdit = Boolean(team)
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? `Edit Team: ${team?.name}` : 'Create New Team'}</DialogTitle>
+          <DialogDescription>
+            Assign a team lead and select team members.
+          </DialogDescription>
+        </DialogHeader>
+        {open ? (
+          <TeamForm
+            key={team?._id || 'new'}
+            team={team}
+            employees={employees}
+            onCancel={() => onOpenChange(false)}
+            onSaved={() => {
+              onOpenChange(false)
+              onSaved()
+            }}
+          />
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  )
+}
 
 export default function TeamManagement({ currentUser }) {
-  const [teams, setTeams] = useState([]);
-  const [allUsers, setAllUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [editingTeam, setEditingTeam] = useState(null);
+  const [teams, setTeams] = useState([])
+  const [allUsers, setAllUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [search, setSearch] = useState('')
 
-  const [createForm, setCreateForm] = useState({
-    name: '',
-    teamLead: '',
-    members: []
-  });
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [editingTeam, setEditingTeam] = useState(null)
+  const [deletingTeam, setDeletingTeam] = useState(null)
+  const [deleting, setDeleting] = useState(false)
 
-  useEffect(() => {
-    loadData();
-
-    const handleOpenModal = () => setShowCreateModal(true);
-    window.addEventListener('open-create-team-modal', handleOpenModal);
-    return () => window.removeEventListener('open-create-team-modal', handleOpenModal);
-  }, []);
-
-  const loadData = async () => {
-    if (!teams || teams.length === 0) setLoading(true);
-    setError('');
+  const loadData = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true)
+    setError('')
     try {
       const [teamsRes, usersRes] = await Promise.all([
         fetchApi('/teams'),
-        fetchApi('/employees')
-      ]);
-      setTeams(teamsRes.data);
-      setAllUsers(usersRes.data);
+        fetchApi('/employees?purpose=assign').catch(() => ({ data: [] })),
+      ])
+      setTeams(teamsRes.data || [])
+      setAllUsers(usersRes.data || [])
     } catch (err) {
-      if (!teams || teams.length === 0) setError(err.message || 'Failed to load teams data');
+      setError(err.message || 'Failed to load teams data')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  };
+  }, [])
 
-  const handleCreateTeam = async (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([
+      fetchApi('/teams'),
+      fetchApi('/employees?purpose=assign').catch(() => ({ data: [] })),
+    ])
+      .then(([teamsRes, usersRes]) => {
+        if (cancelled) return
+        setTeams(teamsRes.data || [])
+        setAllUsers(usersRes.data || [])
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message || 'Failed to load teams data')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+
+    const handleOpenModal = () => setShowCreateModal(true)
+    window.addEventListener('open-create-team-modal', handleOpenModal)
+    return () => {
+      cancelled = true
+      window.removeEventListener('open-create-team-modal', handleOpenModal)
+    }
+  }, [])
+
+  const isManager =
+    currentUser?.role === 'superior' ||
+    currentUser?.role === 'superadmin' ||
+    currentUser?.role === 'manager'
+  const isSuperAdmin = currentUser?.role === 'superadmin'
+  const currentUserId = String(currentUser?._id || currentUser?.id || '')
+
+  const displayedTeams = useMemo(() => {
+    const scoped = isManager
+      ? teams
+      : teams.filter((team) => {
+          const leadId =
+            typeof team.teamLead === 'object' ? team.teamLead?._id : team.teamLead
+          const memberIds = (team.members || []).map((m) =>
+            typeof m === 'object' ? String(m?._id) : String(m)
+          )
+          return (
+            (leadId && String(leadId) === currentUserId) ||
+            memberIds.includes(currentUserId)
+          )
+        })
+
+    const needle = search.trim().toLowerCase()
+    if (!needle) return scoped
+    return scoped.filter((team) =>
+      [
+        team.name,
+        team.teamId,
+        team.teamLead?.name,
+        ...(team.members || []).map((m) => (typeof m === 'object' ? m.name : '')),
+      ]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(needle))
+    )
+  }, [teams, isManager, currentUserId, search])
+
+  const handleConfirmDelete = async () => {
+    if (!deletingTeam) return
+    setDeleting(true)
     try {
-      await fetchApi('/teams', {
-        method: 'POST',
-        body: JSON.stringify(createForm)
-      });
-      setShowCreateModal(false);
-      setCreateForm({ name: '', teamLead: '', members: [] });
-      loadData();
+      await fetchApi(`/teams/${deletingTeam._id}`, { method: 'DELETE' })
+      toast.success('Team deleted', { description: deletingTeam.name })
+      setDeletingTeam(null)
+      loadData({ silent: true })
     } catch (err) {
-      alert(`Failed to create team: ${err.message}`);
+      toast.error('Failed to delete team', { description: err.message })
+    } finally {
+      setDeleting(false)
     }
-  };
-
-  const handleUpdateTeam = async (e) => {
-    e.preventDefault();
-    if (!editingTeam) return;
-    try {
-      const payload = {
-        name: editingTeam.name,
-        teamLead: typeof editingTeam.teamLead === 'object' ? editingTeam.teamLead?._id : editingTeam.teamLead,
-        members: editingTeam.members.map((m) => (typeof m === 'object' ? m._id : m))
-      };
-      await fetchApi(`/teams/${editingTeam._id}`, {
-        method: 'PUT',
-        body: JSON.stringify(payload)
-      });
-      setEditingTeam(null);
-      loadData();
-    } catch (err) {
-      alert(`Failed to update team: ${err.message}`);
-    }
-  };
-
-  const handleDeleteTeam = async (teamId, teamName) => {
-    if (!window.confirm(`Are you sure you want to delete team '${teamName}'?`)) return;
-    try {
-      await fetchApi(`/teams/${teamId}`, { method: 'DELETE' });
-      loadData();
-    } catch (err) {
-      alert(`Failed to delete team: ${err.message}`);
-    }
-  };
-
-  const isManager = currentUser?.role === 'superior' || currentUser?.role === 'superadmin';
-  const isSuperAdmin = currentUser?.role === 'superadmin';
-  const currentUserId = (currentUser?._id || currentUser?.id)?.toString();
-
-  const displayedTeams = isManager
-    ? teams
-    : teams.filter((team) => {
-        const leadId = (typeof team.teamLead === 'object' ? team.teamLead?._id : team.teamLead)?.toString();
-        const memberIds = (team.members || []).map((m) => (typeof m === 'object' ? m?._id : m)?.toString());
-        return (leadId && leadId === currentUserId) || (memberIds && memberIds.includes(currentUserId));
-      });
+  }
 
   return (
     <div className="space-y-4">
-      {isManager && (
-        <div className="hidden md:flex justify-end">
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold shadow-sm hover:bg-[#009e91]"
-          >
-            + Create New Team
-          </button>
-        </div>
-      )}
+      {/* Toolbar */}
+      <Card className="border-0 py-0 ring-1 ring-border/80">
+        <CardContent className="flex flex-col gap-2.5 px-3 py-3 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search teams, IDs, lead, or members…"
+              className="pl-8"
+              aria-label="Search teams"
+            />
+          </div>
+          {isManager ? (
+            <Button
+              onClick={() => setShowCreateModal(true)}
+              className="gap-1.5 bg-[#00c5b5] text-[#061638] font-bold hover:bg-[#19d6c6] hover:text-[#061638]"
+            >
+              <PlusIcon className="size-4" /> New team
+            </Button>
+          ) : null}
+        </CardContent>
+      </Card>
 
-      {error && (
-        <div className="p-4 bg-red-50 text-red-600 rounded-xl text-xs font-semibold">{error}</div>
-      )}
+      {error ? (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs font-semibold text-destructive">
+          <span>{error}</span>
+          <Button variant="outline" size="sm" onClick={() => loadData()}>
+            Retry
+          </Button>
+        </div>
+      ) : null}
 
       {loading ? (
-        <LoadingSpinner message="Loading teams..." />
+        <LoadingSpinner message="Loading teams…" />
       ) : displayedTeams.length === 0 ? (
-        <div className="p-8 bg-white rounded-2xl border border-gray-100 text-center text-xs font-medium text-gray-500">
-          No assigned teams found for your employee profile.
-        </div>
+        <EmptyState
+          icon={UsersIcon}
+          title={search.trim() ? 'No teams match your search' : 'No teams yet'}
+          description={
+            search.trim()
+              ? 'Try another team name, lead, or member.'
+              : isManager
+                ? 'Create a team and assign a lead and developers.'
+                : 'Teams you lead or belong to will appear here.'
+          }
+          action={
+            search.trim() ? (
+              <Button variant="outline" size="sm" onClick={() => setSearch('')}>
+                Clear search
+              </Button>
+            ) : isManager ? (
+              <Button
+                size="sm"
+                onClick={() => setShowCreateModal(true)}
+                className="gap-1.5 bg-[#00c5b5] text-[#061638] font-bold hover:bg-[#009e91] hover:text-white"
+              >
+                <PlusIcon className="size-3.5" /> Create team
+              </Button>
+            ) : null
+          }
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
-          {displayedTeams.map((team, idx) => {
-            const teamBadgeStyle = getKeyBadgeColor(team.teamId, idx);
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {displayedTeams.map((team) => {
+            const membersList = team.members || []
+            const projectsList = team.projects || []
+
             return (
-              <div key={team._id} className="bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 space-y-2 sm:space-y-3">
-                <div className="flex justify-between items-start border-b pb-1.5 sm:pb-3 border-gray-100 gap-2">
-                  <div>
-                    <span className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-md sm:rounded-lg border ${teamBadgeStyle}`}>
-                      {team.teamId || 'TEAM'}
-                    </span>
-                    <h3 className="text-xs sm:text-sm font-bold text-[#071c46] mt-0.5 sm:mt-1">{team.name}</h3>
-                  </div>
-                  <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-                    <span className="text-[8px] sm:text-[10px] font-bold text-gray-500 bg-gray-100 px-1.5 sm:px-2 py-0.5 rounded-full uppercase">
-                      {team.status || 'Active'}
-                    </span>
-                    {isManager && (
-                      <button
-                        onClick={() => setEditingTeam({ ...team })}
-                        className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-bold"
-                      >
-                        <span className="inline-flex items-center gap-0.5 sm:gap-1"><Icon name="edit" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /> Edit Team</span>
-                      </button>
-                    )}
-                    {isSuperAdmin && (
-                      <button
-                        onClick={() => handleDeleteTeam(team._id, team.name)}
-                        className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-bold"
-                      >
-                        <Icon name="trash" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <div className="text-[10px] sm:text-xs space-y-1.5 sm:space-y-2">
-                  <div className="flex justify-between items-center gap-2">
-                    <span className="text-gray-500 font-medium shrink-0">Team Lead:</span>
-                    <div className="text-right truncate">
-                      <span className={`px-1.5 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-extrabold border inline-block max-w-[130px] sm:max-w-none truncate align-middle ${getKeyBadgeColor(team.teamLead?.name || 'Unassigned', 0)}`}>
-                        {team.teamLead?.name || 'Unassigned'}
-                      </span>
-                      {team.teamLead?.role ? <span className="text-gray-400 font-medium text-[9px] sm:text-[11px] ml-1">({team.teamLead.role})</span> : ''}
+              <Card
+                key={team._id}
+                className="flex flex-col justify-between border border-border bg-card py-0 gap-0 transition-all hover:border-[#00c5b5]/60"
+              >
+                <CardHeader className="border-b border-border/60 px-5 py-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ProjectCode code={team.teamId || 'TEAM'} />
+                        <Badge
+                          variant="outline"
+                          className="h-5 rounded-md border-border bg-muted/40 px-2 text-[10px] font-semibold uppercase text-muted-foreground"
+                        >
+                          {team.status || 'Active'}
+                        </Badge>
+                      </div>
+                      <CardTitle className="mt-2 truncate text-base font-bold text-foreground">
+                        {team.name}
+                      </CardTitle>
                     </div>
-                  </div>
 
-                  <div className="pt-1.5 sm:pt-2 border-t border-gray-100">
-                    <span className="text-gray-500 font-medium block mb-1 sm:mb-1.5">Members ({team.members?.length || 0}):</span>
-                    <div className="flex flex-wrap gap-1 sm:gap-1.5">
-                      {team.members?.map((m, mIdx) => {
-                        const memberName = typeof m === 'object' ? m.name : m;
-                        const memberBadgeStyle = getKeyBadgeColor(memberName, mIdx + 1);
-                        return (
-                          <span key={typeof m === 'object' ? m._id : m} className={`px-1.5 sm:px-2.5 py-0.5 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-extrabold border ${memberBadgeStyle}`}>
-                            {memberName}
+                    {isManager ? (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 gap-1 text-xs"
+                          onClick={() => setEditingTeam(team)}
+                        >
+                          <PencilIcon className="size-3" /> Edit
+                        </Button>
+                        {isSuperAdmin ? (
+                          <Button
+                            size="icon-sm"
+                            variant="outline"
+                            className="h-7 w-7 border-rose-200 text-rose-600 hover:bg-rose-50 dark:border-rose-400/30 dark:text-rose-300"
+                            onClick={() => setDeletingTeam(team)}
+                            aria-label="Delete team"
+                          >
+                            <Trash2Icon className="size-3.5" />
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                </CardHeader>
+
+                <CardContent className="space-y-3.5 px-5 py-4 text-xs">
+                  {/* Team Lead */}
+                  <div className="flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/25 px-3 py-2">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-muted-foreground">
+                      <UserRoundIcon className="size-3.5 text-[#009e91] dark:text-[#19d6c6]" />
+                      Team Lead
+                    </span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      {team.teamLead?.name ? (
+                        <>
+                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-muted border border-border text-[10px] font-bold text-foreground">
+                            {team.teamLead.name.charAt(0).toUpperCase()}
                           </span>
-                        );
-                      })}
+                          <span className="truncate font-semibold text-foreground">
+                            {team.teamLead.name}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-muted-foreground">Unassigned</span>
+                      )}
                     </div>
                   </div>
-                </div>
-              </div>
-            );
+
+                  {/* Members */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      <span>Members ({membersList.length})</span>
+                      {projectsList.length > 0 ? (
+                        <span>
+                          {projectsList.length}{' '}
+                          {projectsList.length === 1 ? 'project' : 'projects'}
+                        </span>
+                      ) : null}
+                    </div>
+                    {membersList.length === 0 ? (
+                      <p className="text-xs text-muted-foreground">No members added yet.</p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {membersList.map((m) => {
+                          const memberId = typeof m === 'object' ? m._id : m
+                          const memberName = typeof m === 'object' ? m.name : m
+                          return (
+                            <span
+                              key={memberId}
+                              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-1 text-xs font-medium text-foreground"
+                            >
+                              <span className="flex size-4 items-center justify-center rounded-full bg-background border border-border text-[9px] font-bold">
+                                {(memberName || 'M').charAt(0).toUpperCase()}
+                              </span>
+                              {memberName}
+                            </span>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+
+                {projectsList.length > 0 ? (
+                  <CardFooter className="border-t border-border/60 bg-muted/15 px-5 py-2.5 text-[11px] text-muted-foreground">
+                    Projects:{' '}
+                    <span className="ml-1 truncate font-semibold text-foreground">
+                      {projectsList.map((p) => p.name).filter(Boolean).join(', ')}
+                    </span>
+                  </CardFooter>
+                ) : null}
+              </Card>
+            )
           })}
         </div>
       )}
 
-      {/* Create Team Modal */}
-      {showCreateModal && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#071c46] mb-4">Create New Team</h3>
-            <form onSubmit={handleCreateTeam} className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Team Name</label>
-                <input
-                  type="text"
-                  required
-                  value={createForm.name}
-                  onChange={(e) => setCreateForm({ ...createForm, name: e.target.value })}
-                  placeholder="e.g. Core Platform Team"
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
-                />
-              </div>
+      <TeamFormDialog
+        open={showCreateModal}
+        team={null}
+        employees={allUsers}
+        onOpenChange={setShowCreateModal}
+        onSaved={() => loadData({ silent: true })}
+      />
 
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Assign Team Lead (Any Role)</label>
-                <select
-                  required
-                  value={createForm.teamLead}
-                  onChange={(e) => setCreateForm({ ...createForm, teamLead: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
-                >
-                  <option value="">Select Team Lead</option>
-                  {allUsers.map((u) => (
-                    <option key={u._id} value={u._id}>
-                      {u.name} ({u.role?.toUpperCase() || 'EMPLOYEE'})
-                    </option>
-                  ))}
-                </select>
-              </div>
+      <TeamFormDialog
+        open={Boolean(editingTeam)}
+        team={editingTeam}
+        employees={allUsers}
+        onOpenChange={(open) => (!open ? setEditingTeam(null) : null)}
+        onSaved={() => loadData({ silent: true })}
+      />
 
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Select Team Members</label>
-                <div className="max-h-36 overflow-y-auto border border-gray-200 rounded-xl p-2 space-y-1">
-                  {allUsers.map((u) => (
-                    <label key={u._id} className="flex items-center gap-2 text-xs text-gray-700 p-1 hover:bg-gray-50 rounded">
-                      <input
-                        type="checkbox"
-                        checked={createForm.members.includes(u._id)}
-                        onChange={(e) => {
-                          const updated = e.target.checked
-                            ? [...createForm.members, u._id]
-                            : createForm.members.filter((id) => id !== u._id);
-                          setCreateForm({ ...createForm, members: updated });
-                        }}
-                      />
-                      <span>{u.name} <small className="text-gray-400">({u.role})</small></span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600"
-                >
+      <Dialog
+        open={Boolean(deletingTeam)}
+        onOpenChange={(open) => (!open ? setDeletingTeam(null) : null)}
+      >
+        <DialogContent className="max-w-md">
+          {deletingTeam ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>Delete Team?</DialogTitle>
+                <DialogDescription>
+                  Are you sure you want to delete{' '}
+                  <strong className="text-foreground">{deletingTeam.name}</strong>?
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setDeletingTeam(null)}>
                   Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
+                </Button>
+                <Button
+                  disabled={deleting}
+                  onClick={handleConfirmDelete}
+                  className="bg-rose-600 text-white hover:bg-rose-700"
                 >
-                  Create Team
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* EDIT TEAM MODAL */}
-      {editingTeam && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-gray-100">
-            <h3 className="text-base font-bold text-[#071c46] mb-4">Edit Team: {editingTeam.name}</h3>
-            <form onSubmit={handleUpdateTeam} className="space-y-3">
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Team Name</label>
-                <input
-                  type="text"
-                  required
-                  value={editingTeam.name}
-                  onChange={(e) => setEditingTeam({ ...editingTeam, name: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Assign Team Lead (Any Role)</label>
-                <select
-                  required
-                  value={typeof editingTeam.teamLead === 'object' ? editingTeam.teamLead?._id : editingTeam.teamLead}
-                  onChange={(e) => setEditingTeam({ ...editingTeam, teamLead: e.target.value })}
-                  className="w-full border border-gray-200 rounded-xl p-2.5 text-xs font-medium focus:border-[#00c5b5] focus:outline-none bg-white"
-                >
-                  <option value="">Select Team Lead</option>
-                  {allUsers.map((u) => (
-                    <option key={u._id} value={u._id}>
-                      {u.name} ({u.role?.toUpperCase() || 'EMPLOYEE'})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1">Select Team Members</label>
-                <div className="max-h-36 overflow-y-auto border border-gray-200 rounded-xl p-2 space-y-1">
-                  {allUsers.map((u) => {
-                    const currentMemberIds = editingTeam.members.map((m) => (typeof m === 'object' ? m._id : m));
-                    const isChecked = currentMemberIds.includes(u._id);
-
-                    return (
-                      <label key={u._id} className="flex items-center gap-2 text-xs text-gray-700 p-1 hover:bg-gray-50 rounded">
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => {
-                            const updatedMembers = e.target.checked
-                              ? [...currentMemberIds, u._id]
-                              : currentMemberIds.filter((id) => id !== u._id);
-                            setEditingTeam({ ...editingTeam, members: updatedMembers });
-                          }}
-                        />
-                        <span>{u.name} <small className="text-gray-400">({u.role})</small></span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setEditingTeam(null)}
-                  className="px-4 py-2 border border-gray-200 rounded-xl text-xs font-bold text-gray-600"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#00c5b5] text-white rounded-xl text-xs font-bold hover:bg-[#009e91]"
-                >
-                  Save Team Changes
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                  {deleting ? 'Deleting…' : 'Delete team'}
+                </Button>
+              </DialogFooter>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
     </div>
-  );
+  )
 }

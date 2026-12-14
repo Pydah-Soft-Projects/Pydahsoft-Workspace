@@ -91,6 +91,10 @@ export function NavUser({ user, onSelectTab, canViewSettings, onLogout }) {
                     <span className="truncate text-xs text-muted-foreground capitalize">
                       {user?.designation || user?.role || "Staff"}
                     </span>
+                    <label className="block text-[11px] font-bold text-gray-600 uppercase mb-1 mt-1">System Role</label>
+                    <span className="truncate text-xs text-muted-foreground capitalize">
+                      {user?.role || "Employee"}
+                    </span>
                   </div>
                 </div>
               </DropdownMenuLabel>

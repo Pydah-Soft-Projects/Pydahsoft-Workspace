@@ -37,10 +37,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
     return today.toISOString().split('T')[0];
   });
 
-  // 3. Tab State: 'my-updates' | 'team-submissions' (TL / Manager review)
-  const [activeTab, setActiveTab] = useState('my-updates');
-
-  // 4. Project Selection Dropdown State
+  // 3. Project Selection Dropdown State
   const [selectedProjectId, setSelectedProjectId] = useState('');
   const [selectedProjectFilter, setSelectedProjectFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -80,16 +77,13 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
   const [savingStatusKey, setSavingStatusKey] = useState(null);
   const [availableEmployees, setAvailableEmployees] = useState([]);
 
-  // 8. Verification Modal States (For TL / Manager)
-  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-  const [selectedUpdateToVerify, setSelectedUpdateToVerify] = useState(null);
-  const [verifyStatus, setVerifyStatus] = useState('Verified');
-  const [verifyRemarks, setVerifyRemarks] = useState('');
-  const [verifying, setVerifying] = useState(false);
-
-  // Role permissions
-  const isEmployeeRole = currentUser?.role === 'employee' || !['superadmin', 'superior', 'manager', 'teamlead'].includes(currentUser?.role);
-  const isManagerRole = ['superadmin', 'superior', 'manager'].includes(currentUser?.role);
+  // Quick inline "Write Approval Request" section state
+  const [approvalProjectId, setApprovalProjectId] = useState('');
+  const [approvalModuleId, setApprovalModuleId] = useState('');
+  const [approvalPoint, setApprovalPoint] = useState('');
+  const [approvalStatus, setApprovalStatus] = useState('Completed');
+  const [approvalNotes, setApprovalNotes] = useState('');
+  const [submittingApproval, setSubmittingApproval] = useState(false);
 
   // Fetch available projects, modules & employees on mount
   useEffect(() => {
@@ -379,6 +373,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
       setSuccessMsg(`Daily work updates submitted successfully! (${allProjectUpdates.length} Project(s) Submitted)`);
       setIsWriteModalOpen(false);
       loadWorkUpdates();
+      window.dispatchEvent(new CustomEvent('pydahsoft:refresh-approvals'));
       setTimeout(() => setSuccessMsg(''), 4500);
     } catch (err) {
       setError(err.message || 'Failed to submit work update');
@@ -559,87 +554,62 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
     }
   };
 
-  // Render TL Verification Action Button
-  const renderVerifyButton = (itemStatus, onClickHandler) => {
-    const isVerified = itemStatus === 'Verified';
-    const isTLVerified = itemStatus === 'TL Verified';
-    const isSubmitted = itemStatus === 'Submitted' || !itemStatus;
-    const isTeamLead = currentUser?.role === 'teamlead' || groupedData.stats?.isUserTeamLead;
-
-    if (isVerified) {
-      return (
-        <button
-          type="button"
-          onClick={onClickHandler}
-          className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-extrabold transition-all cursor-pointer flex items-center gap-1 shrink-0"
-        >
-          <span>✓ Verified (Edit)</span>
-        </button>
-      );
+  const handleQuickSubmitApproval = async (e) => {
+    e.preventDefault();
+    const targetProjectId = approvalProjectId || assignedProjects[0]?._id || '';
+    if (!targetProjectId) {
+      toast.error('Please select an assigned project');
+      return;
+    }
+    if (!approvalPoint.trim()) {
+      toast.error('Please enter the work / changes made for approval');
+      return;
     }
 
-    if (isTLVerified) {
-      return (
-        <button
-          type="button"
-          onClick={onClickHandler}
-          className="px-3 py-1 bg-[#009e91] hover:bg-[#007f75] text-white rounded-lg text-[11px] font-extrabold shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
-        >
-          <span>{isManagerRole ? 'Approve & Verify (Manager)' : 'TL Verified (Edit)'}</span>
-        </button>
-      );
-    }
+    const foundProj = assignedProjects.find((p) => String(p._id) === String(targetProjectId));
+    const projMods = modulesByProject.get(String(targetProjectId)) || [];
+    const foundMod = projMods.find((m) => String(m._id) === String(approvalModuleId));
 
-    if (isSubmitted && isManagerRole && !isTeamLead) {
-      return (
-        <button
-          type="button"
-          disabled
-          title="Team Lead must verify this update before Manager can approve."
-          className="px-3 py-1 bg-slate-100 text-slate-400 border border-slate-200 rounded-lg text-[11px] font-bold cursor-not-allowed flex items-center gap-1 shrink-0 opacity-80"
-        >
-          <span>Awaiting TL Verification</span>
-        </button>
-      );
-    }
-
-    return (
-      <button
-        type="button"
-        onClick={onClickHandler}
-        className="px-3 py-1 bg-[#009e91] hover:bg-[#007f75] text-white rounded-lg text-[11px] font-extrabold shadow-2xs transition-all active:scale-95 cursor-pointer flex items-center gap-1 shrink-0"
-      >
-        <span>Verify (TL)</span>
-      </button>
-    );
-  };
-
-  // TL Verification Action
-  const handleConfirmVerification = async () => {
-    if (!selectedUpdateToVerify) return;
-    setVerifying(true);
+    setSubmittingApproval(true);
     setError('');
-
     try {
-      await fetchApi(`/work-updates/${selectedUpdateToVerify.updateRecordId}/verify`, {
-        method: 'PUT',
+      await fetchApi('/work-updates', {
+        method: 'POST',
         body: JSON.stringify({
-          status: verifyStatus,
-          remarks: verifyRemarks,
-          projectId: selectedUpdateToVerify.projectId,
-          projectUpdateId: selectedUpdateToVerify.projectUpdateId
+          date: selectedDate,
+          projectUpdates: [
+            {
+              project: targetProjectId,
+              projectName: foundProj ? foundProj.name : 'Project Work',
+              module: approvalModuleId || null,
+              moduleName: foundMod ? foundMod.name : '',
+              updates: [
+                {
+                  point: approvalPoint.trim(),
+                  hoursSpent: 1,
+                  status: approvalStatus
+                }
+              ]
+            }
+          ],
+          overallSummary: approvalNotes.trim(),
+          action: 'submit'
         })
       });
-
-      setSuccessMsg(`Work update status marked as ${verifyStatus}.`);
-      setIsVerifyModalOpen(false);
-      setSelectedUpdateToVerify(null);
+      toast.success('Submitted for approval', {
+        description: `${foundProj?.name || 'Project'} sent to Approvals Queue`
+      });
+      setApprovalPoint('');
+      setApprovalStatus('Completed');
+      setApprovalNotes('');
+      setApprovalModuleId('');
       loadWorkUpdates();
-      setTimeout(() => setSuccessMsg(''), 4000);
+      window.dispatchEvent(new CustomEvent('pydahsoft:refresh-approvals'));
     } catch (err) {
-      setError(err.message || 'Failed to verify work update');
+      toast.error('Failed to submit approval', { description: err.message });
+      setError(err.message || 'Failed to submit for approval');
     } finally {
-      setVerifying(false);
+      setSubmittingApproval(false);
     }
   };
 
@@ -668,38 +638,38 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
   };
 
   return (
-    <div className="work-updates-container space-y-4 pb-8 text-slate-800">
+    <div className="work-updates-container space-y-4 pb-8 text-foreground">
       {/* Toast Notifications */}
       {successMsg && (
-        <div className="p-3.5 bg-teal-50 border border-teal-300 text-teal-900 rounded-xl flex items-center justify-between shadow-xs text-xs font-bold animate-in fade-in duration-200">
+        <div className="p-3.5 bg-[#00c5b5]/12 border border-[#00c5b5]/35 text-foreground rounded-xl flex items-center justify-between shadow-xs text-xs font-bold animate-in fade-in duration-200">
           <div className="flex items-center gap-2.5">
             <div className="w-6 h-6 rounded-lg bg-[#009e91] text-white flex items-center justify-center font-black text-xs shrink-0">✓</div>
             <p className="leading-snug">{successMsg}</p>
           </div>
-          <button onClick={() => setSuccessMsg('')} className="text-teal-700 hover:text-teal-900 font-black shrink-0 ml-2">✕</button>
+          <button onClick={() => setSuccessMsg('')} className="text-muted-foreground hover:text-foreground font-black shrink-0 ml-2">✕</button>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 bg-rose-50 border border-rose-300 text-rose-900 rounded-xl flex items-center justify-between shadow-xs text-xs font-bold animate-in fade-in duration-200">
+        <div className="p-3.5 bg-destructive/10 border border-destructive/30 text-destructive rounded-xl flex items-center justify-between shadow-xs text-xs font-bold animate-in fade-in duration-200">
           <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-lg bg-rose-500 text-white flex items-center justify-center font-black text-xs shrink-0">!</div>
+            <div className="w-6 h-6 rounded-lg bg-destructive text-white flex items-center justify-center font-black text-xs shrink-0">!</div>
             <p className="leading-snug">{error}</p>
           </div>
-          <button onClick={() => setError('')} className="text-rose-600 hover:text-rose-900 font-black shrink-0 ml-2">✕</button>
+          <button onClick={() => setError('')} className="text-destructive/80 hover:text-destructive font-black shrink-0 ml-2">✕</button>
         </div>
       )}
 
       {/* HEADER BAR */}
-      <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-2xs space-y-3">
+      <div className="bg-card text-card-foreground rounded-2xl p-4 sm:p-5 border border-border shadow-2xs space-y-3.5">
         {/* Top Row: Title & Top-Right Button */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             {onOpenMobileSidebar && (
               <button
                 type="button"
                 onClick={onOpenMobileSidebar}
-                className="md:hidden p-2 text-slate-600 hover:text-[#071c46] hover:bg-slate-100 rounded-xl border border-slate-200 shrink-0 transition-colors"
+                className="md:hidden p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl border border-border shrink-0 transition-colors"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M4 6h16M4 12h16M4 18h16" />
@@ -707,28 +677,26 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               </button>
             )}
 
-            {/* Icon hidden on mobile view */}
-            <div className="hidden sm:flex w-11 h-11 rounded-2xl bg-teal-50 text-[#009e91] items-center justify-center shrink-0 border border-teal-200/50 shadow-2xs">
-              <svg className="w-6 h-6 text-[#009e91]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-[#00c5b5]/12 text-[#009e91] dark:text-[#19d6c6] items-center justify-center shrink-0 border border-[#00c5b5]/25">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
               </svg>
             </div>
 
             <div className="min-w-0 flex-1">
-              <h1 className="text-base sm:text-lg font-black text-[#071c46] tracking-tight truncate">
+              <h1 className="text-base sm:text-lg font-bold text-foreground tracking-tight truncate">
                 Work Updates
               </h1>
-              <p className="hidden sm:block text-xs text-slate-400 font-medium truncate">
-                Track project work updates, write daily bullet points, and manage submissions.
+              <p className="hidden sm:block text-xs text-muted-foreground font-medium truncate">
+                Update assigned project/module status, log daily work, and submit for approval.
               </p>
             </div>
           </div>
 
-          {/* WRITE WORK UPDATE BUTTON (Top Right Corner - Only '+' Symbol on Mobile) */}
           <button
             type="button"
             onClick={() => handleOpenWriteModal()}
-            className="bg-[#009e91] hover:bg-[#007f75] text-white p-2.5 sm:px-4 sm:py-2.5 rounded-xl text-xs font-black shadow-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+            className="bg-[#00c5b5] hover:bg-[#009e91] text-[#061638] hover:text-white p-2.5 sm:px-4 sm:py-2 rounded-xl text-xs font-bold shadow-xs flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
             title="Write Work Update"
           >
             <span className="sm:hidden font-black text-base leading-none">+</span>
@@ -741,33 +709,30 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
           </button>
         </div>
 
-        {/* Second Row: Date Range Button and Date Selector Arranged Side-by-Side on Mobile */}
+        {/* Second Row: Date Range Button and Date Selector */}
         <div className="flex flex-row items-center gap-2 text-xs w-full">
-          {/* Single Date vs Date Range Toggle Button */}
           <button
             type="button"
             onClick={() => setUseDateRange(!useDateRange)}
-            className="flex-1 sm:flex-initial px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-extrabold text-[11px] transition-all cursor-pointer border border-slate-200 text-center truncate"
+            className="flex-1 sm:flex-initial px-3 py-2 bg-muted/50 hover:bg-muted text-foreground rounded-xl font-semibold text-xs transition-all cursor-pointer border border-border text-center truncate"
             title="Click to toggle between Single Date and Date Range modes"
           >
-            <span className="inline-flex items-center gap-1">
-              <svg className="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span className="inline-flex items-center gap-1.5">
+              <svg className="w-3.5 h-3.5 text-muted-foreground shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               <span>{useDateRange ? 'Date Range' : 'Single Date'}</span>
             </span>
           </button>
 
-          {/* Date Selector Box (Side-by-Side) */}
           {useDateRange ? (
-            <div className="flex-1 flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl p-1 font-bold text-[#071c46]">
-              {/* Start Date Box */}
+            <div className="flex-1 flex items-center gap-1.5 bg-muted/35 border border-border rounded-xl p-1 font-semibold text-foreground">
               <div
                 onClick={(e) => {
                   const inp = e.currentTarget.querySelector('input[type="date"]');
                   if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                 }}
-                className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-[#071c46] cursor-pointer"
+                className="relative flex-1 flex items-center justify-between bg-background border border-border rounded-lg px-2.5 py-1 text-xs font-semibold text-foreground cursor-pointer"
               >
                 <span>{formatDateDDMMYYYY(startDate)}</span>
                 <input
@@ -777,14 +742,13 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   className="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10"
                 />
               </div>
-              <span className="text-slate-400 font-bold text-[10px]">to</span>
-              {/* End Date Box */}
+              <span className="text-muted-foreground font-semibold text-[11px]">to</span>
               <div
                 onClick={(e) => {
                   const inp = e.currentTarget.querySelector('input[type="date"]');
                   if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                 }}
-                className="relative flex-1 flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-bold text-[#071c46] cursor-pointer"
+                className="relative flex-1 flex items-center justify-between bg-background border border-border rounded-lg px-2.5 py-1 text-xs font-semibold text-foreground cursor-pointer"
               >
                 <span>{formatDateDDMMYYYY(endDate)}</span>
                 <input
@@ -796,11 +760,11 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-between bg-slate-50 border border-slate-200/90 rounded-xl p-1 font-bold text-[#071c46] shadow-2xs">
+            <div className="flex-1 flex items-center justify-between bg-muted/35 border border-border rounded-xl p-1 font-semibold text-foreground">
               <button
                 type="button"
                 onClick={handlePrevDay}
-                className="px-2 py-1 hover:bg-white rounded-lg text-slate-500 hover:text-[#071c46] transition-colors text-xs font-black cursor-pointer"
+                className="px-2.5 py-1 hover:bg-background rounded-lg text-muted-foreground hover:text-foreground transition-colors text-xs font-bold cursor-pointer"
                 title="Previous Day"
               >
                 ‹
@@ -810,9 +774,9 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   const inp = e.currentTarget.querySelector('input[type="date"]');
                   if (inp) { try { inp.showPicker(); } catch (err) { inp.focus(); } }
                 }}
-                className="relative flex-1 flex items-center justify-center gap-1 px-2 py-1 bg-white border border-slate-200/90 rounded-lg text-xs font-extrabold text-[#071c46] cursor-pointer whitespace-nowrap"
+                className="relative flex-1 flex items-center justify-center gap-1.5 px-2.5 py-1 bg-background border border-border rounded-lg text-xs font-bold text-foreground cursor-pointer whitespace-nowrap"
               >
-                <svg className="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 text-muted-foreground shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span>{formatDateDDMMYYYY(selectedDate)}</span>
@@ -826,7 +790,7 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               <button
                 type="button"
                 onClick={handleNextDay}
-                className="px-2 py-1 hover:bg-white rounded-lg text-slate-500 hover:text-[#071c46] transition-colors text-xs font-black cursor-pointer"
+                className="px-2.5 py-1 hover:bg-background rounded-lg text-muted-foreground hover:text-foreground transition-colors text-xs font-bold cursor-pointer"
                 title="Next Day"
               >
                 ›
@@ -836,48 +800,8 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
         </div>
       </div>
 
-      {/* VIEW TABS */}
-      <div className={`items-center justify-between border-b border-slate-200/80 pb-2 ${isEmployeeRole ? 'hidden sm:flex' : 'flex'}`}>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveTab('my-updates')}
-            className={`hidden sm:flex px-4 py-2 rounded-xl text-xs font-black items-center gap-2 transition-all cursor-pointer ${activeTab === 'my-updates'
-              ? 'bg-[#009e91] text-white shadow-xs'
-              : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-            </svg>
-            <span>My Work Updates</span>
-          </button>
-
-          {!isEmployeeRole && (
-            <button
-              type="button"
-              onClick={() => setActiveTab('team-submissions')}
-              className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all cursor-pointer ${activeTab === 'team-submissions'
-                ? 'bg-[#009e91] text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-                }`}
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-              <span>Team Submissions Review</span>
-              <span className={`px-1.5 py-0.5 text-[10px] rounded-full font-extrabold ${activeTab === 'team-submissions' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-                }`}>
-                {groupedData.projects.length}
-              </span>
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* MY WORK UPDATES DISPLAY CARDS */}
-      {activeTab === 'my-updates' && (
-        <div className="space-y-4 animate-in fade-in duration-150">
+      <div className="space-y-4 animate-in fade-in duration-150">
           {/* ASSIGNED PROJECTS & MODULES STATUS SECTION (ONLY SOURCE OF STATUS UPDATES) */}
           <div className="bg-card text-card-foreground rounded-2xl p-4 sm:p-5 border border-border shadow-2xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -906,9 +830,8 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   return (
                     <div
                       key={proj._id}
-                      className="group overflow-hidden rounded-2xl border border-border bg-card shadow-2xs transition-all hover:border-[#00c5b5]/60 flex flex-col justify-between"
+                      className="group overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-[#00c5b5]/60 flex flex-col justify-between"
                     >
-                      <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
                       <div className="p-4 space-y-3.5 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -1007,11 +930,10 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                   return (
                     <div
                       key={projInfo._id}
-                      className="overflow-hidden rounded-2xl border border-border bg-card shadow-2xs hover:border-[#00c5b5]/60 transition-all cursor-pointer flex flex-col justify-between"
+                      className="overflow-hidden rounded-xl border border-border bg-card hover:border-[#00c5b5]/60 transition-all cursor-pointer flex flex-col justify-between"
                       onClick={() => handleOpenWriteModal(projInfo._id)}
                     >
-                      <div className="h-[3px] w-full bg-gradient-to-r from-[#071c46] via-[#00c5b5] to-[#19d6c6]" />
-                      <div className="p-3.5 space-y-3">
+                      <div className="p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
                             <div className="w-8 h-8 rounded-xl bg-[#009e91] text-white font-black text-xs flex items-center justify-center shrink-0 shadow-2xs">
@@ -1088,87 +1010,125 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
               </div>
             </div>
           )}
-        </div>
-      )}
 
-      {/* TEAM SUBMISSIONS REVIEW (FOR TEAM LEADS / MANAGERS) */}
-      {activeTab === 'team-submissions' && !isEmployeeRole && (
-        <div className="space-y-4 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs space-y-3">
-            <h3 className="text-sm font-black text-[#071c46]">
-              Team Submissions Review ({formattedDateStr})
-            </h3>
-
-            {groupedData.projects.length === 0 ? (
-              <p className="text-xs text-slate-500 font-medium py-4 text-center">
-                No work update submissions logged by team members for selected date.
-              </p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {groupedData.projects.map((pGroup) => {
-                  const projInfo = pGroup.project;
-                  // Filter out draft updates of other users
-                  const visibleEmployees = pGroup.employees?.filter((empBlock) => {
-                    if (empBlock.submissionStatus === 'Draft') {
-                      return empBlock.employee?._id?.toString() === currentUser?._id?.toString();
-                    }
-                    return true;
-                  }) || [];
-
-                  return (
-                    <div
-                      key={projInfo._id}
-                      className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col justify-between"
-                    >
-                      <div className="p-3 bg-[#009e91] text-white flex items-center justify-between">
-                        <span className="text-xs font-black truncate">{projInfo.name}</span>
-                        <span className="px-2 py-0.5 bg-white/20 text-white font-mono text-[10px] rounded-md font-bold">
-                          {projInfo.projectId || 'PRJ'}
-                        </span>
-                      </div>
-
-                      <div className="p-3.5 space-y-3 flex-1">
-                        {visibleEmployees.length === 0 ? (
-                          <p className="text-xs text-slate-400 font-medium italic text-center py-3">
-                            No submitted updates for this project.
-                          </p>
-                        ) : (
-                          visibleEmployees.map((empBlock) => (
-                            <div
-                              key={empBlock.updateRecordId + (empBlock.employee?._id || '')}
-                              className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-2"
-                            >
-                              <div className="flex items-center justify-between text-xs font-black text-[#071c46]">
-                                <span>{empBlock.employee?.name || 'Staff'}</span>
-                                <span className="text-[10px] text-slate-500">{empBlock.submissionStatus}</span>
-                              </div>
-
-                              <ul className="text-[11px] text-slate-700 space-y-1">
-                                {empBlock.updates.map((u, uIdx) => (
-                                  <li key={uIdx} className="truncate">• {u.point}</li>
-                                ))}
-                              </ul>
-
-                              <div className="flex justify-end pt-1">
-                                {renderVerifyButton(empBlock.submissionStatus, () => {
-                                  setSelectedUpdateToVerify(empBlock);
-                                  setVerifyRemarks(empBlock.verificationRemarks || '');
-                                  setVerifyStatus(empBlock.submissionStatus === 'Verified' ? 'Verified' : 'Verified');
-                                  setIsVerifyModalOpen(true);
-                                })}
-                              </div>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
+          {/* WRITE APPROVAL REQUEST SECTION */}
+          <div className="bg-card text-card-foreground rounded-2xl p-4 sm:p-5 border border-border shadow-2xs space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs font-black text-foreground uppercase tracking-wider">
+                  Write Approval Request
+                </h3>
+                <p className="text-xs text-muted-foreground font-medium mt-0.5">
+                  Write changes or commit details and submit directly to Approvals Queue for Team Lead &amp; Manager review.
+                </p>
               </div>
+            </div>
+
+            {assignedProjects.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-border bg-muted/30 px-4 py-4 text-xs text-muted-foreground font-medium">
+                You need at least one assigned project to submit an approval request.
+              </div>
+            ) : (
+              <form onSubmit={handleQuickSubmitApproval} className="space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Assigned Project
+                    </label>
+                    <select
+                      value={approvalProjectId || assignedProjects[0]?._id || ''}
+                      onChange={(e) => {
+                        setApprovalProjectId(e.target.value);
+                        setApprovalModuleId('');
+                      }}
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-[#00c5b5]"
+                    >
+                      {assignedProjects.map((proj) => (
+                        <option key={proj._id} value={proj._id}>
+                          {proj.name} ({proj.projectId || 'PRJ'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Assigned Module (Optional)
+                    </label>
+                    <select
+                      value={approvalModuleId}
+                      onChange={(e) => setApprovalModuleId(e.target.value)}
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background text-xs font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-[#00c5b5]"
+                    >
+                      <option value="">General Project Work</option>
+                      {(modulesByProject.get(String(approvalProjectId || assignedProjects[0]?._id || '')) || []).map((mod) => (
+                        <option key={mod._id} value={mod._id}>
+                          {mod.name} ({mod.moduleId || 'MOD'})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Changes / Work Summary
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={approvalPoint}
+                      onChange={(e) => setApprovalPoint(e.target.value)}
+                      placeholder="e.g. Implemented API validation & module tests"
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-[#00c5b5]"
+                    />
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Status
+                    </label>
+                    <select
+                      value={approvalStatus}
+                      onChange={(e) => setApprovalStatus(e.target.value)}
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-[#00c5b5]"
+                    >
+                      <option value="Started">Started</option>
+                      <option value="In Progress">In Progress</option>
+                      <option value="Pending">Pending</option>
+                      <option value="Completed">Completed</option>
+                      <option value="Blocked">Blocked</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                      Commit / Notes (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={approvalNotes}
+                      onChange={(e) => setApprovalNotes(e.target.value)}
+                      placeholder="e.g. Commit #f3c8a1 - ready for review"
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background text-xs font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-[#00c5b5]"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={submittingApproval}
+                    className="px-4 py-2 bg-[#00c5b5] hover:bg-[#009e91] text-[#061638] hover:text-white rounded-xl text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {submittingApproval ? 'Submitting…' : 'Submit for Approval'}
+                  </button>
+                </div>
+              </form>
             )}
           </div>
-        </div>
-      )}
+      </div>
 
       {/* POPUP MODAL: WRITE / EDIT WORK UPDATE */}
       {isWriteModalOpen && (
@@ -1544,11 +1504,11 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
                 {/* Optional Summary */}
                 <div>
                   <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1">
-                    Additional Remarks / Notes (Optional)
+                    Changes / Commit Notes (Optional)
                   </label>
                   <textarea
                     rows="2"
-                    placeholder="Notes, PR links, or comments..."
+                    placeholder="Commit message, changes made, PR links, or notes..."
                     value={employeeSummary}
                     onChange={(e) => setEmployeeSummary(e.target.value)}
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#071c46] focus:outline-none focus:ring-1 focus:ring-[#009e91]"
@@ -1590,89 +1550,6 @@ export default function WorkUpdatesPage({ currentUser, onOpenMobileSidebar }) {
       </div>
     )}
 
-      {/* VERIFICATION MODAL */}
-      {isVerifyModalOpen && selectedUpdateToVerify && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="text-base font-black text-[#071c46]">Verify Work Update</h3>
-              <button
-                type="button"
-                onClick={() => setIsVerifyModalOpen(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 text-slate-600 font-black text-xs cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              <label className="block text-xs font-black text-slate-500 uppercase tracking-wider">
-                Verification Decision
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setVerifyStatus('Verified')}
-                  className={`p-2.5 rounded-xl border text-xs font-black cursor-pointer ${
-                    verifyStatus === 'Verified' ? 'bg-[#009e91] text-white border-[#009e91]' : 'bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  Verified
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVerifyStatus('Needs Revision')}
-                  className={`p-2.5 rounded-xl border text-xs font-black cursor-pointer ${
-                    verifyStatus === 'Needs Revision' ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  Needs Revision
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setVerifyStatus('Rejected')}
-                  className={`p-2.5 rounded-xl border text-xs font-black cursor-pointer ${
-                    verifyStatus === 'Rejected' ? 'bg-rose-500 text-white border-rose-600' : 'bg-slate-50 text-slate-700'
-                  }`}
-                >
-                  Rejected
-                </button>
-              </div>
-
-              <div>
-                <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-1">
-                  Team Lead / Manager Remarks
-                </label>
-                <textarea
-                  rows="3"
-                  placeholder="Enter verification comments or feedback..."
-                  value={verifyRemarks}
-                  onChange={(e) => setVerifyRemarks(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-[#071c46] focus:outline-none focus:ring-1 focus:ring-[#009e91]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setIsVerifyModalOpen(false)}
-                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-extrabold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirmVerification}
-                  disabled={verifying}
-                  className="px-5 py-2 bg-[#009e91] text-white rounded-xl text-xs font-black cursor-pointer disabled:opacity-50"
-                >
-                  {verifying ? 'Saving...' : 'Confirm Verification'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
