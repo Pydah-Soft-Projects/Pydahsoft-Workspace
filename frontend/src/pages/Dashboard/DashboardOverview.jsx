@@ -133,7 +133,8 @@ export default function DashboardOverview({
     const timeData = data?.timeUtilization || {};
     const activeProjects = data?.activeProjects || [];
 
-    const totalProj = activeProjects.length || summary.totalProjects || 0
+    const totalProj = activeProjects.length || summary.totalProjects || 0;
+    const completedProj = activeProjects.filter((p) => (p.progress || 0) >= 100).length;
 
     const openProjectDetail = (projectId) => {
       if (!projectId) return;
@@ -270,6 +271,7 @@ export default function DashboardOverview({
 
           <div className="lg:col-span-5 xl:col-span-4">
             <ChartAreaInteractive
+              activeProjects={activeProjects}
               timeUtilization={timeData}
             />
           </div>

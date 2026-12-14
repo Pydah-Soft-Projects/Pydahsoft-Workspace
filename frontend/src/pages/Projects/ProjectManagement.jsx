@@ -136,7 +136,18 @@ async function fetchProjectWorkspace() {
   }
 }
 
-// ─── Mini progress bar (removed — progress shown as status only) ─────────────
+// ─── Mini progress bar ────────────────────────────────────────────────────────
+function MiniBar({ value = 0 }) {
+  const safe = Math.max(0, Math.min(100, Number(value) || 0))
+  return (
+    <div className="flex items-center gap-2 min-w-0">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-[#00c5b5] transition-all" style={{ width: `${safe}%` }} />
+      </div>
+      <span className="w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-muted-foreground">{safe}%</span>
+    </div>
+  )
+}
 
 // ─── Project Card (compact) ───────────────────────────────────────────────────
 function ProjectCard({
@@ -150,6 +161,7 @@ function ProjectCard({
   onDelete,
 }) {
   const displayStatus = getDisplayStatus(project)
+  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
 
   // Determine lead: prefer assignedTeam.teamLead, fall back to first effective developer
   const teamLead = project.assignedTeam?.teamLead
@@ -186,6 +198,7 @@ function ProjectCard({
         {/* Badges row + dropdown */}
         <div className="flex flex-wrap items-center gap-1.5">
           <ProjectCode code={project.projectId} />
+          <PriorityBadge priority={project.priority} />
           {isOverdue(project.deadline, project.status) ? (
             <Badge
               variant="outline"
@@ -277,11 +290,22 @@ function ProjectCard({
           <div className="text-xs text-muted-foreground">No lead assigned</div>
         )}
 
-        {/* Status */}
+        {/* Status + progress */}
         <div className="flex items-center gap-2">
           <SimpleTextStatus status={displayStatus} className="shrink-0" />
+          <div className="flex-1 min-w-0">
+            <MiniBar value={progress} />
+          </div>
         </div>
       </CardContent>
+
+      {/* Bottom progress bar */}
+      <div className="h-1 w-full shrink-0 overflow-hidden bg-muted">
+        <div
+          className="h-full bg-[#00c5b5] transition-all"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
     </Card>
   )
 }
@@ -298,6 +322,7 @@ function ProjectDetailView({
   onDelete,
 }) {
   const devList = getEffectiveDevelopers(project)
+  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
   const displayStatus = getDisplayStatus(project)
   const projectModules = modules.filter((m) => {
     const id = typeof m.project === 'object' ? m.project?._id : m.project
@@ -327,6 +352,7 @@ function ProjectDetailView({
         </Button>
         <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
           <ProjectCode code={project.projectId} />
+          <PriorityBadge priority={project.priority} />
           {isOverdue(project.deadline, project.status) ? (
             <Badge
               variant="outline"
@@ -367,11 +393,32 @@ function ProjectDetailView({
         {/* Left col */}
         <div className="lg:col-span-2 space-y-5">
 
-          {/* People & Modules table */}
+          {/* Progress section */}
+          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+            <div className="flex items-end gap-3">
+              <span className="text-4xl font-black tabular-nums text-foreground leading-none">
+                {progress}%
+              </span>
+              <div className="flex-1 min-w-0 pb-1">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-[#00c5b5] transition-all"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <SimpleTextStatus status={displayStatus} />
+              <span className="text-xs text-muted-foreground">overall progress</span>
+            </div>
+          </div>
+
+          {/* People & Progress table */}
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="px-4 py-3 border-b border-border/60">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                People &amp; Modules
+                People &amp; Progress
               </h3>
             </div>
             {devList.length === 0 ? (
@@ -386,6 +433,7 @@ function ProjectDetailView({
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Person</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Role</th>
                       <th className="text-center px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Modules</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
                     </tr>
                   </thead>
@@ -396,6 +444,12 @@ function ProjectDetailView({
                         const mDevs = getEffectiveDevelopers(m)
                         return mDevs.some((d) => String(d._id || '') === personId)
                       })
+                      const avgProgress = personModules.length === 0
+                        ? null
+                        : Math.round(
+                            personModules.reduce((sum, m) => sum + (Number(m.progress) || 0), 0) /
+                            personModules.length
+                          )
                       const personStatus = personModules.length === 0
                         ? null
                         : getDisplayStatus(personModules[personModules.length - 1])
@@ -421,6 +475,13 @@ function ProjectDetailView({
                           </td>
                           <td className="px-3 py-2.5 text-center font-semibold text-foreground">
                             {personModules.length === 0 ? '—' : personModules.length}
+                          </td>
+                          <td className="px-3 py-2.5 w-32">
+                            {avgProgress === null ? (
+                              <span className="text-muted-foreground">—</span>
+                            ) : (
+                              <MiniBar value={avgProgress} />
+                            )}
                           </td>
                           <td className="px-3 py-2.5">
                             {personStatus ? (
@@ -457,6 +518,7 @@ function ProjectDetailView({
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Code</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Module name</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Team</th>
+                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
                     </tr>
                   </thead>
@@ -471,6 +533,9 @@ function ProjectDetailView({
                         </td>
                         <td className="px-3 py-2.5 text-muted-foreground truncate max-w-[140px]">
                           {module.assignedTeam?.name || formatDeveloperNames(module, 1) || '—'}
+                        </td>
+                        <td className="px-3 py-2.5 w-32">
+                          <MiniBar value={module.progress || 0} />
                         </td>
                         <td className="px-3 py-2.5">
                           <SimpleTextStatus status={module.developmentStatus || module.status} />
@@ -1172,6 +1237,7 @@ export default function ProjectManagement({ currentUser }) {
 
                       <div className="flex flex-wrap items-center gap-3 sm:shrink-0">
                         <SimpleTextStatus status={displayStatus} />
+                        <PriorityBadge priority={project.priority} />
                       </div>
                     </div>
                   )
