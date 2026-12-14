@@ -270,7 +270,6 @@ export default function DashboardOverview({
 
           <div className="lg:col-span-5 xl:col-span-4">
             <ChartAreaInteractive
-              activeProjects={activeProjects}
               timeUtilization={timeData}
             />
           </div>
