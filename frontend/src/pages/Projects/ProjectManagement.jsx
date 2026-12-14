@@ -136,13 +136,7 @@ async function fetchProjectWorkspace() {
   }
 }
 
-// ─── Mini progress bar ────────────────────────────────────────────────────────
-function MiniBar({ value = 0 }) {
-  const safe = Math.max(0, Math.min(100, Number(value) || 0))
-  return (
-    <span className="text-[11px] font-bold tabular-nums text-[#009e91] dark:text-[#19d6c6]">{safe}%</span>
-  )
-}
+// ─── Mini progress bar (removed — progress shown as status only) ─────────────
 
 // ─── Project Card (compact) ───────────────────────────────────────────────────
 function ProjectCard({
@@ -156,7 +150,6 @@ function ProjectCard({
   onDelete,
 }) {
   const displayStatus = getDisplayStatus(project)
-  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
 
   // Determine lead: prefer assignedTeam.teamLead, fall back to first effective developer
   const teamLead = project.assignedTeam?.teamLead
@@ -284,12 +277,9 @@ function ProjectCard({
           <div className="text-xs text-muted-foreground">No lead assigned</div>
         )}
 
-        {/* Status + progress */}
+        {/* Status */}
         <div className="flex items-center gap-2">
           <SimpleTextStatus status={displayStatus} className="shrink-0" />
-          <div className="flex-1 min-w-0">
-            <MiniBar value={progress} />
-          </div>
         </div>
       </CardContent>
     </Card>
@@ -308,7 +298,6 @@ function ProjectDetailView({
   onDelete,
 }) {
   const devList = getEffectiveDevelopers(project)
-  const progress = Math.max(0, Math.min(100, Number(project.progress) || 0))
   const displayStatus = getDisplayStatus(project)
   const projectModules = modules.filter((m) => {
     const id = typeof m.project === 'object' ? m.project?._id : m.project
@@ -378,24 +367,11 @@ function ProjectDetailView({
         {/* Left col */}
         <div className="lg:col-span-2 space-y-5">
 
-          {/* Progress section */}
-          <div className="rounded-xl border border-border bg-card p-5 space-y-3">
-            <div className="flex items-end gap-3">
-              <span className="text-4xl font-black tabular-nums text-foreground leading-none">
-                {progress}%
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <SimpleTextStatus status={displayStatus} />
-              <span className="text-xs text-muted-foreground">overall progress</span>
-            </div>
-          </div>
-
-          {/* People & Progress table */}
+          {/* People & Modules table */}
           <div className="rounded-xl border border-border bg-card overflow-hidden">
             <div className="px-4 py-3 border-b border-border/60">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                People &amp; Progress
+                People &amp; Modules
               </h3>
             </div>
             {devList.length === 0 ? (
@@ -410,7 +386,6 @@ function ProjectDetailView({
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Person</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Role</th>
                       <th className="text-center px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Modules</th>
-                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
                     </tr>
                   </thead>
@@ -421,12 +396,6 @@ function ProjectDetailView({
                         const mDevs = getEffectiveDevelopers(m)
                         return mDevs.some((d) => String(d._id || '') === personId)
                       })
-                      const avgProgress = personModules.length === 0
-                        ? null
-                        : Math.round(
-                            personModules.reduce((sum, m) => sum + (Number(m.progress) || 0), 0) /
-                            personModules.length
-                          )
                       const personStatus = personModules.length === 0
                         ? null
                         : getDisplayStatus(personModules[personModules.length - 1])
@@ -452,13 +421,6 @@ function ProjectDetailView({
                           </td>
                           <td className="px-3 py-2.5 text-center font-semibold text-foreground">
                             {personModules.length === 0 ? '—' : personModules.length}
-                          </td>
-                          <td className="px-3 py-2.5 w-32">
-                            {avgProgress === null ? (
-                              <span className="text-muted-foreground">—</span>
-                            ) : (
-                              <MiniBar value={avgProgress} />
-                            )}
                           </td>
                           <td className="px-3 py-2.5">
                             {personStatus ? (
@@ -495,7 +457,6 @@ function ProjectDetailView({
                       <th className="text-left px-4 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Code</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Module name</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Team</th>
-                      <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground w-32">Progress</th>
                       <th className="text-left px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Status</th>
                     </tr>
                   </thead>
@@ -510,9 +471,6 @@ function ProjectDetailView({
                         </td>
                         <td className="px-3 py-2.5 text-muted-foreground truncate max-w-[140px]">
                           {module.assignedTeam?.name || formatDeveloperNames(module, 1) || '—'}
-                        </td>
-                        <td className="px-3 py-2.5 w-32">
-                          <MiniBar value={module.progress || 0} />
                         </td>
                         <td className="px-3 py-2.5">
                           <SimpleTextStatus status={module.developmentStatus || module.status} />
