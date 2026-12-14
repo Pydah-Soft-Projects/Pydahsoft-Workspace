@@ -630,7 +630,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
       {/* Charts row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Chart 1: Task Status Overview (Donut Chart) */}
-        <div className="dashboard-section-hover lg:col-span-4 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-4 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div className="flex items-center gap-2.5 mb-1.5 sm:mb-3">
             <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
               <Icon name="clock" className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -666,7 +666,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
 
         {/* Chart 2: Task Completion Trend (Grouped Bar Graph) */}
-        <div className="dashboard-section-hover lg:col-span-5 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-5 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-1.5 sm:mb-3">
             <div className="flex items-center gap-2.5">
               <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
@@ -699,7 +699,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
 
         {/* Chart 3: Project-wise Task Count (Pie Chart) */}
-        <div className="dashboard-section-hover lg:col-span-3 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-3 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div className="flex items-center gap-2.5 mb-1.5 sm:mb-3">
             <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
               <Icon name="folder" className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -737,7 +737,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
       {/* Bottom row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
         {/* Left Column (5 Cols): My Recent Tasks */}
-        <div className="dashboard-section-hover lg:col-span-5 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100">
+        <div className="dashboard-section-hover lg:col-span-5 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-gray-100">
           <div className="flex items-center justify-between mb-2 sm:mb-4">
             <div className="flex items-center gap-2">
               <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg bg-teal-50 flex items-center justify-center text-[#00c5b5]">
@@ -830,7 +830,7 @@ export default function EmployeeDashboardView({ user, data, setActiveTab, reload
         </div>
 
         {/* Middle Column (4 Cols): Upcoming Tasks */}
-        <div className="dashboard-section-hover lg:col-span-4 bg-white p-2.5 sm:p-5 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
+        <div className="dashboard-section-hover lg:col-span-4 bg-white p-3 sm:p-4 rounded-xl sm:rounded-2xl border border-gray-100 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-2 sm:mb-4">
               <div className="flex items-center gap-2">

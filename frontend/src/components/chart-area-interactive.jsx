@@ -4,7 +4,6 @@ import {
   Card,
   CardAction,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -74,16 +73,11 @@ export function ChartAreaInteractive({
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle className="text-base font-semibold">
+        <CardTitle className="text-sm font-semibold">
           {viewMode === "progress"
-            ? "Project Completion Trajectory"
-            : "Resource Hours Allocation"}
+            ? "Project Completion"
+            : "Resource Hours"}
         </CardTitle>
-        <CardDescription className="text-xs">
-          {viewMode === "progress"
-            ? "Completion percentage across active workspace projects"
-            : "Organization-wide estimated vs. actual tracked hours"}
-        </CardDescription>
         <CardAction>
           <ToggleGroup
             multiple={false}
