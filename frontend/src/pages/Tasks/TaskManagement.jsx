@@ -27,7 +27,7 @@ const getKeyBadgeColor = (keyStr, index = 0) => {
 export default function TaskManagement({ currentUser }) {
   const [tasks, setTasks] = useState([]);
   const [employees, setEmployees] = useState([]);
-  const [projects, setProjects] = useState([]);
+  const [, setProjects] = useState([]);
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -38,6 +38,7 @@ export default function TaskManagement({ currentUser }) {
   const [selectedAssigneeId, setSelectedAssigneeId] = useState('');
 
   const isManager = currentUser?.role === 'superadmin' || currentUser?.role === 'superior';
+  const isSuperAdmin = currentUser?.role === 'superadmin';
 
   const [formData, setFormData] = useState({
     title: '',
@@ -49,19 +50,6 @@ export default function TaskManagement({ currentUser }) {
     estimatedHours: 8,
     dueDate: ''
   });
-
-  useEffect(() => {
-    loadData();
-
-    const handleOpenModal = () => {
-      if (modules.length > 0 && !formData.module) {
-        handleModuleSelect(modules[0]._id);
-      }
-      setShowModal(true);
-    };
-    window.addEventListener('open-create-task-modal', handleOpenModal);
-    return () => window.removeEventListener('open-create-task-modal', handleOpenModal);
-  }, [modules, formData.module]);
 
   const loadData = async () => {
     if (!tasks || tasks.length === 0) setLoading(true);
@@ -92,6 +80,29 @@ export default function TaskManagement({ currentUser }) {
       module: modId,
       project: parentProjId || prev.project
     }));
+  };
+
+  useEffect(() => {
+    loadData();
+
+    const handleOpenModal = () => {
+      if (modules.length > 0 && !formData.module) {
+        handleModuleSelect(modules[0]._id);
+      }
+      setShowModal(true);
+    };
+    window.addEventListener('open-create-task-modal', handleOpenModal);
+    return () => window.removeEventListener('open-create-task-modal', handleOpenModal);
+  }, [modules, formData.module]);
+
+  const handleDeleteTask = async (taskId, title) => {
+    if (!window.confirm(`Are you sure you want to delete task '${title}'? This cannot be undone.`)) return;
+    try {
+      await fetchApi(`/tasks/${taskId}`, { method: 'DELETE' });
+      loadData();
+    } catch (err) {
+      alert(`Failed to delete task: ${err.message}`);
+    }
   };
 
   const handleCreateTask = async (e) => {
@@ -264,6 +275,16 @@ export default function TaskManagement({ currentUser }) {
                       </button>
                     )}
 
+                    {isSuperAdmin && (
+                      <button
+                        onClick={() => handleDeleteTask(task._id, task.title)}
+                        aria-label="Delete task"
+                        className="py-1 px-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-[9px] font-bold border border-red-200 flex items-center justify-center active:scale-95"
+                      >
+                        <Icon name="trash" className="w-2.5 h-2.5" />
+                      </button>
+                    )}
+
                     {!isManager && (
                       <>
                         {task.status === 'Not Started' && (
@@ -376,6 +397,16 @@ export default function TaskManagement({ currentUser }) {
                               className="px-2.5 py-1 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg text-[11px] font-bold border border-indigo-200"
                             >
                               <span className="inline-flex items-center gap-1"><Icon name="activity" className="w-3.5 h-3.5" /> Re-assign</span>
+                            </button>
+                          )}
+
+                          {isSuperAdmin && (
+                            <button
+                              onClick={() => handleDeleteTask(task._id, task.title)}
+                              aria-label="Delete task"
+                              className="px-2 py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-[11px] font-bold border border-red-200"
+                            >
+                              <Icon name="trash" className="w-3.5 h-3.5" />
                             </button>
                           )}
 

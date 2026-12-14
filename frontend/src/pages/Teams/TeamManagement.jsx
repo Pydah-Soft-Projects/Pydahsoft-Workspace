@@ -110,6 +110,7 @@ export default function TeamManagement({ currentUser }) {
   };
 
   const isManager = currentUser?.role === 'superior' || currentUser?.role === 'superadmin';
+  const isSuperAdmin = currentUser?.role === 'superadmin';
   const currentUserId = (currentUser?._id || currentUser?.id)?.toString();
 
   const displayedTeams = isManager
@@ -161,20 +162,20 @@ export default function TeamManagement({ currentUser }) {
                       {team.status || 'Active'}
                     </span>
                     {isManager && (
-                      <>
-                        <button
-                          onClick={() => setEditingTeam({ ...team })}
-                          className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-bold"
-                        >
-                          <span className="inline-flex items-center gap-0.5 sm:gap-1"><Icon name="edit" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /> Edit Team</span>
-                        </button>
-                        <button
-                          onClick={() => handleDeleteTeam(team._id, team.name)}
-                          className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-bold"
-                        >
-                          <Icon name="trash" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
-                        </button>
-                      </>
+                      <button
+                        onClick={() => setEditingTeam({ ...team })}
+                        className="px-1.5 sm:px-2.5 py-0.5 sm:py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-bold"
+                      >
+                        <span className="inline-flex items-center gap-0.5 sm:gap-1"><Icon name="edit" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" /> Edit Team</span>
+                      </button>
+                    )}
+                    {isSuperAdmin && (
+                      <button
+                        onClick={() => handleDeleteTeam(team._id, team.name)}
+                        className="px-1.5 sm:px-2 py-0.5 sm:py-1 bg-red-50 text-red-600 hover:bg-red-100 rounded-md sm:rounded-lg text-[9px] sm:text-[11px] font-bold"
+                      >
+                        <Icon name="trash" className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
+                      </button>
                     )}
                   </div>
                 </div>

@@ -29,3 +29,4 @@ const generateNextId = async (Model, fieldName, prefix, padLength = 3, separator
 };
 
 module.exports = { generateNextId };
+
